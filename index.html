@@ -80,6 +80,7 @@ input,select,button{font:inherit;border-radius:10px;padding:12px;border:1px soli
 <section class="panel"><h2>⭐ Entrada exclusiva para ADMs</h2>
  <form id="admJoinForm" class="adm-check-form">
   <input id="admJoinName" maxlength="60" placeholder="Digite o nome do ADM" autocomplete="name" required>
+  <select id="admRole" aria-label="Escolha a posição do ADM"><option value="false">Jogador de linha</option><option value="true">🧤 Goleiro</option></select>
   <input id="admJoinCode" type="password" inputmode="numeric" maxlength="12" placeholder="Código ADM" autocomplete="off" required>
   <button id="admJoinBtn" type="submit">Entrar na lista como ADM</button>
  </form>
@@ -159,6 +160,7 @@ window.supabaseReady.then(async () => {
     event.preventDefault();
     const typedName = $('admJoinName').value.trim();
     const typedCode = $('admJoinCode').value;
+    const goalkeeper = $('admRole').value === 'true';
     const canonicalName = ADM_CANONICAL_NAMES.get(normalizePersonName(typedName));
     const result = $('admJoinResult');
     if (!canonicalName || typedCode !== ADM_DISPLAY_CODE) {
@@ -169,10 +171,11 @@ window.supabaseReady.then(async () => {
     }
     $('admJoinBtn').disabled = true;
     try {
-      await addPlayerToQueue(canonicalName, false);
+      await addPlayerToQueue(canonicalName, goalkeeper);
       result.className = 'adm-result success';
-      result.textContent = `✓ ${canonicalName} entrou na lista como ADM.`;
+      result.textContent = `✓ ${canonicalName} entrou na lista como ADM (${goalkeeper ? 'goleiro' : 'jogador de linha'}).`;
       $('admJoinName').value = '';
+      $('admRole').value = 'false';
       $('admJoinCode').value = '';
       await loadQueue();
     } catch (error) {
