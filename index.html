@@ -52,11 +52,11 @@ main{max-width:900px;margin:auto;padding:24px 16px 50px}.head{display:flex;justi
 .brand{display:flex;align-items:center;gap:12px}.logo{width:48px;height:48px;border-radius:14px;background:var(--green);color:#062015;display:grid;place-items:center;font-size:25px;font-weight:900}
 h1{font-size:24px;margin:0}.sub{color:var(--muted);font-size:13px}.clock{text-align:right;color:var(--green);font-weight:700}
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}.card,.panel{background:rgba(7,16,29,.88);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:16px;padding:17px}.metric{font-size:26px;font-weight:800}.muted{color:var(--muted);font-size:13px}
-.panel{margin:14px 0}.panel h2{font-size:17px;margin:0 0 14px}.form{display:grid;grid-template-columns:1fr 180px auto;gap:10px}
+.panel{margin:14px 0}.panel h2{font-size:17px;margin:0 0 14px}.form{display:grid;grid-template-columns:1fr 180px auto;gap:10px}.adm-check-form{display:grid;grid-template-columns:1fr 180px auto;gap:10px}.adm-result{min-height:22px;margin-top:10px;font-weight:700}.adm-result.success{color:var(--gold)}.adm-result.error{color:#ffaaaa}
 input,select,button{font:inherit;border-radius:10px;padding:12px;border:1px solid var(--line)}input,select{background:#0a1727;color:white;min-width:0}button{cursor:pointer;font-weight:700;background:var(--green);border-color:var(--green);color:#062015}button:disabled{opacity:.45;cursor:not-allowed}
 .notice{padding:12px 14px;border-radius:12px;margin:12px 0;font-weight:650}.warn{background:#392b12;color:#ffda83;border:1px solid #72551d}.good{background:#103526;color:#8af0ba;border:1px solid #246344}.closed{background:#3b2027;color:#ffaaaa;border:1px solid #713843}
 .list{display:flex;flex-direction:column;gap:8px}.person{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#0b192a}.left{display:flex;align-items:center;gap:12px;min-width:0}.num{width:30px;height:30px;border-radius:9px;background:#1b3049;display:grid;place-items:center;color:#c4d5e8;font-weight:800}.name{font-weight:700;overflow-wrap:anywhere}.name.adm-name{color:var(--gold)}.adm-tag{display:inline-block;font-size:11px;font-weight:900;letter-spacing:.5px;padding:4px 8px;border-radius:99px;background:rgba(255,200,87,.14);border:1px solid rgba(255,200,87,.65);color:var(--gold);margin-left:7px}.tag{font-size:11px;padding:4px 8px;border-radius:99px;background:#164b3a;color:#9bf2c6;margin-left:7px}.remove{background:#39212a;border-color:#6b3543;color:#ffb1b1;padding:8px 10px;font-size:12px}logitem{padding:10px 12px;border-bottom:1px solid var(--line);font-size:13px}.logitem:last-child{border-bottom:0}.empty{text-align:center;padding:28px;color:var(--muted)}.actions{display:flex;gap:10px;flex-wrap:wrap}.secondary{background:#1a2c43;color:#e8f1fc;border-color:#36506e}.foot{color:var(--muted);font-size:12px;text-align:center;margin-top:22px}
-@media(max-width:650px){body{background-attachment:scroll}.cards{grid-template-columns:repeat(3,1fr)}.card{padding:12px}.metric{font-size:22px}.form{grid-template-columns:1fr}.clock{text-align:left}}
+@media(max-width:650px){body{background-attachment:scroll}.cards{grid-template-columns:repeat(3,1fr)}.card{padding:12px}.metric{font-size:22px}.form,.adm-check-form{grid-template-columns:1fr}.clock{text-align:left}}
 </style>
 </head>
 <body><main>
@@ -76,6 +76,15 @@ input,select,button{font:inherit;border-radius:10px;padding:12px;border:1px soli
 <section class="panel"><h2>＋ Entrar na lista</h2>
  <form id="joinForm" class="form"><input id="playerName" maxlength="60" minlength="2" placeholder="Digite seu nome" required><select id="role"><option value="false">Jogador de linha</option><option value="true">🧤 Goleiro</option></select><button id="joinBtn" type="submit">Adicionar</button></form>
  <div class="muted" style="margin-top:10px">O nome fica salvo para as próximas peladas. A posição na fila segue a ordem de chegada.</div>
+</section>
+<section class="panel"><h2>⭐ Entrada exclusiva para ADMs</h2>
+ <form id="admJoinForm" class="adm-check-form">
+  <input id="admJoinName" maxlength="60" placeholder="Digite o nome do ADM" autocomplete="name" required>
+  <input id="admJoinCode" type="password" inputmode="numeric" maxlength="12" placeholder="Código ADM" autocomplete="off" required>
+  <button id="admJoinBtn" type="submit">Entrar na lista como ADM</button>
+ </form>
+ <div id="admJoinResult" class="adm-result" aria-live="polite"></div>
+ <div class="muted">Use esta área separada para os administradores. O nome aparecerá em dourado com a identificação ADM.</div>
 </section>
 <section class="panel"><h2>📋 Lista atual</h2><div class="notice warn">📢 Para retirar seu nome da lista, solicite ao ADM Lins Fischer.</div><div class="actions" style="margin-bottom:14px"><button class="secondary" id="pdfBtn">Baixar lista em PDF</button><button class="secondary" id="refreshBtn">Atualizar lista</button></div><div id="queue" class="list"><div class="empty">Carregando jogadores...</div></div></section>
 
@@ -127,6 +136,58 @@ window.supabaseReady.then(async () => {
     const normalized = normalizePersonName(playerName);
     return ADM_CANONICAL_NAMES.get(normalized) || playerName || 'Jogador';
   }
+
+  // Código de entrada ADM: validação visual no navegador, não substitui autenticação segura no servidor.
+  const ADM_DISPLAY_CODE = '6202';
+
+  async function addPlayerToQueue(name, goalkeeper = false) {
+    const {data: existing, error: findError} = await db.from('pelada_players')
+      .select('id').eq('normalized_name', normalizePersonName(name)).maybeSingle();
+    if (findError) throw findError;
+    let playerId = existing?.id;
+    if (!playerId) {
+      const {data: newPlayer, error: insertError} = await db.from('pelada_players')
+        .insert({name: displayPlayerName(name)}).select('id').single();
+      if (insertError) throw insertError;
+      playerId = newPlayer.id;
+    }
+    const {error} = await db.from('pelada_queue').insert({player_id:playerId, is_goalkeeper:goalkeeper});
+    if (error) throw error;
+  }
+
+  $('admJoinForm').addEventListener('submit', async event => {
+    event.preventDefault();
+    const typedName = $('admJoinName').value.trim();
+    const typedCode = $('admJoinCode').value;
+    const canonicalName = ADM_CANONICAL_NAMES.get(normalizePersonName(typedName));
+    const result = $('admJoinResult');
+    if (!canonicalName || typedCode !== ADM_DISPLAY_CODE) {
+      result.className = 'adm-result error';
+      result.textContent = 'Nome de ADM ou código inválido.';
+      $('admJoinCode').value = '';
+      return;
+    }
+    $('admJoinBtn').disabled = true;
+    try {
+      await addPlayerToQueue(canonicalName, false);
+      result.className = 'adm-result success';
+      result.textContent = `✓ ${canonicalName} entrou na lista como ADM.`;
+      $('admJoinName').value = '';
+      $('admJoinCode').value = '';
+      await loadQueue();
+    } catch (error) {
+      const message = String(error.message || error);
+      result.className = 'adm-result error';
+      result.textContent = message.toLowerCase().includes('duplicate')
+        ? 'Este ADM já está na lista.'
+        : message.includes('Limite de 25') ? 'A lista já atingiu o limite de 25 jogadores.'
+        : message.includes('fechada') ? 'A lista está fechada no momento.'
+        : 'Não foi possível adicionar o ADM. ' + message;
+    } finally {
+      $('admJoinBtn').disabled = false;
+      await loadStatus();
+    }
+  });
 
   function showConnectionError(message) {
     $('statusNotice').className = 'notice closed';
@@ -190,20 +251,14 @@ window.supabaseReady.then(async () => {
     const name = $('playerName').value.trim();
     const goalkeeper = $('role').value === 'true';
     if (!name) return;
+    if (isAdm(name)) {
+      alert('Administradores devem entrar pela área exclusiva “Entrada para ADMs”, usando o código ADM.');
+      $('playerName').value = '';
+      return;
+    }
     $('joinBtn').disabled = true;
     try {
-      const {data: existing, error: findError} = await db.from('pelada_players')
-        .select('id').eq('normalized_name', name.toLowerCase()).maybeSingle();
-      if (findError) throw findError;
-      let playerId = existing?.id;
-      if (!playerId) {
-        const {data: newPlayer, error: insertError} = await db.from('pelada_players')
-          .insert({name}).select('id').single();
-        if (insertError) throw insertError;
-        playerId = newPlayer.id;
-      }
-      const {error} = await db.from('pelada_queue').insert({player_id:playerId, is_goalkeeper:goalkeeper});
-      if (error) throw error;
+      await addPlayerToQueue(name, goalkeeper);
       $('playerName').value = '';
       await loadQueue();
     } catch (error) {
