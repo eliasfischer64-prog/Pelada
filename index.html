@@ -55,7 +55,7 @@ h1{font-size:24px;margin:0}.sub{color:var(--muted);font-size:13px}.clock{text-al
 .panel{margin:14px 0}.panel h2{font-size:17px;margin:0 0 14px}.form{display:grid;grid-template-columns:1fr 180px auto;gap:10px}
 input,select,button{font:inherit;border-radius:10px;padding:12px;border:1px solid var(--line)}input,select{background:#0a1727;color:white;min-width:0}button{cursor:pointer;font-weight:700;background:var(--green);border-color:var(--green);color:#062015}button:disabled{opacity:.45;cursor:not-allowed}
 .notice{padding:12px 14px;border-radius:12px;margin:12px 0;font-weight:650}.warn{background:#392b12;color:#ffda83;border:1px solid #72551d}.good{background:#103526;color:#8af0ba;border:1px solid #246344}.closed{background:#3b2027;color:#ffaaaa;border:1px solid #713843}
-.list{display:flex;flex-direction:column;gap:8px}.person{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#0b192a}.left{display:flex;align-items:center;gap:12px;min-width:0}.num{width:30px;height:30px;border-radius:9px;background:#1b3049;display:grid;place-items:center;color:#c4d5e8;font-weight:800}.name{font-weight:700;overflow-wrap:anywhere}.tag{font-size:11px;padding:4px 8px;border-radius:99px;background:#164b3a;color:#9bf2c6;margin-left:7px}.remove{background:#39212a;border-color:#6b3543;color:#ffb1b1;padding:8px 10px;font-size:12px}logitem{padding:10px 12px;border-bottom:1px solid var(--line);font-size:13px}.logitem:last-child{border-bottom:0}.empty{text-align:center;padding:28px;color:var(--muted)}.actions{display:flex;gap:10px;flex-wrap:wrap}.secondary{background:#1a2c43;color:#e8f1fc;border-color:#36506e}.foot{color:var(--muted);font-size:12px;text-align:center;margin-top:22px}
+.list{display:flex;flex-direction:column;gap:8px}.person{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#0b192a}.left{display:flex;align-items:center;gap:12px;min-width:0}.num{width:30px;height:30px;border-radius:9px;background:#1b3049;display:grid;place-items:center;color:#c4d5e8;font-weight:800}.name{font-weight:700;overflow-wrap:anywhere}.name.adm-name{color:var(--gold)}.adm-tag{display:inline-block;font-size:11px;font-weight:900;letter-spacing:.5px;padding:4px 8px;border-radius:99px;background:rgba(255,200,87,.14);border:1px solid rgba(255,200,87,.65);color:var(--gold);margin-left:7px}.tag{font-size:11px;padding:4px 8px;border-radius:99px;background:#164b3a;color:#9bf2c6;margin-left:7px}.remove{background:#39212a;border-color:#6b3543;color:#ffb1b1;padding:8px 10px;font-size:12px}logitem{padding:10px 12px;border-bottom:1px solid var(--line);font-size:13px}.logitem:last-child{border-bottom:0}.empty{text-align:center;padding:28px;color:var(--muted)}.actions{display:flex;gap:10px;flex-wrap:wrap}.secondary{background:#1a2c43;color:#e8f1fc;border-color:#36506e}.foot{color:var(--muted);font-size:12px;text-align:center;margin-top:22px}
 @media(max-width:650px){body{background-attachment:scroll}.cards{grid-template-columns:repeat(3,1fr)}.card{padding:12px}.metric{font-size:22px}.form{grid-template-columns:1fr}.clock{text-align:left}}
 </style>
 </head>
@@ -103,6 +103,31 @@ window.supabaseReady.then(async () => {
     }[char]));
   }
 
+  const ADM_CANONICAL_NAMES = new Map([
+    'Marcos Vinicius',
+    'Lins Fischer',
+    'Carlos Daniel',
+    'Anderson',
+    'Artur',
+    'Elieser Henrique',
+    'João Tenório'
+  ].map(name => [normalizePersonName(name), name]));
+
+  function normalizePersonName(value) {
+    return String(value || '').trim().replace(/\s+ADM$/i, '')
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .toLocaleLowerCase('pt-BR').replace(/\s+/g, ' ');
+  }
+
+  function isAdm(playerName) {
+    return ADM_CANONICAL_NAMES.has(normalizePersonName(playerName));
+  }
+
+  function displayPlayerName(playerName) {
+    const normalized = normalizePersonName(playerName);
+    return ADM_CANONICAL_NAMES.get(normalized) || playerName || 'Jogador';
+  }
+
   function showConnectionError(message) {
     $('statusNotice').className = 'notice closed';
     $('statusNotice').textContent = message;
@@ -145,7 +170,8 @@ window.supabaseReady.then(async () => {
           <div class="left">
             <div class="num">${index + 1}</div>
             <div>
-              <span class="name">${escapeHtml(player.player?.name || 'Jogador')}</span>
+              <span class="name ${isAdm(player.player?.name) ? 'adm-name' : ''}">${escapeHtml(displayPlayerName(player.player?.name))}</span>
+              ${isAdm(player.player?.name) ? '<span class="adm-tag">ADM</span>' : ''}
               ${player.is_goalkeeper ? '<span class="tag">🧤 GOLEIRO</span>' : ''}
               <div class="muted">${new Intl.DateTimeFormat('pt-BR', {timeZone:'America/Fortaleza', day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'}).format(new Date(player.arrived_at))} • entrada na lista</div>
             </div>
@@ -212,7 +238,11 @@ window.supabaseReady.then(async () => {
       doc.setFontSize(11);
       players.forEach((player, index) => {
         if (y > 280) { doc.addPage(); y = 20; }
-        doc.text(`${index + 1}. ${player.player?.name || 'Jogador'}${player.is_goalkeeper ? ' - GOLEIRO' : ''}`, 14, y);
+        const playerName = displayPlayerName(player.player?.name);
+        if (isAdm(playerName)) doc.setTextColor(190, 135, 20);
+        else doc.setTextColor(25, 35, 50);
+        doc.text(`${index + 1}. ${playerName}${isAdm(playerName) ? '  ADM' : ''}${player.is_goalkeeper ? ' - GOLEIRO' : ''}`, 14, y);
+        doc.setTextColor(25, 35, 50);
         doc.text(new Intl.DateTimeFormat('pt-BR', {timeZone:'America/Fortaleza', day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'}).format(new Date(player.arrived_at)), 185, y, {align:'right'});
         y += 8;
       });
