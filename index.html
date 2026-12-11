@@ -208,7 +208,7 @@ body{background-image:linear-gradient(180deg,rgba(2,8,20,.32),rgba(2,8,18,.68)),
  <div class="card"><div class="muted">🧤 Goleiros</div><div class="metric" id="keepers">0</div></div>
  <div class="card"><div class="muted">⚠️ Vagas disponíveis</div><div class="metric" id="vacancies">25</div></div>
 </section>
-<section class="panel queue-panel"><h2>📋 LISTA ATUAL</h2><div class="notice warn">📢 Para retirar seu nome da lista, solicite ao ADM Lins Fischer.</div><div class="actions" style="margin-bottom:14px"><button class="secondary" id="pdfBtn">Baixar lista em PDF</button><button class="secondary" id="refreshBtn">Atualizar lista</button></div><div id="queue" class="list"><div class="empty">Carregando jogadores...</div></div></section>
+<section class="panel queue-panel"><h2>📋 LISTA ATUAL</h2><div class="notice warn">📢 Para retirar um nome, clique no X ao lado do jogador e informe um código ADM válido.</div><div class="actions" style="margin-bottom:14px"><button class="secondary" id="pdfBtn">Baixar lista em PDF</button><button class="secondary" id="refreshBtn">Atualizar lista</button></div><div id="queue" class="list"><div class="empty">Carregando jogadores...</div></div></section>
 <div class="foot">Bora pra Pelada! • Esporte é vida! • Lista compartilhada e sincronizada pelo banco de dados • limite comum de 25 jogadores; ADMs podem acrescentar nomes extras</div>
 </main>
 <script>
@@ -306,23 +306,16 @@ window.supabaseReady.then(async () => {
 
   // Mostra a bola animada somente enquanto o nome é digitado no formulário de jogadores.
   $('playerName').addEventListener('input', () => {
-    const playerInput = $('playerName');
-    const formattedPlayerName = capitalizeNameWords(playerInput.value);
-    if (playerInput.value !== formattedPlayerName) {
-      const cursor = playerInput.selectionStart;
-      playerInput.value = formattedPlayerName;
-      if (cursor !== null) playerInput.setSelectionRange(cursor, cursor);
-    }
-    const value = playerInput.value;
+    const value = $('playerName').value;
     $('playerNameWrap').classList.toggle('is-typing', Boolean(value.trim()));
     const complete = isValidFullName(value);
     const status = $('playerNameStatus');
     status.classList.toggle('valid', Boolean(value.trim()) && complete);
     status.classList.toggle('invalid', Boolean(value.trim()) && !complete);
     status.textContent = !value.trim() ? '' : (complete ? '✓' : '✕');
-    status.setAttribute('aria-label', !value.trim() ? 'Aguardando nome completo' : (complete ? 'Nome e sobrenome corretos' : 'Digite nome e sobrenome'));
+    status.setAttribute('aria-label', !value.trim() ? 'Aguardando nome completo' : (complete ? 'Nome e sobrenome válidos' : 'Digite nome e sobrenome'));
     $('playerName').setAttribute('aria-invalid', value.trim() && !complete ? 'true' : 'false');
-    $('playerName').setCustomValidity(value.trim() && !complete ? 'Use nome e sobrenome com a primeira letra maiúscula (ex.: João Silva).' : '');
+    $('playerName').setCustomValidity(value.trim() && !complete ? 'Digite pelo menos um nome e um sobrenome.' : '');
   });
 
   function escapeHtml(value) {
@@ -589,7 +582,7 @@ window.supabaseReady.then(async () => {
     const goalkeeper = $('role').value === 'true';
     if (!name) return;
     if (!isValidFullName(name)) {
-      alert('Digite nome e sobrenome com a primeira letra maiúscula (ex.: João Silva).');
+      alert('Digite pelo menos um nome e um sobrenome.');
       $('playerName').focus();
       return;
     }
@@ -662,6 +655,7 @@ window.supabaseReady.then(async () => {
 
   db.channel('pelada-live-queue')
     .on('postgres_changes', {event:'*', schema:'public', table:'pelada_queue'}, loadQueue)
+    .on('postgres_changes', {event:'*', schema:'public', table:'pelada_removal_logs'}, loadRemovalLogs)
     .subscribe();
 
   await Promise.all([loadQueue(), loadStatus()]);
