@@ -137,18 +137,18 @@ body{background-image:linear-gradient(180deg,rgba(2,8,20,.32),rgba(2,8,18,.68)),
 <div id="keeperNotice" class="notice warn">⚠️ ATENÇÃO: nenhum goleiro cadastrado na lista!</div>
 <section class="entry-grid">
  <section class="panel player-panel"><h2>♟ ENTRADA <span>DE JOGADORES</span></h2>
-  <form id="joinForm" class="form player-form"><div id="playerNameWrap" class="player-name-wrap"><input id="playerName" maxlength="60" minlength="2" placeholder="Digite seu nome" autocomplete="name" required><span class="player-ball" aria-hidden="true">⚽</span></div><select id="role"><option value="false">Jogador de linha</option><option value="true">🧤 Goleiro</option></select><button id="joinBtn" type="submit">➜ Entrar na Lista</button></form>
+  <form id="joinForm" class="form player-form"><div id="playerNameWrap" class="player-name-wrap"><input id="playerName" maxlength="60" minlength="2" placeholder="Nome + Sobrenome" autocomplete="name" required><span class="player-ball" aria-hidden="true">⚽</span></div><select id="role"><option value="false">Jogador de linha</option><option value="true">🧤 Goleiro</option></select><button id="joinBtn" type="submit">➜ Entrar na Lista</button></form>
   <div class="muted" style="margin-top:10px">Escolha sua posição e entre na fila por ordem de chegada.</div>
  </section>
  <section class="panel adm-panel"><h2>♛ ENTRADA EXCLUSIVA <span>PARA ADMs</span></h2>
   <form id="admJoinForm" class="adm-check-form">
-   <div class="adm-name-wrap"><input id="admJoinName" maxlength="60" placeholder="Digite o nome do ADM" autocomplete="name" required><span id="admNameValid" class="adm-name-valid" aria-label="Nome de ADM reconhecido" title="Nome de ADM reconhecido">✓</span><span id="admNameInvalid" class="adm-name-invalid" aria-label="Nome não reconhecido como ADM" title="Nome não reconhecido como ADM">✕</span></div>
+   <div class="adm-name-wrap"><input id="admJoinName" maxlength="60" placeholder="Nome + Sobrenome do ADM" autocomplete="name" required><span id="admNameValid" class="adm-name-valid" aria-label="Nome de ADM reconhecido" title="Nome de ADM reconhecido">✓</span><span id="admNameInvalid" class="adm-name-invalid" aria-label="Nome não reconhecido como ADM" title="Nome não reconhecido como ADM">✕</span></div>
    <div class="adm-code-wrap"><input id="admJoinCode" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="Código individual (4 dígitos)" autocomplete="off" required aria-describedby="admCodeStatus"><span id="admCodeStatus" class="adm-code-status" aria-live="polite" aria-label="Aguardando código"></span></div>
    <select id="admRole" aria-label="Escolha a posição do ADM"><option value="false">Jogador de linha</option><option value="true">🧤 Goleiro</option></select>
    <button id="admJoinBtn" type="submit">♛ Entrar na Lista</button>
   </form>
   <div id="admJoinResult" class="adm-result" aria-live="polite"></div>
-  <div class="muted adm-roster">ADMs: Marcos Vinicius • Lins Fischer • Carlos Daniel • Anderson • Artur • Elieser Henrique • João Tenório</div>
+  <div class="muted adm-roster">ADMs: Marcos Vinicius • Lins Fischer • Carlos Daniel • Anderson • Artur Vitor • Elieser Henrique • João Tenório</div>
  </section>
 </section>
 <section class="cards metric-strip">
@@ -224,7 +224,7 @@ window.supabaseReady.then(async () => {
     'Lins Fischer',
     'Carlos Daniel',
     'Anderson',
-    'Artur',
+    'Artur Vitor',
     'Elieser Henrique',
     'João Tenório'
   ].map(name => [normalizePersonName(name), name]));
