@@ -207,6 +207,14 @@ body{background-image:linear-gradient(180deg,rgba(2,8,20,.32),rgba(2,8,18,.68)),
    </div>
    <div id="approvalMessage" class="adm-result" aria-live="polite"></div>
    <div id="approvalList" class="approval-list"><div class="muted">As solicitações pendentes aparecerão aqui.</div></div>
+   <div class="approval-tools" style="margin-top:14px">
+    <h3>🗑️ Retirada de jogadores</h3>
+    <p class="muted">Use seu nome e código ADM acima. ADMs podem retirar jogadores comuns, mas não podem retirar outros administradores. Cada retirada fica registrada.</p>
+    <div class="actions"><button id="loadRemovalsBtn" type="button" class="secondary">Ver jogadores para retirar</button><button id="loadRemovalLogsBtn" type="button" class="secondary">Histórico de retiradas</button></div>
+    <div id="removalMessage" class="adm-result" aria-live="polite"></div>
+    <div id="removalList" class="approval-list"><div class="muted">Os jogadores disponíveis para retirada aparecerão aqui.</div></div>
+    <div id="removalLogs" class="approval-list"></div>
+   </div>
   </div>
  </section>
 </section>
@@ -551,6 +559,53 @@ window.supabaseReady.then(async () => {
       message.textContent = error.message || 'Não foi possível registrar a decisão.';
       button.disabled = false;
     }
+  });
+
+  async function loadRemovablePlayers() {
+    const message = $('removalMessage'), list = $('removalList');
+    $('loadRemovalsBtn').disabled = true;
+    try {
+      const payload = await callApprovalAction('list-removable');
+      const rows = payload.players || [];
+      message.className = 'adm-result success';
+      message.textContent = rows.length ? `${rows.length} jogador(es) disponíveis para retirada.` : 'Não há jogadores comuns na lista para retirar.';
+      list.innerHTML = rows.length ? rows.map(item => `
+        <div class="approval-item"><strong>${escapeHtml(item.name)}</strong>
+          <div class="approval-actions"><button type="button" class="reject" data-remove-player="${escapeHtml(item.name)}">Retirar da lista</button></div>
+        </div>`).join('') : '<div class="muted">Nenhum jogador disponível.</div>';
+    } catch (error) { message.className = 'adm-result error'; message.textContent = error.message || 'Não foi possível carregar os jogadores.'; list.innerHTML = ''; }
+    finally { $('loadRemovalsBtn').disabled = false; }
+  }
+
+  async function loadRemovalLogs() {
+    const area = $('removalLogs');
+    $('loadRemovalLogsBtn').disabled = true;
+    try {
+      const payload = await callApprovalAction('list-removal-logs');
+      const logs = payload.logs || [];
+      area.innerHTML = logs.length ? '<h3>📜 Histórico de retiradas</h3>' + logs.map(item => `
+        <div class="approval-item"><strong>${escapeHtml(item.player_name)}</strong>
+          <div class="muted">Retirado por: <b>${escapeHtml(item.admin_name)}</b></div>
+          <div class="muted">Data: ${item.removed_at ? new Date(item.removed_at).toLocaleString('pt-BR') : 'Data não informada'}</div>
+        </div>`).join('') : '<div class="muted">Nenhuma retirada registrada.</div>';
+    } catch (error) { area.innerHTML = '<div class="adm-result error">' + escapeHtml(error.message || 'Falha ao consultar histórico.') + '</div>'; }
+    finally { $('loadRemovalLogsBtn').disabled = false; }
+  }
+
+  $('loadRemovalsBtn').addEventListener('click', loadRemovablePlayers);
+  $('loadRemovalLogsBtn').addEventListener('click', loadRemovalLogs);
+  $('removalList').addEventListener('click', async event => {
+    const button = event.target.closest('button[data-remove-player]');
+    if (!button) return;
+    const target = button.dataset.removePlayer;
+    if (!confirm(`Confirma retirar ${target} da lista atual?`)) return;
+    button.disabled = true;
+    try {
+      const result = await callApprovalAction('remove-player', target);
+      $('removalMessage').className = 'adm-result success';
+      $('removalMessage').textContent = `✓ ${result.name} foi retirado por ${result.admin}. A ação foi registrada no histórico.`;
+      await Promise.all([loadRemovablePlayers(), loadRemovalLogs(), loadQueue()]);
+    } catch (error) { $('removalMessage').className = 'adm-result error'; $('removalMessage').textContent = error.message || 'Não foi possível retirar o jogador.'; button.disabled = false; }
   });
 
   function showConnectionError(message) {
