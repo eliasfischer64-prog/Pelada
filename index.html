@@ -714,12 +714,22 @@ window.supabaseReady.then(async () => {
     }
   });
 
+  // Sincronização em tempo real com recuperação automática caso o canal caia.
   db.channel('pelada-live-queue')
-    .on('postgres_changes', {event:'*', schema:'public', table:'pelada_queue'}, loadQueue)
-    .on('postgres_changes', {event:'*', schema:'public', table:'pelada_removal_logs'}, loadRemovalLogs)
-    .subscribe();
+    .on('postgres_changes', {event:'*', schema:'public', table:'pelada_queue'}, () => loadQueue())
+    .on('postgres_changes', {event:'*', schema:'public', table:'pelada_removal_logs'}, () => loadRemovalLogs())
+    .subscribe((status, error) => {
+      if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+        console.warn('Canal em tempo real indisponível; a sincronização automática continuará pela atualização periódica.', error || status);
+      }
+    });
 
   await Promise.all([loadQueue(), loadStatus()]);
+  // Reserva de sincronização: atualiza os nomes mesmo se o navegador perder o canal realtime.
+  setInterval(() => {
+    loadQueue();
+    loadRemovalLogs();
+  }, 15000);
   setInterval(loadStatus, 30000);
 }).catch(error => {
   const notice = document.getElementById('statusNotice');
