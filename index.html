@@ -224,14 +224,14 @@ window.supabaseReady.then(async () => {
   $('playerName').addEventListener('input', () => {
     const value = $('playerName').value;
     $('playerNameWrap').classList.toggle('is-typing', Boolean(value.trim()));
-    const complete = hasFirstAndLastName(value);
+    const complete = isValidFullName(value);
     const status = $('playerNameStatus');
     status.classList.toggle('valid', Boolean(value.trim()) && complete);
     status.classList.toggle('invalid', Boolean(value.trim()) && !complete);
     status.textContent = !value.trim() ? '' : (complete ? '✓' : '✕');
     status.setAttribute('aria-label', !value.trim() ? 'Aguardando nome completo' : (complete ? 'Nome e sobrenome corretos' : 'Digite nome e sobrenome'));
     $('playerName').setAttribute('aria-invalid', value.trim() && !complete ? 'true' : 'false');
-    $('playerName').setCustomValidity(value.trim() && !complete ? 'Digite seu nome e um sobrenome com pelo menos 2 letras.' : '');
+    $('playerName').setCustomValidity(value.trim() && !complete ? 'Use nome e sobrenome com a primeira letra maiúscula (ex.: João Silva).' : '');
   });
 
   function escapeHtml(value) {
@@ -258,6 +258,17 @@ window.supabaseReady.then(async () => {
     return firstNameLetters >= 1 && surnameLetters >= 2;
   }
 
+  // Exige inicial maiúscula no primeiro nome e no sobrenome.
+  function hasCapitalizedNameInitials(value) {
+    const parts = String(value || '').trim().split(/\s+/).filter(Boolean);
+    if (parts.length < 2) return false;
+    return /^\p{Lu}/u.test(parts[0]) && /^\p{Lu}/u.test(parts[parts.length - 1]);
+  }
+
+  function isValidFullName(value) {
+    return hasFirstAndLastName(value) && hasCapitalizedNameInitials(value);
+  }
+
   function normalizePersonName(value) {
     return String(value || '').trim().replace(/\s+ADM$/i, '')
       .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
@@ -279,12 +290,12 @@ window.supabaseReady.then(async () => {
   $('admJoinName').addEventListener('input', () => {
     const value = $('admJoinName').value;
     const hasText = Boolean(value.trim());
-    const complete = hasFirstAndLastName(value);
+    const complete = isValidFullName(value);
     const recognized = complete && ADM_CANONICAL_NAMES.has(normalizePersonName(value));
     $('admNameValid').classList.toggle('show', recognized);
     $('admNameInvalid').classList.toggle('show', hasText && !recognized);
     $('admJoinName').setAttribute('aria-invalid', hasText && !recognized ? 'true' : 'false');
-    $('admJoinName').setCustomValidity(hasText && !complete ? 'Digite seu nome e um sobrenome com pelo menos 2 letras.' : '');
+    $('admJoinName').setCustomValidity(hasText && !complete ? 'Use nome e sobrenome com a primeira letra maiúscula (ex.: João Silva).' : '');
   });
 
   let admCodeCheckSequence = 0;
@@ -342,11 +353,11 @@ window.supabaseReady.then(async () => {
     const typedName = $('admJoinName').value.trim();
     const typedCode = $('admJoinCode').value;
     const goalkeeper = $('admRole').value === 'true';
-    const canonicalName = hasFirstAndLastName(typedName) ? ADM_CANONICAL_NAMES.get(normalizePersonName(typedName)) : null;
+    const canonicalName = isValidFullName(typedName) ? ADM_CANONICAL_NAMES.get(normalizePersonName(typedName)) : null;
     const result = $('admJoinResult');
-    if (!hasFirstAndLastName(typedName)) {
+    if (!isValidFullName(typedName)) {
       result.className = 'adm-result error';
-      result.textContent = 'Digite o nome e um sobrenome do ADM com pelo menos 2 letras.';
+      result.textContent = 'Use nome e sobrenome do ADM com a primeira letra maiúscula (ex.: Lins Fischer).';
       $('admJoinName').focus();
       return;
     }
@@ -448,8 +459,8 @@ window.supabaseReady.then(async () => {
     const name = $('playerName').value.trim();
     const goalkeeper = $('role').value === 'true';
     if (!name) return;
-    if (!hasFirstAndLastName(name)) {
-      alert('Digite seu nome e sobrenome, separados por um espaço.');
+    if (!isValidFullName(name)) {
+      alert('Digite nome e sobrenome com a primeira letra maiúscula (ex.: João Silva).');
       $('playerName').focus();
       return;
     }
