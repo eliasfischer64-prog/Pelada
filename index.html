@@ -511,10 +511,11 @@ window.supabaseReady.then(async () => {
       const payload = await callApprovalAction('list-pending');
       const pending = payload.pending || [];
       message.className = 'adm-result success';
-      message.textContent = pending.length ? `${pending.length} solicitação(ões) aguardando decisão.` : 'Nenhuma solicitação pendente.';
+      message.textContent = pending.length ? `${pending.length} novo(s) nome(s) enviado(s) pela entrada de jogadores aguardando autorização.` : 'Nenhum nome novo aguardando autorização. Os pedidos enviados pela entrada de jogadores aparecerão aqui.';
       list.innerHTML = pending.length ? pending.map(item => `
         <div class="approval-item">
           <strong>${escapeHtml(item.display_name)} ${item.is_goalkeeper ? '• 🧤 Goleiro' : '• Jogador de linha'}</strong>
+          <div class="muted">Solicitado em: ${item.requested_at ? new Date(item.requested_at).toLocaleString('pt-BR') : 'Data não informada'}</div>
           <div class="approval-actions">
             <button type="button" data-approval="approve-name" data-name="${escapeHtml(item.display_name)}">✓ Autorizar</button>
             <button type="button" class="reject" data-approval="reject-name" data-name="${escapeHtml(item.display_name)}">✕ Retirar nome</button>
