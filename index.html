@@ -186,7 +186,7 @@ body{background-image:linear-gradient(180deg,rgba(2,8,20,.32),rgba(2,8,18,.68)),
 <section class="entry-grid">
  <section class="panel player-panel"><h2>♟ ENTRADA <span>DE JOGADORES</span></h2>
   <form id="joinForm" class="form player-form"><div id="playerNameWrap" class="player-name-wrap"><input id="playerName" maxlength="60" minlength="2" placeholder="Nome + Sobrenome (mín. 2 letras)" autocomplete="name" required><span class="player-ball" aria-hidden="true">⚽</span><span id="playerNameStatus" class="player-name-status" aria-live="polite" aria-label="Aguardando nome completo"></span></div><select id="role"><option value="false">Jogador de linha</option><option value="true">🧤 Goleiro</option></select><button id="joinBtn" type="submit">➜ Entrar na Lista</button></form>
-  <div class="muted" style="margin-top:10px">Escolha sua posição e entre na fila por ordem de chegada.</div>
+  <div class="muted" style="margin-top:10px">Escolha sua posição. Se seu nome ainda não estiver autorizado, ele será enviado aos ADMs para aprovação.</div>
  </section>
  <section class="panel adm-panel"><h2>♛ ENTRADA EXCLUSIVA <span>PARA ADMs</span></h2>
   <form id="admJoinForm" class="adm-check-form">
@@ -437,21 +437,6 @@ window.supabaseReady.then(async () => {
       if (sequence === admCodeCheckSequence) setAdmCodeFeedback('invalid', 'Não foi possível verificar agora');
     }
   });
-
-  async function addPlayerToQueue(name, goalkeeper = false) {
-    const {data: existing, error: findError} = await db.from('pelada_players')
-      .select('id').eq('normalized_name', normalizePersonName(name)).maybeSingle();
-    if (findError) throw findError;
-    let playerId = existing?.id;
-    if (!playerId) {
-      const {data: newPlayer, error: insertError} = await db.from('pelada_players')
-        .insert({name: displayPlayerName(name)}).select('id').single();
-      if (insertError) throw insertError;
-      playerId = newPlayer.id;
-    }
-    const {error} = await db.from('pelada_queue').insert({player_id:playerId, is_goalkeeper:goalkeeper});
-    if (error) throw error;
-  }
 
   $('admJoinForm').addEventListener('submit', async event => {
     event.preventDefault();
