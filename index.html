@@ -617,7 +617,7 @@ window.supabaseReady.then(async () => {
     const removeButton = event.target.closest('button[data-remove-queue]');
     if (removeButton) {
       const name = removeButton.getAttribute('data-remove-queue'); const holder = removeButton.parentElement; const isAdminTarget = isAdm(name);
-      holder.insertAdjacentHTML('beforeend', '<div class="adm-code-inline" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px"><input type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="' + (isAdminTarget ? 'Código individual do próprio ADM' : 'Código 2026 ou de qualquer ADM') + ' (4 dígitos)" aria-label="Código ADM" style="max-width:220px"><button type="button" class="reject" data-confirm-remove-queue="' + escapeHtml(name) + '">Confirmar X</button><button type="button" class="secondary" data-cancel-remove-queue>Cancelar</button></div>');
+      holder.insertAdjacentHTML('beforeend', '<div class="adm-code-inline" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px"><input type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="' + (isAdminTarget ? 'Código individual do próprio ADM' : 'Código individual de qualquer ADM') + ' (4 dígitos)" aria-label="Código ADM" style="max-width:220px"><button type="button" class="reject" data-confirm-remove-queue="' + escapeHtml(name) + '">Confirmar X</button><button type="button" class="secondary" data-cancel-remove-queue>Cancelar</button></div>');
       removeButton.disabled = true; return;
     }
     const cancel = event.target.closest('button[data-cancel-remove-queue]');
