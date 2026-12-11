@@ -53,6 +53,7 @@ main{max-width:900px;margin:auto;padding:24px 16px 50px}.head{display:flex;justi
 h1{font-size:24px;margin:0}.sub{color:var(--muted);font-size:13px}.clock{text-align:right;color:var(--green);font-weight:700}
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}.card,.panel{background:rgba(7,16,29,.88);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:16px;padding:17px}.metric{font-size:26px;font-weight:800}.muted{color:var(--muted);font-size:13px}
 .panel{margin:14px 0}.panel h2{font-size:17px;margin:0 0 14px}.form{display:grid;grid-template-columns:1fr 180px auto;gap:10px}.adm-check-form{display:grid;grid-template-columns:1fr 180px auto;gap:10px}.adm-name-wrap{position:relative;min-width:0}.adm-name-wrap input{width:100%;padding-right:42px}.adm-code-wrap{position:relative;grid-column:1/-1;min-width:0}.adm-code-wrap input{width:100%;padding-right:48px}.adm-code-status{position:absolute;right:13px;top:50%;transform:translateY(-50%);font-size:25px;line-height:1;font-weight:900;display:none;pointer-events:none}.adm-code-status.valid{display:block;color:#35d07f;text-shadow:0 0 10px rgba(53,208,127,.45)}.adm-code-status.invalid{display:block;color:#ff4d5e;text-shadow:0 0 10px rgba(255,77,94,.4)}.adm-code-status.checking{display:block;color:#ffd34a;font-size:17px}.adm-name-valid{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:#35d07f;font-size:22px;font-weight:900;display:none;pointer-events:none}.adm-name-valid.show{display:block}.adm-name-invalid{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:#ff4d5e;font-size:22px;font-weight:900;display:none;pointer-events:none}.adm-name-invalid.show{display:block}.adm-result{min-height:22px;margin-top:10px;font-weight:700}.adm-result.success{color:var(--gold)}.adm-result.error{color:#ffaaaa}
+.player-register-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}.player-register-row button{background:#1a2c43;color:#e8f1fc;border-color:#36506e}.player-register-result{font-size:13px;font-weight:700;color:#8af0ba}.player-register-result.error{color:#ffaaaa}
 input,select,button{font:inherit;border-radius:10px;padding:12px;border:1px solid var(--line)}input,select{background:#0a1727;color:white;min-width:0}button{cursor:pointer;font-weight:700;background:var(--green);border-color:var(--green);color:#062015}button:disabled{opacity:.45;cursor:not-allowed}
 .notice{padding:12px 14px;border-radius:12px;margin:12px 0;font-weight:650}.warn{background:#392b12;color:#ffda83;border:1px solid #72551d}.good{background:#103526;color:#8af0ba;border:1px solid #246344}.closed{background:#3b2027;color:#ffaaaa;border:1px solid #713843}
 .countdown-panel{margin:0 0 18px;padding:18px;text-align:center;border:1px solid rgba(255,200,87,.4);background:linear-gradient(145deg,rgba(8,24,43,.95),rgba(5,14,27,.94))}.countdown-headline{font-size:clamp(20px,4vw,28px);font-weight:1000;letter-spacing:.5px;color:#8af0ba;text-shadow:0 0 16px rgba(57,217,138,.18)}.countdown-label{margin-top:10px;color:#d8e4f2;font-size:12px;font-weight:900;letter-spacing:1px}.countdown-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:12px}.countdown-grid>div{padding:11px 4px;border-radius:12px;background:rgba(3,12,24,.82);border:1px solid rgba(132,165,204,.28)}.countdown-grid strong{display:block;font-size:clamp(23px,5vw,34px);font-variant-numeric:tabular-nums;color:#ffd34a}.countdown-grid span{display:block;margin-top:3px;font-size:10px;letter-spacing:.8px;color:#aebfd2;font-weight:900}.countdown-foot{margin-top:11px;color:#b9c8da;font-size:12px}.full-lock{display:inline-block;margin-left:7px;color:#ffcf70;font-size:16px;vertical-align:middle;text-shadow:0 0 9px rgba(255,207,112,.4)}
@@ -172,7 +173,8 @@ body{background-image:linear-gradient(180deg,rgba(2,8,20,.32),rgba(2,8,18,.68)),
 <section class="entry-grid">
  <section class="panel player-panel"><h2>♟ ENTRADA <span>DE JOGADORES</span></h2>
   <form id="joinForm" class="form player-form"><div id="playerNameWrap" class="player-name-wrap"><input id="playerName" list="playerNameSuggestions" maxlength="60" minlength="2" placeholder="Digite as 3 primeiras letras do nome" autocomplete="off" required><span class="player-ball" aria-hidden="true">⚽</span><span id="playerNameStatus" class="player-name-status" aria-live="polite" aria-label="Aguardando nome completo"></span><datalist id="playerNameSuggestions"></datalist></div><select id="role"><option value="false">Jogador de linha</option><option value="true">🧤 Goleiro</option></select><button id="joinBtn" type="submit">➜ Entrar na Lista</button></form>
-  <div class="muted" style="margin-top:10px">Escolha sua posição e entre na fila por ordem de chegada.</div>
+  <div class="player-register-row"><button id="registerPlayerBtn" class="secondary" type="button">＋ Cadastrar nome no banco</button><span id="playerRegisterResult" class="player-register-result" aria-live="polite"></span></div>
+  <div class="muted" style="margin-top:10px">Cadastre o nome permanentemente ou escolha um nome já cadastrado para entrar na fila.</div>
  </section>
  <section class="panel adm-panel"><h2>♛ ENTRADA EXCLUSIVA <span>PARA ADMs</span></h2>
   <form id="admJoinForm" class="adm-check-form">
@@ -455,9 +457,59 @@ window.supabaseReady.then(async () => {
     }
   });
 
+  async function registerPlayerName(name) {
+    const cleanName = String(name || '').trim().replace(/\s+/g, ' ');
+    if (!isValidFullName(cleanName)) throw new Error('Digite nome e sobrenome com as iniciais maiúsculas (ex.: João Silva).');
+    if (isAdm(cleanName)) throw new Error('Esse nome pertence a um ADM. Use a área exclusiva de ADMs.');
+    const dbName = cleanName.toLocaleLowerCase('pt-BR');
+    const {data: existing, error: findError} = await db.from('pelada_players')
+      .select('id,name').eq('normalized_name', dbName).maybeSingle();
+    if (findError) throw findError;
+    if (existing) {
+      playerNameCatalog.set(normalizePersonName(existing.name), existing.name);
+      updatePlayerSuggestions();
+      return {name: existing.name, existed: true};
+    }
+    const {data: created, error: insertError} = await db.from('pelada_players')
+      .insert({name: cleanName}).select('id,name').single();
+    if (insertError) {
+      if (insertError.code === '23505') throw new Error('Esse nome já está cadastrado. Digite as 3 primeiras letras para encontrá-lo.');
+      throw insertError;
+    }
+    playerNameCatalog.set(normalizePersonName(created.name), created.name);
+    updatePlayerSuggestions();
+    return {name: created.name, existed: false};
+  }
+
+  $('registerPlayerBtn').addEventListener('click', async () => {
+    const button = $('registerPlayerBtn');
+    const result = $('playerRegisterResult');
+    const name = $('playerName').value;
+    result.className = 'player-register-result';
+    if (!name.trim()) {
+      result.classList.add('error');
+      result.textContent = 'Digite o nome completo antes de cadastrar.';
+      $('playerName').focus();
+      return;
+    }
+    button.disabled = true;
+    result.textContent = 'Salvando cadastro...';
+    try {
+      const saved = await registerPlayerName(name);
+      result.textContent = saved.existed ? `✓ ${saved.name} já estava cadastrado.` : `✓ ${saved.name} cadastrado permanentemente.`;
+      $('playerName').value = saved.name;
+      $('playerName').dispatchEvent(new Event('input'));
+    } catch (error) {
+      result.classList.add('error');
+      result.textContent = error.message || 'Não foi possível cadastrar o jogador.';
+    } finally {
+      button.disabled = false;
+    }
+  });
+
   async function addPlayerToQueue(name, goalkeeper = false) {
     const {data: existing, error: findError} = await db.from('pelada_players')
-      .select('id').eq('normalized_name', normalizePersonName(name)).maybeSingle();
+      .select('id').eq('normalized_name', String(name).trim().replace(/\s+/g, ' ').toLocaleLowerCase('pt-BR')).maybeSingle();
     if (findError) throw findError;
     let playerId = existing?.id;
     if (!playerId) {
