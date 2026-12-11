@@ -198,6 +198,16 @@ body{background-image:linear-gradient(180deg,rgba(2,8,20,.32),rgba(2,8,18,.68)),
   <div id="admJoinResult" class="adm-result" aria-live="polite"></div>
   <div class="muted adm-roster">ADMs: Marcos Vinicius • Lins Fischer • Carlos Daniel • Anderson Silva • Artur Vitor • Elieser Henrique • João Tenório</div>
   <div class="approval-tools">
+   <h3>➖ Retirada manual de jogador</h3>
+   <p class="muted">Informe o nome completo de um jogador comum que esteja na lista e o código individual de qualquer ADM.</p>
+   <form id="manualRemovalForm" class="form-grid">
+    <input id="manualRemovalName" type="text" minlength="2" maxlength="60" placeholder="Nome e sobrenome do jogador" autocomplete="off" required>
+    <input id="manualRemovalPin" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="Código de qualquer ADM (4 dígitos)" autocomplete="off" required>
+    <button id="manualRemovalBtn" type="submit">Retirar nome da lista</button>
+   </form>
+   <div id="manualRemovalResult" class="adm-result" aria-live="polite"></div>
+  </div>
+  <div class="approval-tools">
    <h3>📜 Histórico de retiradas</h3>
    <div id="removalLogs" class="approval-list"><div class="muted">Carregando histórico...</div></div>
   </div>
@@ -488,6 +498,53 @@ window.supabaseReady.then(async () => {
   }
 
   loadRemovalLogs();
+
+  $('manualRemovalForm').addEventListener('submit', async event => {
+    event.preventDefault();
+    const name = $('manualRemovalName').value.trim();
+    const pin = $('manualRemovalPin').value.trim();
+    const result = $('manualRemovalResult');
+    const button = $('manualRemovalBtn');
+    result.className = 'adm-result';
+    result.textContent = '';
+    if (!isValidFullName(name)) {
+      result.classList.add('error');
+      result.textContent = 'Digite o nome e o sobrenome do jogador.';
+      $('manualRemovalName').focus();
+      return;
+    }
+    if (isAdm(name)) {
+      result.classList.add('error');
+      result.textContent = 'Nomes de ADMs só podem ser retirados pelo próprio ADM, usando seu código individual.';
+      return;
+    }
+    if (!/^\\d{4}$/.test(pin)) {
+      result.classList.add('error');
+      result.textContent = 'Digite um código de 4 dígitos.';
+      $('manualRemovalPin').focus();
+      return;
+    }
+    button.disabled = true;
+    try {
+      const response = await fetch(`${SUPABASE_URL}/functions/v1/pelada-adm-entry`, {
+        method:'POST',
+        headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`},
+        body:JSON.stringify({action:'remove-queue-player',target_name:name,pin})
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload.error || 'Código inválido ou nome não encontrado na lista.');
+      result.classList.add('success');
+      result.textContent = `${payload.name} foi retirado da lista. Responsável: ${payload.admin}.`;
+      $('manualRemovalName').value = '';
+      $('manualRemovalPin').value = '';
+      await Promise.all([loadQueue(),loadRemovalLogs()]);
+    } catch (error) {
+      result.classList.add('error');
+      result.textContent = error.message || 'Não foi possível retirar o nome.';
+    } finally {
+      button.disabled = false;
+    }
+  });
 
   function showConnectionError(message) {
     $('statusNotice').className = 'notice closed';
