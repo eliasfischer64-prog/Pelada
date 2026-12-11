@@ -200,11 +200,9 @@ body{background-image:linear-gradient(180deg,rgba(2,8,20,.32),rgba(2,8,18,.68)),
   <div class="approval-tools">
    <h3>➖ Retirada de jogador</h3>
    <p class="muted">Digite exatamente o nome e sobrenome de um jogador que esteja na lista.</p>
-   <form id="manualRemovalForm" class="form-grid">
-    <input id="manualRemovalName" type="text" minlength="2" maxlength="60" placeholder="Nome e sobrenome do jogador" autocomplete="off" required>
-    <button id="manualRemovalBtn" type="submit">Retirar nome da lista</button>
-   </form>
-   <div id="manualRemovalResult" class="adm-result" aria-live="polite"></div>
+   <input id="manualRemovalName" type="text" minlength="2" maxlength="60" placeholder="Digite o nome e sobrenome exatamente como aparece na fila" autocomplete="off" list="removableNames" aria-describedby="manualRemovalResult">
+   <datalist id="removableNames"></datalist>
+   <div id="manualRemovalResult" class="adm-result" aria-live="polite">A retirada acontece automaticamente quando você digitar um nome completo que esteja na fila.</div>
   </div>
   <div class="approval-tools">
    <h3>📜 Histórico de retiradas</h3>
@@ -217,7 +215,7 @@ body{background-image:linear-gradient(180deg,rgba(2,8,20,.32),rgba(2,8,18,.68)),
  <div class="card"><div class="muted">🧤 Goleiros</div><div class="metric" id="keepers">0</div></div>
  <div class="card"><div class="muted">⚠️ Vagas disponíveis</div><div class="metric" id="vacancies">25</div></div>
 </section>
-<section class="panel queue-panel"><h2>📋 LISTA ATUAL</h2><div class="notice warn">📢 A retirada de jogadores é feita no painel ADM, informando nome e sobrenome.</div><div class="actions" style="margin-bottom:14px"><button class="secondary" id="pdfBtn">Baixar lista em PDF</button><button class="secondary" id="refreshBtn">Atualizar lista</button></div><div id="queue" class="list"><div class="empty">Carregando jogadores...</div></div></section>
+<section class="panel queue-panel"><h2>📋 LISTA ATUAL</h2><div class="notice warn">📢 Para retirar um jogador, use o campo no painel ADM e digite o nome completo que aparece na fila.</div><div class="actions" style="margin-bottom:14px"><button class="secondary" id="pdfBtn">Baixar lista em PDF</button><button class="secondary" id="refreshBtn">Atualizar lista</button></div><div id="queue" class="list"><div class="empty">Carregando jogadores...</div></div></section>
 <div class="foot">Bora pra Pelada! • Esporte é vida! • Lista compartilhada e sincronizada pelo banco de dados • limite comum de 25 jogadores; ADMs podem acrescentar nomes extras</div>
 </main>
 <script>
@@ -498,37 +496,40 @@ window.supabaseReady.then(async () => {
 
   loadRemovalLogs();
 
-  $('manualRemovalForm').addEventListener('submit', async event => {
-    event.preventDefault();
-    const name = $('manualRemovalName').value.trim();
+  let removalInProgress = false;
+  $('manualRemovalName').addEventListener('input', async () => {
+    const input = $('manualRemovalName');
+    const name = input.value.trim();
     const result = $('manualRemovalResult');
-    const button = $('manualRemovalBtn');
-    result.className = 'adm-result';
-    result.textContent = '';
     if (!isValidFullName(name)) {
-      result.classList.add('error');
-      result.textContent = 'Digite o nome e o sobrenome do jogador.';
-      $('manualRemovalName').focus();
+      result.className = 'adm-result';
+      result.textContent = 'Digite nome e sobrenome de alguém que esteja na fila.';
       return;
     }
-    button.disabled = true;
+    const queuedPlayer = players.find(item => normalizePersonName(item.player?.name) === normalizePersonName(name));
+    if (!queuedPlayer || removalInProgress) return;
+    removalInProgress = true;
+    input.disabled = true;
+    result.className = 'adm-result';
+    result.textContent = 'Retirando jogador da fila...';
     try {
       const response = await fetch(`${SUPABASE_URL}/functions/v1/pelada-adm-entry`, {
         method:'POST',
         headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`},
-        body:JSON.stringify({action:'remove-queue-player-by-name',target_name:name})
+        body:JSON.stringify({action:'remove-queue-player-by-name',target_name:queuedPlayer.player.name})
       });
       const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload.error || 'Nome não encontrado na lista.');
-      result.classList.add('success');
-      result.textContent = `${payload.name} foi retirado da lista.`;
-      $('manualRemovalName').value = '';
+      if (!response.ok) throw new Error(payload.error || 'Não foi possível retirar este nome.');
+      result.className = 'adm-result success';
+      result.textContent = `${payload.name} foi retirado da fila.`;
+      input.value = '';
       await Promise.all([loadQueue(),loadRemovalLogs()]);
     } catch (error) {
-      result.classList.add('error');
+      result.className = 'adm-result error';
       result.textContent = error.message || 'Não foi possível retirar o nome.';
     } finally {
-      button.disabled = false;
+      removalInProgress = false;
+      input.disabled = false;
     }
   });
 
@@ -576,6 +577,8 @@ window.supabaseReady.then(async () => {
         .order('arrived_at', {ascending:true});
       if (error) throw error;
       players = data || [];
+      $('removableNames').innerHTML = players.map(item => item.player?.name).filter(Boolean)
+        .map(name => `<option value="${escapeHtml(displayPlayerName(name))}"></option>`).join('');
       isFull = players.length >= 25;
       $('queue').innerHTML = players.length ? players.map((player, index) => `
         <div class="person">
