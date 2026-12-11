@@ -148,7 +148,7 @@ body{background-image:linear-gradient(180deg,rgba(2,8,20,.32),rgba(2,8,18,.68)),
    <button id="admJoinBtn" type="submit">♛ Entrar na Lista</button>
   </form>
   <div id="admJoinResult" class="adm-result" aria-live="polite"></div>
-  <div class="muted adm-roster">ADMs: Marcos Vinicius • Lins Fischer • Carlos Daniel • Anderson • Artur Vitor • Elieser Henrique • João Tenório</div>
+  <div class="muted adm-roster">ADMs: Marcos Vinicius • Lins Fischer • Carlos Daniel • Anderson Silva • Artur Vitor • Elieser Henrique • João Tenório</div>
  </section>
 </section>
 <section class="cards metric-strip">
@@ -210,7 +210,11 @@ window.supabaseReady.then(async () => {
 
   // Mostra a bola animada somente enquanto o nome é digitado no formulário de jogadores.
   $('playerName').addEventListener('input', () => {
-    $('playerNameWrap').classList.toggle('is-typing', Boolean($('playerName').value.trim()));
+    const value = $('playerName').value;
+    $('playerNameWrap').classList.toggle('is-typing', Boolean(value.trim()));
+    const complete = hasFirstAndLastName(value);
+    $('playerName').setAttribute('aria-invalid', value.trim() && !complete ? 'true' : 'false');
+    $('playerName').setCustomValidity(value.trim() && !complete ? 'Digite nome e sobrenome separados por um espaço.' : '');
   });
 
   function escapeHtml(value) {
@@ -223,11 +227,16 @@ window.supabaseReady.then(async () => {
     'Marcos Vinicius',
     'Lins Fischer',
     'Carlos Daniel',
-    'Anderson',
+    'Anderson Silva',
     'Artur Vitor',
     'Elieser Henrique',
     'João Tenório'
   ].map(name => [normalizePersonName(name), name]));
+
+  function hasFirstAndLastName(value) {
+    const parts = String(value || '').trim().split(/\s+/).filter(Boolean);
+    return parts.length >= 2 && parts.every(part => /[\p{L}]/u.test(part));
+  }
 
   function normalizePersonName(value) {
     return String(value || '').trim().replace(/\s+ADM$/i, '')
@@ -248,11 +257,14 @@ window.supabaseReady.then(async () => {
 
   // Reconhecimento instantâneo do nome cadastrado como ADM.
   $('admJoinName').addEventListener('input', () => {
-    const recognized = ADM_CANONICAL_NAMES.has(normalizePersonName($('admJoinName').value));
-    const hasText = Boolean($('admJoinName').value.trim());
+    const value = $('admJoinName').value;
+    const hasText = Boolean(value.trim());
+    const complete = hasFirstAndLastName(value);
+    const recognized = complete && ADM_CANONICAL_NAMES.has(normalizePersonName(value));
     $('admNameValid').classList.toggle('show', recognized);
     $('admNameInvalid').classList.toggle('show', hasText && !recognized);
     $('admJoinName').setAttribute('aria-invalid', hasText && !recognized ? 'true' : 'false');
+    $('admJoinName').setCustomValidity(hasText && !complete ? 'Digite nome e sobrenome separados por um espaço.' : '');
   });
 
   let admCodeCheckSequence = 0;
@@ -310,8 +322,14 @@ window.supabaseReady.then(async () => {
     const typedName = $('admJoinName').value.trim();
     const typedCode = $('admJoinCode').value;
     const goalkeeper = $('admRole').value === 'true';
-    const canonicalName = ADM_CANONICAL_NAMES.get(normalizePersonName(typedName));
+    const canonicalName = hasFirstAndLastName(typedName) ? ADM_CANONICAL_NAMES.get(normalizePersonName(typedName)) : null;
     const result = $('admJoinResult');
+    if (!hasFirstAndLastName(typedName)) {
+      result.className = 'adm-result error';
+      result.textContent = 'Digite o nome e sobrenome do ADM, separados por um espaço.';
+      $('admJoinName').focus();
+      return;
+    }
     if (!canonicalName || !/^\d{4}$/.test(typedCode)) {
       result.className = 'adm-result error';
       result.textContent = 'Selecione um ADM cadastrado e informe o código individual de 4 dígitos.';
@@ -410,6 +428,11 @@ window.supabaseReady.then(async () => {
     const name = $('playerName').value.trim();
     const goalkeeper = $('role').value === 'true';
     if (!name) return;
+    if (!hasFirstAndLastName(name)) {
+      alert('Digite seu nome e sobrenome, separados por um espaço.');
+      $('playerName').focus();
+      return;
+    }
     if (isAdm(name)) {
       alert('Administradores devem entrar pela área exclusiva “Entrada para ADMs”, usando o código ADM.');
       $('playerName').value = '';
