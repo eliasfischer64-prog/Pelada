@@ -143,7 +143,7 @@ body{background-image:linear-gradient(180deg,rgba(2,8,20,.32),rgba(2,8,18,.68)),
 @media(max-width:600px){.location-panel{flex-wrap:wrap}.location-info{flex:1 1 calc(100% - 55px)}.location-link{width:100%}}
 
 
-.auth-panel{margin:18px 0;padding:20px;border:1px solid rgba(61,184,255,.45);background:rgba(5,17,32,.94);border-radius:18px}
+.adm-panel{display:none!important}.auth-panel{margin:18px 0;padding:20px;border:1px solid rgba(61,184,255,.45);background:rgba(5,17,32,.94);border-radius:18px}
 .auth-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.auth-card{padding:16px;border:1px solid var(--line);border-radius:14px;background:rgba(17,31,50,.8)}
 .auth-card h3{margin:0 0 12px}.auth-card input{width:100%;min-height:46px;margin:5px 0;padding:12px;border-radius:10px;border:1px solid #b8c9dd;background:#f8fbff;color:#101827;font-weight:650}
 .auth-card button{margin-top:8px;width:100%}.auth-msg{margin-top:10px;font-size:13px;line-height:1.5}.auth-msg.error{color:#ff9292}.auth-msg.success{color:#8af0ba}
@@ -259,7 +259,7 @@ window.supabaseReady.then(async () => {
     $('authDashboard').classList.toggle('auth-hidden',!logged);
     $('authWelcome').textContent=logged?(authRole==='admin'?'♛ ADM conectado: ':'⚽ Jogador conectado: ')+authName:'';
     $('adminReviewPanel').classList.toggle('auth-hidden',authRole!=='admin');
-    ['entry-grid','metric-strip','queue-panel'].forEach(cls=>{const el=document.querySelector('.'+cls);if(el)el.classList.toggle('auth-hidden',!logged);});
+    ['entry-grid','metric-strip','queue-panel'].forEach(cls=>{const el=document.querySelector('.'+cls);if(el)el.classList.toggle('auth-hidden',!logged);});\n    const playerPanel=document.querySelector('.player-panel');if(playerPanel)playerPanel.classList.toggle('auth-hidden',authRole==='admin');
     if(!logged){$('queue').innerHTML='<div class="empty">Entre na sua conta para visualizar a lista.</div>';players=[];}
   }
   async function loadPending(){
