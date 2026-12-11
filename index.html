@@ -387,7 +387,7 @@ window.supabaseReady.then(async () => {
     const letters = value => Array.from(value.replace(/[^\p{L}]/gu, ''));
     const first = letters(parts[0]).slice(0, 3).join('');
     const last = letters(parts.length > 1 ? parts[parts.length - 1] : parts[0]).slice(0, 3).join('');
-    return (first + last).toLocaleUpperCase('pt-BR');
+    return (first + ' ' + last).toLocaleUpperCase('pt-BR');
   }
 
   function uniquePlayerColors(queue) {
@@ -725,12 +725,3 @@ window.supabaseReady.then(async () => {
   const notice = document.getElementById('statusNotice');
   if (notice) {
     notice.className = 'notice closed';
-    notice.textContent = 'Falha ao iniciar a conexão. Abra este arquivo no Google Chrome com internet ativa. ' + (error?.message || '');
-  }
-  const queue = document.getElementById('queue');
-  if (queue) queue.innerHTML = '<div class="empty">A conexão não foi iniciada. Abra o HTML no Google Chrome e atualize a página.</div>';
-  const button = document.getElementById('joinBtn');
-  if (button) button.disabled = true;
-  console.error(error);
-});
-</script></body></html>
