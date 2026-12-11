@@ -105,8 +105,11 @@ body{background-image:linear-gradient(180deg,rgba(2,8,20,.32),rgba(2,8,18,.68)),
 .form,.adm-check-form{display:grid;grid-template-columns:1fr 1fr;gap:11px}.form input,.adm-check-form input,.form select,.adm-check-form select{background:#f8fbff;color:#101827;border:1px solid #d7e2f1;font-weight:650;border-radius:12px;min-height:48px}.form input::placeholder,.adm-check-form input::placeholder{color:#596578}.form button,.adm-check-form button{grid-column:1/-1;min-height:52px;border-radius:13px;font-size:17px;font-weight:900}.player-panel button{background:linear-gradient(135deg,#19b9ff,#0066d9);border-color:#38c2ff;color:#fff;box-shadow:0 7px 20px rgba(0,145,255,.35)}.adm-panel button{background:linear-gradient(135deg,#ffe45c,#e9a900);border-color:#ffdc42;color:#201700;box-shadow:0 7px 20px rgba(255,190,0,.3)}
 /* Animação de bola exclusiva do campo de nome dos jogadores (painel azul). */
 .player-name-wrap{position:relative;grid-column:1/-1;min-width:0}
-.player-name-wrap input{width:100%;padding-right:54px}
-.player-ball{position:absolute;right:14px;top:50%;font-size:25px;line-height:1;opacity:0;pointer-events:none;transform:translateY(-50%) scale(.55) rotate(-120deg)}
+.player-name-wrap input{width:100%;padding-right:88px}
+.player-ball{position:absolute;right:48px;top:50%;font-size:25px;line-height:1;opacity:0;pointer-events:none;transform:translateY(-50%) scale(.55) rotate(-120deg)}
+.player-name-status{position:absolute;right:13px;top:50%;transform:translateY(-50%);width:27px;height:27px;display:none;align-items:center;justify-content:center;border-radius:50%;font-size:20px;font-weight:1000;line-height:1;pointer-events:none}
+.player-name-status.valid{display:flex;color:#087b35;background:#d9ffe5;border:1px solid #20b65a}
+.player-name-status.invalid{display:flex;color:#b42318;background:#ffe1df;border:1px solid #e45b52}
 .player-name-wrap.is-typing .player-ball{opacity:1;animation:playerBallBounce .85s cubic-bezier(.45,.05,.55,.95) infinite}
 @keyframes playerBallBounce{0%,100%{transform:translateY(-50%) scale(1) rotate(-18deg)}50%{transform:translateY(calc(-50% - 7px)) scale(1.08) rotate(28deg)}}
 @media(prefers-reduced-motion:reduce){.player-name-wrap.is-typing .player-ball{animation:none;transform:translateY(-50%)}}
@@ -137,7 +140,7 @@ body{background-image:linear-gradient(180deg,rgba(2,8,20,.32),rgba(2,8,18,.68)),
 <div id="keeperNotice" class="notice warn">⚠️ ATENÇÃO: nenhum goleiro cadastrado na lista!</div>
 <section class="entry-grid">
  <section class="panel player-panel"><h2>♟ ENTRADA <span>DE JOGADORES</span></h2>
-  <form id="joinForm" class="form player-form"><div id="playerNameWrap" class="player-name-wrap"><input id="playerName" maxlength="60" minlength="2" placeholder="Nome + Sobrenome" autocomplete="name" required><span class="player-ball" aria-hidden="true">⚽</span></div><select id="role"><option value="false">Jogador de linha</option><option value="true">🧤 Goleiro</option></select><button id="joinBtn" type="submit">➜ Entrar na Lista</button></form>
+  <form id="joinForm" class="form player-form"><div id="playerNameWrap" class="player-name-wrap"><input id="playerName" maxlength="60" minlength="2" placeholder="Nome + Sobrenome" autocomplete="name" required><span class="player-ball" aria-hidden="true">⚽</span><span id="playerNameStatus" class="player-name-status" aria-live="polite" aria-label="Aguardando nome completo"></span></div><select id="role"><option value="false">Jogador de linha</option><option value="true">🧤 Goleiro</option></select><button id="joinBtn" type="submit">➜ Entrar na Lista</button></form>
   <div class="muted" style="margin-top:10px">Escolha sua posição e entre na fila por ordem de chegada.</div>
  </section>
  <section class="panel adm-panel"><h2>♛ ENTRADA EXCLUSIVA <span>PARA ADMs</span></h2>
@@ -213,6 +216,11 @@ window.supabaseReady.then(async () => {
     const value = $('playerName').value;
     $('playerNameWrap').classList.toggle('is-typing', Boolean(value.trim()));
     const complete = hasFirstAndLastName(value);
+    const status = $('playerNameStatus');
+    status.classList.toggle('valid', Boolean(value.trim()) && complete);
+    status.classList.toggle('invalid', Boolean(value.trim()) && !complete);
+    status.textContent = !value.trim() ? '' : (complete ? '✓' : '✕');
+    status.setAttribute('aria-label', !value.trim() ? 'Aguardando nome completo' : (complete ? 'Nome e sobrenome corretos' : 'Digite nome e sobrenome'));
     $('playerName').setAttribute('aria-invalid', value.trim() && !complete ? 'true' : 'false');
     $('playerName').setCustomValidity(value.trim() && !complete ? 'Digite nome e sobrenome separados por um espaço.' : '');
   });
@@ -442,6 +450,8 @@ window.supabaseReady.then(async () => {
     try {
       await addPlayerToQueue(name, goalkeeper);
       $('playerName').value = '';
+      $('playerNameStatus').textContent = '';
+      $('playerNameStatus').classList.remove('valid', 'invalid');
       await loadQueue();
     } catch (error) {
       const message = String(error.message || error);
