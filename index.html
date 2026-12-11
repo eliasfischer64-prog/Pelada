@@ -638,7 +638,7 @@ window.supabaseReady.then(async () => {
     queueLoadPromise = (async () => {
       try {
         let {data, error} = await db.from('pelada_queue')
-          .select('id,is_goalkeeper,arrived_at,player:pelada_players(name)')
+          .select('id,player_id,is_goalkeeper,arrived_at,player:pelada_players(name)')
           .order('arrived_at', {ascending:true});
         if (error) throw error;
 
