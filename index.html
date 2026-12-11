@@ -162,6 +162,7 @@ body{background-image:linear-gradient(180deg,rgba(2,8,20,.32),rgba(2,8,18,.68)),
 @keyframes initialsPulse{0%,100%{filter:brightness(.9) saturate(1);box-shadow:0 0 7px color-mix(in srgb,currentColor 25%,transparent)}50%{filter:brightness(1.45) saturate(1.3);box-shadow:0 0 17px color-mix(in srgb,currentColor 65%,transparent)}}
 @keyframes initialsFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-2px) scale(1.045)}}
 @media(prefers-reduced-motion:reduce){.player-initials{animation:none}}
+.removal-auth{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:9px}.removal-auth select,.removal-auth input{width:100%;min-width:0}@media(max-width:650px){.removal-auth{grid-template-columns:1fr}}
 </style>
 </head>
 <body><main class="site-shell">
@@ -206,9 +207,17 @@ body{background-image:linear-gradient(180deg,rgba(2,8,20,.32),rgba(2,8,18,.68)),
   <div class="approval-tools">
    <h3>➖ Retirada de jogador</h3>
    <p class="muted">Digite exatamente o nome e sobrenome de um jogador que esteja na lista.</p>
+   <div class="removal-auth">
+    <select id="manualRemovalAdmin" aria-label="Selecione o administrador">
+     <option value="">Selecione seu nome de ADM</option>
+     <option>Marcos Vinicius</option><option>Lins Fischer</option><option>Carlos Daniel</option>
+     <option>Anderson Silva</option><option>Artur Vitor</option><option>Elieser Henrique</option><option>João Tenório</option>
+    </select>
+    <input id="manualRemovalPin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="Código individual de 4 dígitos" autocomplete="off" aria-label="Código individual do ADM">
+   </div>
    <input id="manualRemovalName" type="text" minlength="2" maxlength="60" placeholder="Digite o nome e sobrenome exatamente como aparece na fila" autocomplete="off" list="removableNames" aria-describedby="manualRemovalResult">
    <datalist id="removableNames"></datalist>
-   <div id="manualRemovalResult" class="adm-result" aria-live="polite">A retirada acontece automaticamente quando você digitar um nome completo que esteja na fila.</div>
+   <div id="manualRemovalResult" class="adm-result" aria-live="polite">Selecione seu nome e código de ADM. A retirada ocorre ao informar o nome completo do jogador.</div>
   </div>
   <div class="approval-tools">
    <h3>📜 Histórico de retiradas</h3>
@@ -232,72 +241,44 @@ window.supabaseReady.then(async () => {
   let players = [], isOpen = false, isFull = false;
   const $ = id => document.getElementById(id);
 
-  const FORTALEZA_TZ = 'America/Fortaleza';
-  const fortalezaDateTime = new Intl.DateTimeFormat('pt-BR', {
-    timeZone:FORTALEZA_TZ, day:'2-digit', month:'2-digit', year:'numeric',
-    hour:'2-digit', minute:'2-digit', second:'2-digit', hourCycle:'h23'
-  });
   function updateClock() {
     const now = new Date();
-    $('weekday').textContent = new Intl.DateTimeFormat('pt-BR', {
-      timeZone:FORTALEZA_TZ, weekday:'long'
-    }).format(now);
-    $('clock').textContent = fortalezaDateTime.format(now);
+    $('weekday').textContent = new Intl.DateTimeFormat('pt-BR', {timeZone:'America/Fortaleza', weekday:'long'}).format(now);
+    $('clock').textContent = new Intl.DateTimeFormat('pt-BR', {timeZone:'America/Fortaleza', day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit', second:'2-digit'}).format(now);
   }
   setInterval(updateClock, 1000);
   updateClock();
 
   function fortalezaParts(date = new Date()) {
-    const parts = new Intl.DateTimeFormat('en-GB', {
-      timeZone:FORTALEZA_TZ, year:'numeric', month:'2-digit', day:'2-digit',
-      hour:'2-digit', minute:'2-digit', second:'2-digit', hourCycle:'h23'
-    }).formatToParts(date);
+    const parts = new Intl.DateTimeFormat('en-GB', {timeZone:'America/Fortaleza', year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', second:'2-digit', hourCycle:'h23'}).formatToParts(date);
     const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
-    return {
-      year:Number(values.year), month:Number(values.month), day:Number(values.day),
-      hour:Number(values.hour), minute:Number(values.minute), second:Number(values.second)
-    };
+    return {year:Number(values.year), month:Number(values.month), day:Number(values.day), hour:Number(values.hour), minute:Number(values.minute), second:Number(values.second)};
   }
   function fortalezaTarget(parts, hour) {
-    // Converte a data/hora de Natal (UTC-3) para um instante UTC.
+    // Natal/RN permanece em UTC-3; converte o horário local-alvo para um instante UTC.
     return new Date(Date.UTC(parts.year, parts.month - 1, parts.day, hour + 3, 0, 0));
   }
   function updateCountdown() {
     const now = new Date();
     const local = fortalezaParts(now);
-    // Representa a meia-noite local como 03:00 UTC para obter o dia correto.
     const localMidnightUtc = Date.UTC(local.year, local.month - 1, local.day, 3, 0, 0);
     const weekday = new Date(localMidnightUtc).getUTCDay();
     let target;
     let label;
     if (isOpen) {
-      // Próximo domingo, nunca o domingo que já começou.
-      const daysUntilSunday = (7 - weekday) % 7 || 7;
+      const daysUntilSunday = 7 - weekday;
       const sunday = new Date(localMidnightUtc + daysUntilSunday * 86400000);
-      target = fortalezaTarget({
-        year:sunday.getUTCFullYear(), month:sunday.getUTCMonth()+1, day:sunday.getUTCDate()
-      }, 0);
+      target = fortalezaTarget({year:sunday.getUTCFullYear(), month:sunday.getUTCMonth()+1, day:sunday.getUTCDate()}, 0);
       label = 'TEMPO RESTANTE ATÉ DOMINGO ÀS 00:00';
     } else {
-      // Lista fechada: reabre na próxima segunda às 12h.
-      let daysUntilMonday = (1 - weekday + 7) % 7;
-      if (daysUntilMonday === 0 && local.hour >= 12) daysUntilMonday = 7;
-      const monday = new Date(localMidnightUtc + daysUntilMonday * 86400000);
-      target = fortalezaTarget({
-        year:monday.getUTCFullYear(), month:monday.getUTCMonth()+1, day:monday.getUTCDate()
-      }, 12);
+      const addDays = weekday === 0 ? 1 : 0;
+      const monday = new Date(localMidnightUtc + addDays * 86400000);
+      target = fortalezaTarget({year:monday.getUTCFullYear(), month:monday.getUTCMonth()+1, day:monday.getUTCDate()}, 12);
       label = 'TEMPO ATÉ A REABERTURA — SEGUNDA-FEIRA ÀS 12:00';
     }
     const totalSeconds = Math.max(0, Math.floor((target.getTime() - now.getTime()) / 1000));
-    const values = [
-      Math.floor(totalSeconds / 86400),
-      Math.floor((totalSeconds % 86400) / 3600),
-      Math.floor((totalSeconds % 3600) / 60),
-      totalSeconds % 60
-    ];
-    ['cdDays','cdHours','cdMinutes','cdSeconds'].forEach((id,index) => {
-      $(id).textContent = String(values[index]).padStart(2,'0');
-    });
+    const values = [Math.floor(totalSeconds/86400), Math.floor((totalSeconds%86400)/3600), Math.floor((totalSeconds%3600)/60), totalSeconds%60];
+    ['cdDays','cdHours','cdMinutes','cdSeconds'].forEach((id,index) => { $(id).textContent = String(values[index]).padStart(2,'0'); });
     $('countdownLabel').textContent = label;
     $('scheduleMessage').textContent = isOpen
       ? 'A lista fecha domingo às 00:00. A manutenção começa às 00:01 e a reabertura será segunda-feira às 12:00.'
@@ -559,7 +540,7 @@ window.supabaseReady.then(async () => {
   loadRemovalLogs();
 
   let removalInProgress = false;
-  $('manualRemovalName').addEventListener('input', async () => {
+  async function tryManualRemoval() {
     const input = $('manualRemovalName');
     const name = input.value.trim();
     const result = $('manualRemovalResult');
@@ -569,22 +550,35 @@ window.supabaseReady.then(async () => {
       return;
     }
     const queuedPlayer = players.find(item => normalizePersonName(item.player?.name) === normalizePersonName(name));
-    if (!queuedPlayer || removalInProgress) return;
+    if (!queuedPlayer) {
+      result.className = 'adm-result error';
+      result.textContent = 'Esse nome não está na lista atual. Escolha um nome sugerido.';
+      return;
+    }
+    const adminName = $('manualRemovalAdmin').value;
+    const pin = $('manualRemovalPin').value;
+    if (!adminName || !/^\d{4}$/.test(pin)) {
+      result.className = 'adm-result';
+      result.textContent = 'Selecione seu nome de ADM e informe o código individual de 4 dígitos.';
+      return;
+    }
+    if (removalInProgress) return;
     removalInProgress = true;
     input.disabled = true;
     result.className = 'adm-result';
-    result.textContent = 'Retirando jogador da fila...';
+    result.textContent = 'Validando ADM e retirando jogador...';
     try {
       const response = await fetch(`${SUPABASE_URL}/functions/v1/pelada-adm-entry`, {
         method:'POST',
         headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`},
-        body:JSON.stringify({action:'remove-queue-player-by-name',target_name:queuedPlayer.player.name})
+        body:JSON.stringify({action:'remove-queue-player-by-name',name:adminName,pin,target_name:queuedPlayer.player.name})
       });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(payload.error || 'Não foi possível retirar este nome.');
       result.className = 'adm-result success';
-      result.textContent = `${payload.name} foi retirado da fila.`;
+      result.textContent = `${payload.name} foi retirado por ${payload.admin}.`;
       input.value = '';
+      $('manualRemovalPin').value = '';
       await Promise.all([loadQueue(),loadRemovalLogs()]);
     } catch (error) {
       result.className = 'adm-result error';
@@ -593,6 +587,10 @@ window.supabaseReady.then(async () => {
       removalInProgress = false;
       input.disabled = false;
     }
+  }
+  ['manualRemovalName','manualRemovalAdmin','manualRemovalPin'].forEach(id => {
+    $(id).addEventListener('input', tryManualRemoval);
+    $(id).addEventListener('change', tryManualRemoval);
   });
 
   function showConnectionError(message) {
@@ -633,28 +631,13 @@ window.supabaseReady.then(async () => {
 
   let queueLoadPromise = null;
   async function loadQueue() {
-    // Evita consultas concorrentes e não apaga os nomes já exibidos durante a atualização.
     if (queueLoadPromise) return queueLoadPromise;
     queueLoadPromise = (async () => {
       try {
-        let {data, error} = await db.from('pelada_queue')
-          .select('id,player_id,is_goalkeeper,arrived_at,player:pelada_players(name)')
+        const {data, error} = await db.from('pelada_queue')
+          .select('id,is_goalkeeper,arrived_at,player:pelada_players(name)')
           .order('arrived_at', {ascending:true});
         if (error) throw error;
-
-        // Segunda forma de leitura como contingência caso a relação aninhada não seja retornada.
-        if (Array.isArray(data) && data.some(item => !item.player?.name)) {
-          const queueRows = data;
-          const playerIds = queueRows.map(item => item.player_id).filter(Boolean);
-          if (playerIds.length) {
-            const fallback = await db.from('pelada_players').select('id,name').in('id', playerIds);
-            if (!fallback.error) {
-              const byId = new Map((fallback.data || []).map(item => [item.id, item]));
-              data = queueRows.map(item => ({...item, player:item.player?.name ? item.player : byId.get(item.player_id) || null}));
-            }
-          }
-        }
-
         players = data || [];
         $('removableNames').innerHTML = players.map(item => item.player?.name).filter(Boolean)
           .map(name => `<option value="${escapeHtml(displayPlayerName(name))}"></option>`).join('');
@@ -665,29 +648,24 @@ window.supabaseReady.then(async () => {
             <div class="left">
               <div class="num">${index + 1}</div>
               <div>
-                <span class="name ${isAdm(player.player?.name) ? 'adm-name' : ''}">${escapeHtml(displayPlayerName(player.player?.name || 'Nome indisponível'))}</span>
-                ${player.player?.name ? `<span class="player-initials" style="color:${initialsColors.get(normalizePersonName(player.player.name))}" title="Três letras do nome + três letras do sobrenome">${escapeHtml(playerInitials(player.player.name))}</span>` : ''}
+                <span class="name ${isAdm(player.player?.name) ? 'adm-name' : ''}">${escapeHtml(displayPlayerName(player.player?.name))}</span>
+                <span class="player-initials" style="color:${initialsColors.get(normalizePersonName(player.player?.name))}" title="Três letras do nome + três letras do sobrenome">${escapeHtml(playerInitials(player.player?.name))}</span>
                 ${isAdm(player.player?.name) ? '<span class="adm-crown" title="Administrador" aria-label="Administrador">♛</span><span class="adm-tag">ADM</span>' : ''}
                 ${isFull ? '<span class="full-lock" title="Lista cheia — inscrições comuns bloqueadas" aria-label="Lista cheia">🔒</span>' : ''}
                 ${player.is_goalkeeper ? '<span class="tag">🧤 GOLEIRO</span>' : ''}
-                <div class="muted">${player.arrived_at ? fortalezaDateTime.format(new Date(player.arrived_at)) : 'Data não informada'} • entrada na lista</div>
+                <div class="muted">${new Intl.DateTimeFormat('pt-BR', {timeZone:'America/Fortaleza', day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'}).format(new Date(player.arrived_at))} • entrada na lista</div>
               </div>
             </div>
           </div>`).join('') : '<div class="empty">Nenhum jogador na fila ainda.</div>';
       } catch (error) {
-        // Mantém a última lista válida visível quando a conexão oscilar.
-        if (!players.length) {
-          $('queue').innerHTML = '<div class="empty">Não foi possível carregar os jogadores. Verifique a conexão e toque em “Atualizar lista”.</div>';
-        }
         console.error('Erro ao carregar fila Supabase:', error);
-      } finally {
-        await loadStatus();
-        queueLoadPromise = null;
+        showConnectionError('Falha ao atualizar a lista. Os últimos nomes carregados foram mantidos na tela; tente novamente em instantes.');
       }
+      await loadStatus();
     })();
-    return queueLoadPromise;
+    try { return await queueLoadPromise; }
+    finally { queueLoadPromise = null; }
   }
-
   $('joinForm').addEventListener('submit', async event => {
     event.preventDefault();
     const name = $('playerName').value.trim();
