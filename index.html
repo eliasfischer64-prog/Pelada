@@ -47,7 +47,7 @@ window.supabaseReady = new Promise((resolve, reject) => {
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <style>
 :root{--bg:#08111f;--panel:#111f32;--line:#263850;--muted:#9db0c8;--white:#f4f7fb;--green:#39d98a;--red:#ff7070;--gold:#ffc857}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(90deg,rgba(3,9,18,.52),rgba(3,9,18,.68)),url("fundo_pelada_4k.jpg") center center/cover fixed no-repeat;color:var(--white);font:15px system-ui,Arial,sans-serif;min-height:100vh}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(90deg,rgba(3,9,18,.52),rgba(3,9,18,.68)),url("pelada_jesus_bracos_animado.gif") center center/cover fixed no-repeat;color:var(--white);font:15px system-ui,Arial,sans-serif;min-height:100vh}
 main{max-width:900px;margin:auto;padding:24px 16px 50px}.head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}
 .brand{display:flex;align-items:center;gap:12px}.logo{width:48px;height:48px;border-radius:14px;background:var(--green);color:#062015;display:grid;place-items:center;font-size:25px;font-weight:900}
 h1{font-size:24px;margin:0}.sub{color:var(--muted);font-size:13px}.clock{text-align:right;color:var(--green);font-weight:700}
@@ -92,39 +92,72 @@ button.secondary:hover:not(:disabled){box-shadow:0 8px 22px rgba(0,0,0,.28);bord
 @keyframes popIn{from{opacity:0;transform:translateY(-50%) scale(.7)}to{opacity:1;transform:translateY(-50%) scale(1)}}
 @media(max-width:650px){.card:hover,.panel:hover{transform:none}.person:hover{transform:none}.clock{width:100%}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
+/* Layout inspirado no painel de referência: jogador azul, ADM dourado */
+body{background-image:linear-gradient(180deg,rgba(2,8,20,.32),rgba(2,8,18,.68)),url("pelada_jesus_bracos_animado.gif");background-position:center top;background-size:cover;background-attachment:fixed}
+.site-shell{max-width:1180px;padding-top:28px}
+.hero-head{display:grid;grid-template-columns:1fr 1fr auto;align-items:center;gap:22px;margin-bottom:20px;min-height:160px}
+.brand-lockup{display:flex;align-items:center;gap:16px}.brand-mark{width:88px;height:88px;display:grid;place-items:center;border-radius:50%;font-size:48px;background:radial-gradient(circle,#fff 0 30%,#18283e 32% 58%,#dba92f 60% 64%,#111a2a 66%);border:3px solid #e7b83e;box-shadow:0 0 28px rgba(255,193,50,.35)}
+.brand-kicker{font-size:11px;letter-spacing:2px;color:#f4c84f;font-weight:900}.hero-head h1{font-size:clamp(30px,4vw,48px);font-weight:1000;line-height:.98;color:#fff;text-shadow:0 3px 0 #172235,0 7px 18px #000;margin:5px 0}.hero-head h1 span{color:#ffc629}.hero-slogan{font-size:clamp(22px,3vw,38px);font-style:italic;font-weight:800;text-align:center;color:white;text-shadow:0 3px 12px #000;transform:rotate(-3deg)}.hero-slogan strong{color:#ffd02e;font-size:1.16em}.clock{min-width:190px;text-align:center;color:#ffcf32;border:1px solid rgba(255,202,54,.65);background:rgba(3,10,22,.82);box-shadow:0 0 22px rgba(255,194,39,.18);border-radius:14px}
+.announcement{background:rgba(8,17,31,.82);border-color:rgba(255,198,64,.55);backdrop-filter:blur(8px)}.status-banner{text-align:center;background:rgba(3,17,30,.84);border:1px solid rgba(74,171,255,.5)}
+.entry-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:stretch;margin:22px 0}.entry-grid .panel{margin:0;min-width:0;padding:22px;background:linear-gradient(145deg,rgba(3,16,33,.94),rgba(4,9,21,.91));backdrop-filter:blur(9px);border-radius:22px;min-height:250px}.player-panel{border:2px solid #12aaff;box-shadow:0 0 0 1px rgba(18,170,255,.25),0 0 28px rgba(0,157,255,.24),inset 0 0 22px rgba(0,150,255,.08)}.adm-panel{border:2px solid #f5c12d;box-shadow:0 0 0 1px rgba(255,199,42,.24),0 0 28px rgba(255,190,20,.22),inset 0 0 22px rgba(255,190,20,.07)}
+.entry-grid .panel h2{font-size:clamp(16px,1.8vw,22px);font-weight:950;justify-content:center;text-align:center;margin:0 0 18px;color:#f6fbff}.player-panel h2 span{color:#28baff}.adm-panel h2{color:#ffd33e!important}.adm-panel h2 span{color:#ffd33e}
+.form,.adm-check-form{display:grid;grid-template-columns:1fr 1fr;gap:11px}.form input,.adm-check-form input,.form select,.adm-check-form select{background:#f8fbff;color:#101827;border:1px solid #d7e2f1;font-weight:650;border-radius:12px;min-height:48px}.form input::placeholder,.adm-check-form input::placeholder{color:#596578}.form button,.adm-check-form button{grid-column:1/-1;min-height:52px;border-radius:13px;font-size:17px;font-weight:900}.player-panel button{background:linear-gradient(135deg,#19b9ff,#0066d9);border-color:#38c2ff;color:#fff;box-shadow:0 7px 20px rgba(0,145,255,.35)}.adm-panel button{background:linear-gradient(135deg,#ffe45c,#e9a900);border-color:#ffdc42;color:#201700;box-shadow:0 7px 20px rgba(255,190,0,.3)}
+/* Animação de bola exclusiva do campo de nome dos jogadores (painel azul). */
+.player-name-wrap{position:relative;grid-column:1/-1;min-width:0}
+.player-name-wrap input{width:100%;padding-right:54px}
+.player-ball{position:absolute;right:14px;top:50%;font-size:25px;line-height:1;opacity:0;pointer-events:none;transform:translateY(-50%) scale(.55) rotate(-120deg)}
+.player-name-wrap.is-typing .player-ball{opacity:1;animation:playerBallBounce .85s cubic-bezier(.45,.05,.55,.95) infinite}
+@keyframes playerBallBounce{0%,100%{transform:translateY(-50%) scale(1) rotate(-18deg)}50%{transform:translateY(calc(-50% - 7px)) scale(1.08) rotate(28deg)}}
+@media(prefers-reduced-motion:reduce){.player-name-wrap.is-typing .player-ball{animation:none;transform:translateY(-50%)}}
+.adm-name-wrap{grid-column:1/-1}.adm-check-form #admJoinCode{grid-column:1/-1}.adm-check-form #admRole{grid-column:1/-1}.adm-roster{display:block;margin-top:12px;text-align:center;color:#f3d98d;line-height:1.5}.adm-result{grid-column:1/-1;text-align:center}.adm-result.success{color:#7aff9d}.adm-result.error{color:#ff9292}
+.metric-strip{margin:14px 0;grid-template-columns:repeat(3,1fr)}.metric-strip .card{background:rgba(4,13,26,.86);border:1px solid rgba(255,195,36,.5);text-align:center;border-radius:16px}.metric-strip .metric{color:#ffcf37;background:none;-webkit-text-fill-color:#ffcf37;text-shadow:0 0 14px rgba(255,194,39,.22)}.queue-panel{background:rgba(4,13,26,.9);border:1px solid rgba(255,196,47,.4);backdrop-filter:blur(10px)}.queue-panel h2{color:#ffd34a}.foot{color:#fff;text-shadow:0 2px 8px #000;font-weight:700}
+@media(max-width:760px){body{background-attachment:scroll}.hero-head{grid-template-columns:1fr auto;gap:12px}.hero-slogan{grid-column:1/-1;grid-row:2;text-align:left}.brand-mark{width:62px;height:62px;font-size:34px}.clock{min-width:0;padding:8px;font-size:12px}.entry-grid{grid-template-columns:1fr;gap:14px}.entry-grid .panel{padding:17px}.form,.adm-check-form{grid-template-columns:1fr}.form button,.adm-check-form button,.adm-name-wrap,.adm-check-form #admJoinCode,.adm-check-form #admRole{grid-column:1}.metric-strip{gap:8px}.metric-strip .card{padding:10px}.metric-strip .metric{font-size:20px}}
+
+
+.daily-verse{margin-top:9px;padding:9px 11px;border-top:1px solid rgba(255,207,50,.35);max-width:340px;margin-left:auto;text-align:center;white-space:normal}
+.verse-label{font-size:9px;letter-spacing:1.5px;font-weight:900;color:#ffe28a;margin-bottom:4px}
+#verseText{font-size:12px;line-height:1.35;color:#fff;font-weight:700;text-shadow:0 1px 5px #000}
+.verse-ref{font-size:10px;color:#ffd34d;font-weight:900;margin-top:4px}
+@media(max-width:760px){.daily-verse{max-width:none;margin-left:0;padding:7px 4px}.verse-label{font-size:8px}#verseText{font-size:11px}}
 </style>
 </head>
-<body><main>
-<header class="head"><div class="brand"><div class="logo">⚽</div><div><h1>PELADA ONLINE</h1><div class="sub">Lista automática • ordem de chegada</div></div></div><div class="clock"><div id="weekday" style="font-size:18px;text-transform:capitalize">Carregando dia da semana...</div><div id="clock">--/--/---- --:--:--</div><div class="sub">Horário de Natal – RN</div></div></header>
-<div class="notice warn" style="text-align:center;font-size:15px;padding:16px;margin:0 0 18px">
+<body><main class="site-shell">
+<header class="hero-head">
+  <div class="brand-lockup"><div class="brand-mark">⚽</div><div><div class="brand-kicker">JUNTOS PELO ESPORTE</div><h1>PELADA <span>ONLINE</span></h1><div class="sub">Lista automática • ordem de chegada</div></div></div>
+  <div class="hero-slogan">Amizade, Respeito<br><strong>e Futebol!</strong></div>
+  <div class="clock"><div id="weekday" style="font-size:18px;text-transform:capitalize">Carregando dia da semana...</div><div id="clock">--/--/---- --:--:--</div><div class="sub">Horário de Natal – RN</div><div class="daily-verse" aria-live="polite"><div class="verse-label">✝ VERSÍCULO DO MOMENTO</div><div id="verseText">“O Senhor é meu pastor e nada me faltará.”</div><div id="verseRef" class="verse-ref">Salmos 23:1</div></div></div>
+</header>
+<div class="notice warn announcement" style="text-align:center;font-size:15px;padding:14px;margin:0 0 18px">
   📢 <strong>AVISO IMPORTANTE</strong><br>
   A lista estará disponível para colocar nomes a partir de <strong>segunda-feira, às 12h00</strong>.<br>
   Aos domingos, à meia-noite, a fila será zerada automaticamente.
 </div>
-<section class="cards">
- <div class="card"><div class="muted">Jogadores na fila</div><div class="metric" id="count">0/25</div></div>
- <div class="card"><div class="muted">Goleiros</div><div class="metric" id="keepers">0</div></div>
- <div class="card"><div class="muted">Vagas disponíveis</div><div class="metric" id="vacancies">25</div></div>
-</section>
-<div id="statusNotice" class="notice">Carregando conexão com o banco de dados...</div>
+<div id="statusNotice" class="notice status-banner">Carregando conexão com o banco de dados...</div>
 <div id="keeperNotice" class="notice warn">⚠️ ATENÇÃO: nenhum goleiro cadastrado na lista!</div>
-<section class="panel"><h2>＋ Entrar na lista</h2>
- <form id="joinForm" class="form"><input id="playerName" maxlength="60" minlength="2" placeholder="Digite seu nome" required><select id="role"><option value="false">Jogador de linha</option><option value="true">🧤 Goleiro</option></select><button id="joinBtn" type="submit">Adicionar</button></form>
- <div class="muted" style="margin-top:10px">O nome fica salvo para as próximas peladas. A posição na fila segue a ordem de chegada.</div>
+<section class="entry-grid">
+ <section class="panel player-panel"><h2>♟ ENTRADA <span>DE JOGADORES</span></h2>
+  <form id="joinForm" class="form player-form"><div id="playerNameWrap" class="player-name-wrap"><input id="playerName" maxlength="60" minlength="2" placeholder="Digite seu nome" autocomplete="name" required><span class="player-ball" aria-hidden="true">⚽</span></div><select id="role"><option value="false">Jogador de linha</option><option value="true">🧤 Goleiro</option></select><button id="joinBtn" type="submit">➜ Entrar na Lista</button></form>
+  <div class="muted" style="margin-top:10px">Escolha sua posição e entre na fila por ordem de chegada.</div>
+ </section>
+ <section class="panel adm-panel"><h2>♛ ENTRADA EXCLUSIVA <span>PARA ADMs</span></h2>
+  <form id="admJoinForm" class="adm-check-form">
+   <div class="adm-name-wrap"><input id="admJoinName" maxlength="60" placeholder="Digite o nome do ADM" autocomplete="name" required><span id="admNameValid" class="adm-name-valid" aria-label="Nome de ADM reconhecido" title="Nome de ADM reconhecido">✓</span><span id="admNameInvalid" class="adm-name-invalid" aria-label="Nome não reconhecido como ADM" title="Nome não reconhecido como ADM">✕</span></div>
+   <input id="admJoinCode" type="password" inputmode="numeric" maxlength="12" placeholder="Código ADM" autocomplete="off" required>
+   <select id="admRole" aria-label="Escolha a posição do ADM"><option value="false">Jogador de linha</option><option value="true">🧤 Goleiro</option></select>
+   <button id="admJoinBtn" type="submit">♛ Entrar na Lista</button>
+  </form>
+  <div id="admJoinResult" class="adm-result" aria-live="polite"></div>
+  <div class="muted adm-roster">ADMs: Marcos Vinicius • Lins Fischer • Carlos Daniel • Anderson • Artur • Elieser Henrique • João Tenório</div>
+ </section>
 </section>
-<section class="panel"><h2>⭐ Entrada exclusiva para ADMs</h2>
- <form id="admJoinForm" class="adm-check-form">
-  <div class="adm-name-wrap"><input id="admJoinName" maxlength="60" placeholder="Digite o nome do ADM" autocomplete="name" required><span id="admNameValid" class="adm-name-valid" aria-label="Nome de ADM reconhecido" title="Nome de ADM reconhecido">✓</span><span id="admNameInvalid" class="adm-name-invalid" aria-label="Nome não reconhecido como ADM" title="Nome não reconhecido como ADM">✕</span></div>
-  <select id="admRole" aria-label="Escolha a posição do ADM"><option value="false">Jogador de linha</option><option value="true">🧤 Goleiro</option></select>
-  <input id="admJoinCode" type="password" inputmode="numeric" maxlength="12" placeholder="Código ADM" autocomplete="off" required>
-  <button id="admJoinBtn" type="submit">Entrar na lista como ADM</button>
- </form>
- <div id="admJoinResult" class="adm-result" aria-live="polite"></div>
- <div class="muted">Use esta área separada para os administradores. O nome aparecerá em dourado com a identificação ADM.</div>
+<section class="cards metric-strip">
+ <div class="card"><div class="muted">👥 Lista atual</div><div class="metric" id="count">0/25</div></div>
+ <div class="card"><div class="muted">🧤 Goleiros</div><div class="metric" id="keepers">0</div></div>
+ <div class="card"><div class="muted">⚠️ Vagas disponíveis</div><div class="metric" id="vacancies">25</div></div>
 </section>
-<section class="panel"><h2>📋 Lista atual</h2><div class="notice warn">📢 Para retirar seu nome da lista, solicite ao ADM Lins Fischer.</div><div class="actions" style="margin-bottom:14px"><button class="secondary" id="pdfBtn">Baixar lista em PDF</button><button class="secondary" id="refreshBtn">Atualizar lista</button></div><div id="queue" class="list"><div class="empty">Carregando jogadores...</div></div></section>
-
-<div class="foot">Lista compartilhada e sincronizada pelo banco de dados • limite de 25 jogadores</div>
+<section class="panel queue-panel"><h2>📋 LISTA ATUAL</h2><div class="notice warn">📢 Para retirar seu nome da lista, solicite ao ADM Lins Fischer.</div><div class="actions" style="margin-bottom:14px"><button class="secondary" id="pdfBtn">Baixar lista em PDF</button><button class="secondary" id="refreshBtn">Atualizar lista</button></div><div id="queue" class="list"><div class="empty">Carregando jogadores...</div></div></section>
+<div class="foot">Bora pra Pelada! • Esporte é vida! • Lista compartilhada e sincronizada pelo banco de dados • limite de 25 jogadores</div>
 </main>
 <script>
 window.supabaseReady.then(async () => {
@@ -141,6 +174,44 @@ window.supabaseReady.then(async () => {
   }
   setInterval(updateClock, 1000);
   updateClock();
+
+  // Versículos bíblicos alternados automaticamente a cada 30 segundos.
+  const bibleVerses = [
+    {text:'O Senhor é meu pastor e nada me faltará.', ref:'Salmos 23:1'},
+    {text:'Tudo posso naquele que me fortalece.', ref:'Filipenses 4:13'},
+    {text:'Porque Deus amou o mundo de tal maneira...', ref:'João 3:16'},
+    {text:'Sede fortes e corajosos; não temais.', ref:'Deuteronômio 31:6'},
+    {text:'Entrega o teu caminho ao Senhor; confia nele.', ref:'Salmos 37:5'},
+    {text:'O amor é paciente, o amor é bondoso.', ref:'1 Coríntios 13:4'},
+    {text:'A alegria do Senhor é a vossa força.', ref:'Neemias 8:10'},
+    {text:'Confia no Senhor de todo o teu coração.', ref:'Provérbios 3:5'},
+    {text:'Não temas, porque eu sou contigo.', ref:'Isaías 41:10'},
+    {text:'Tudo tem o seu tempo determinado.', ref:'Eclesiastes 3:1'},
+    {text:'O Senhor é a minha luz e a minha salvação.', ref:'Salmos 27:1'},
+    {text:'Em tudo dai graças.', ref:'1 Tessalonicenses 5:18'},
+    {text:'Aquele que habita no esconderijo do Altíssimo descansará à sombra do Onipotente.', ref:'Salmos 91:1'},
+    {text:'Direi do Senhor: Ele é o meu Deus, o meu refúgio e a minha fortaleza.', ref:'Salmos 91:2'},
+    {text:'Ele te cobrirá com as suas penas, e debaixo das suas asas estarás seguro.', ref:'Salmos 91:4'},
+    {text:'Mil cairão ao teu lado, e dez mil à tua direita, mas tu não serás atingido.', ref:'Salmos 91:7'},
+    {text:'Porque aos seus anjos dará ordem a teu respeito, para te guardarem em todos os teus caminhos.', ref:'Salmos 91:11'},
+    {text:'Eu o livrarei e o colocarei em segurança, porque conhece o meu nome.', ref:'Salmos 91:14'},
+    {text:'Estarei com ele na angústia; eu o livrarei e o honrarei.', ref:'Salmos 91:15'},
+    {text:'Eu o saciarei com longevidade e lhe mostrarei a minha salvação.', ref:'Salmos 91:16'}
+  ];
+  let verseIndex = 0;
+  function showVerse(){
+    const verse = bibleVerses[verseIndex];
+    $('verseText').textContent = '“' + verse.text + '”';
+    $('verseRef').textContent = verse.ref;
+    verseIndex = (verseIndex + 1) % bibleVerses.length;
+  }
+  showVerse();
+  setInterval(showVerse, 30000);
+
+  // Mostra a bola animada somente enquanto o nome é digitado no formulário de jogadores.
+  $('playerName').addEventListener('input', () => {
+    $('playerNameWrap').classList.toggle('is-typing', Boolean($('playerName').value.trim()));
+  });
 
   function escapeHtml(value) {
     return String(value).replace(/[&<>"']/g, char => ({
