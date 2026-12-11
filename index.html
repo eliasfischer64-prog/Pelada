@@ -143,7 +143,7 @@ body{background-image:linear-gradient(180deg,rgba(2,8,20,.32),rgba(2,8,18,.68)),
  <section class="panel adm-panel"><h2>♛ ENTRADA EXCLUSIVA <span>PARA ADMs</span></h2>
   <form id="admJoinForm" class="adm-check-form">
    <div class="adm-name-wrap"><input id="admJoinName" maxlength="60" placeholder="Digite o nome do ADM" autocomplete="name" required><span id="admNameValid" class="adm-name-valid" aria-label="Nome de ADM reconhecido" title="Nome de ADM reconhecido">✓</span><span id="admNameInvalid" class="adm-name-invalid" aria-label="Nome não reconhecido como ADM" title="Nome não reconhecido como ADM">✕</span></div>
-   <input id="admJoinCode" type="password" inputmode="numeric" maxlength="12" placeholder="Código ADM" autocomplete="off" required>
+   <input id="admJoinCode" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="Código individual (4 dígitos)" autocomplete="off" required>
    <select id="admRole" aria-label="Escolha a posição do ADM"><option value="false">Jogador de linha</option><option value="true">🧤 Goleiro</option></select>
    <button id="admJoinBtn" type="submit">♛ Entrar na Lista</button>
   </form>
@@ -244,8 +244,7 @@ window.supabaseReady.then(async () => {
     return ADM_CANONICAL_NAMES.get(normalized) || playerName || 'Jogador';
   }
 
-  // Código de entrada ADM: validação visual no navegador, não substitui autenticação segura no servidor.
-  const ADM_DISPLAY_CODE = '6202';
+  // Os códigos individuais dos ADMs são validados exclusivamente no servidor Supabase.
 
   // Reconhecimento instantâneo do nome cadastrado como ADM.
   $('admJoinName').addEventListener('input', () => {
@@ -278,30 +277,35 @@ window.supabaseReady.then(async () => {
     const goalkeeper = $('admRole').value === 'true';
     const canonicalName = ADM_CANONICAL_NAMES.get(normalizePersonName(typedName));
     const result = $('admJoinResult');
-    if (!canonicalName || typedCode !== ADM_DISPLAY_CODE) {
+    if (!canonicalName || !/^\d{4}$/.test(typedCode)) {
       result.className = 'adm-result error';
-      result.textContent = 'Nome de ADM ou código inválido.';
+      result.textContent = 'Selecione um ADM cadastrado e informe o código individual de 4 dígitos.';
       $('admJoinCode').value = '';
       return;
     }
     $('admJoinBtn').disabled = true;
     try {
-      await addPlayerToQueue(canonicalName, goalkeeper);
+      const response = await fetch(`${SUPABASE_URL}/functions/v1/pelada-adm-entry`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': SUPABASE_KEY,
+          'Authorization': `Bearer ${SUPABASE_KEY}`
+        },
+        body: JSON.stringify({ name: canonicalName, pin: typedCode, is_goalkeeper: goalkeeper })
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload.error || 'Não foi possível validar o código do ADM.');
       result.className = 'adm-result success';
-      result.textContent = `✓ ${canonicalName} entrou na lista como ADM (${goalkeeper ? 'goleiro' : 'jogador de linha'}).`;
+      result.textContent = `✓ ${payload.name || canonicalName} entrou na lista como ADM (${goalkeeper ? 'goleiro' : 'jogador de linha'}).`;
       $('admJoinName').value = '';
       $('admJoinName').dispatchEvent(new Event('input'));
       $('admRole').value = 'false';
       $('admJoinCode').value = '';
       await loadQueue();
     } catch (error) {
-      const message = String(error.message || error);
       result.className = 'adm-result error';
-      result.textContent = message.toLowerCase().includes('duplicate')
-        ? 'Este ADM já está na lista.'
-        : message.includes('Limite de 25') ? 'A lista já atingiu o limite de 25 jogadores.'
-        : message.includes('fechada') ? 'A lista está fechada no momento.'
-        : 'Não foi possível adicionar o ADM. ' + message;
+      result.textContent = error.message || 'Não foi possível adicionar o ADM. Tente novamente.';
     } finally {
       $('admJoinBtn').disabled = false;
       await loadStatus();
