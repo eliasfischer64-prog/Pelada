@@ -186,7 +186,7 @@ body{background-image:linear-gradient(180deg,rgba(2,8,20,.32),rgba(2,8,18,.68)),
 <section class="entry-grid">
  <section class="panel player-panel"><h2>♟ ENTRADA <span>DE JOGADORES</span></h2>
   <form id="joinForm" class="form player-form"><div id="playerNameWrap" class="player-name-wrap"><input id="playerName" maxlength="60" minlength="2" placeholder="Nome + Sobrenome (mín. 2 letras)" autocomplete="name" required><span class="player-ball" aria-hidden="true">⚽</span><span id="playerNameStatus" class="player-name-status" aria-live="polite" aria-label="Aguardando nome completo"></span></div><select id="role"><option value="false">Jogador de linha</option><option value="true">🧤 Goleiro</option></select><button id="joinBtn" type="submit">➜ Entrar na Lista</button></form>
-  <div class="muted" style="margin-top:10px">Escolha sua posição. Se seu nome ainda não estiver autorizado, ele será enviado aos ADMs para aprovação.</div>
+  <div class="muted" style="margin-top:10px">Escolha sua posição. Digite seu nome e escolha sua posição para entrar diretamente na lista.</div>
  </section>
  <section class="panel adm-panel"><h2>♛ ENTRADA EXCLUSIVA <span>PARA ADMs</span></h2>
   <form id="admJoinForm" class="adm-check-form">
@@ -198,23 +198,17 @@ body{background-image:linear-gradient(180deg,rgba(2,8,20,.32),rgba(2,8,18,.68)),
   <div id="admJoinResult" class="adm-result" aria-live="polite"></div>
   <div class="muted adm-roster">ADMs: Marcos Vinicius • Lins Fischer • Carlos Daniel • Anderson Silva • Artur Vitor • Elieser Henrique • João Tenório</div>
   <div class="approval-tools">
-   <h3>🛡️ Autorizações de jogadores</h3>
-   <p class="muted">Informe seu nome e código ADM para analisar solicitações. Cada nome autorizado ficará liberado para as próximas entradas.</p>
+   <h3>🗑️ Retirada de jogadores</h3>
+   <p class="muted">Informe seu nome e código ADM para retirar jogadores comuns. ADMs não podem retirar outros administradores. Cada retirada fica registrada.</p>
    <div class="approval-login">
     <input id="approvalAdminName" maxlength="60" placeholder="Nome do ADM" autocomplete="name">
     <input id="approvalAdminCode" type="password" inputmode="numeric" maxlength="4" placeholder="Código ADM (4 dígitos)" autocomplete="off">
-    <button id="loadApprovalsBtn" type="button">Ver solicitações</button>
+    <button id="loadRemovalsBtn" type="button" class="secondary">Ver jogadores para retirar</button>
+    <button id="loadRemovalLogsBtn" type="button" class="secondary">Histórico de retiradas</button>
    </div>
-   <div id="approvalMessage" class="adm-result" aria-live="polite"></div>
-   <div id="approvalList" class="approval-list"><div class="muted">As solicitações pendentes aparecerão aqui.</div></div>
-   <div class="approval-tools" style="margin-top:14px">
-    <h3>🗑️ Retirada de jogadores</h3>
-    <p class="muted">Use seu nome e código ADM acima. ADMs podem retirar jogadores comuns, mas não podem retirar outros administradores. Cada retirada fica registrada.</p>
-    <div class="actions"><button id="loadRemovalsBtn" type="button" class="secondary">Ver jogadores para retirar</button><button id="loadRemovalLogsBtn" type="button" class="secondary">Histórico de retiradas</button></div>
-    <div id="removalMessage" class="adm-result" aria-live="polite"></div>
-    <div id="removalList" class="approval-list"><div class="muted">Os jogadores disponíveis para retirada aparecerão aqui.</div></div>
-    <div id="removalLogs" class="approval-list"></div>
-   </div>
+   <div id="removalMessage" class="adm-result" aria-live="polite"></div>
+   <div id="removalList" class="approval-list"><div class="muted">Os jogadores disponíveis para retirada aparecerão aqui.</div></div>
+   <div id="removalLogs" class="approval-list"></div>
   </div>
  </section>
 </section>
@@ -507,59 +501,9 @@ window.supabaseReady.then(async () => {
       body:JSON.stringify({action, name:adminName, pin, target_name:targetName})
     });
     const payload = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(payload.error || 'Não foi possível concluir a autorização.');
+    if (!response.ok) throw new Error(payload.error || 'Não foi possível concluir a operação.');
     return payload;
   }
-
-  async function loadApprovals() {
-    const message = $('approvalMessage');
-    const list = $('approvalList');
-    $('loadApprovalsBtn').disabled = true;
-    try {
-      const payload = await callApprovalAction('list-pending');
-      const pending = payload.pending || [];
-      message.className = 'adm-result success';
-      message.textContent = pending.length ? `${pending.length} novo(s) nome(s) enviado(s) pela entrada de jogadores aguardando autorização.` : 'Nenhum nome novo aguardando autorização. Os pedidos enviados pela entrada de jogadores aparecerão aqui.';
-      list.innerHTML = pending.length ? pending.map(item => `
-        <div class="approval-item">
-          <strong>${escapeHtml(item.display_name)} ${item.is_goalkeeper ? '• 🧤 Goleiro' : '• Jogador de linha'}</strong>
-          <div class="muted">Solicitado em: ${item.requested_at ? new Date(item.requested_at).toLocaleString('pt-BR') : 'Data não informada'}</div>
-          <div class="approval-actions">
-            <button type="button" data-approval="approve-name" data-name="${escapeHtml(item.display_name)}">✓ Autorizar</button>
-            <button type="button" class="reject" data-approval="reject-name" data-name="${escapeHtml(item.display_name)}">✕ Retirar nome</button>
-          </div>
-        </div>`).join('') : '<div class="muted">Não há nomes aguardando autorização.</div>';
-    } catch (error) {
-      message.className = 'adm-result error';
-      message.textContent = error.message || 'Falha ao consultar solicitações.';
-      list.innerHTML = '';
-    } finally {
-      $('loadApprovalsBtn').disabled = false;
-    }
-  }
-
-  $('loadApprovalsBtn').addEventListener('click', loadApprovals);
-  $('approvalList').addEventListener('click', async event => {
-    const button = event.target.closest('button[data-approval]');
-    if (!button) return;
-    const action = button.dataset.approval;
-    const targetName = button.dataset.name;
-    const message = $('approvalMessage');
-    button.disabled = true;
-    try {
-      const payload = await callApprovalAction(action, targetName);
-      message.className = 'adm-result success';
-      message.textContent = action === 'approve-name'
-        ? (payload.added_to_queue ? `✓ ${payload.name} autorizado e adicionado à lista. Nas próximas vezes não precisará de autorização.` : `✓ ${payload.name} autorizado permanentemente. Poderá entrar sem nova aprovação.`)
-        : `✕ ${payload.name} retirado das solicitações de autorização. A lista atual de jogadores não foi alterada.`;
-      await loadApprovals();
-      if (action === 'approve-name' && payload.added_to_queue) await loadQueue();
-    } catch (error) {
-      message.className = 'adm-result error';
-      message.textContent = error.message || 'Não foi possível registrar a decisão.';
-      button.disabled = false;
-    }
-  });
 
   async function loadRemovablePlayers() {
     const message = $('removalMessage'), list = $('removalList');
@@ -694,14 +638,14 @@ window.supabaseReady.then(async () => {
       const response = await fetch(`${SUPABASE_URL}/functions/v1/pelada-adm-entry`, {
         method: 'POST',
         headers: {'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`},
-        body: JSON.stringify({action:'request-name', name, is_goalkeeper:goalkeeper})
+        body: JSON.stringify({action:'public-entry', name, is_goalkeeper:goalkeeper})
       });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(payload.error || 'Não foi possível enviar a solicitação.');
       $('playerName').value = '';
       $('playerNameStatus').textContent = '';
       $('playerNameStatus').classList.remove('valid', 'invalid');
-      alert(payload.pending ? payload.message : (payload.already_in_queue ? 'Este nome já está na lista.' : 'Nome autorizado. Você entrou na lista!'));
+      alert(payload.already_in_queue ? 'Este nome já está na lista.' : 'Você entrou na lista!');
       if (payload.ok) await loadQueue();
     } catch (error) {
       alert(error.message || 'Não foi possível enviar a solicitação. Tente novamente.');
