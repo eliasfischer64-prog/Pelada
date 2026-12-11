@@ -47,7 +47,7 @@ window.supabaseReady = new Promise((resolve, reject) => {
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <style>
 :root{--bg:#08111f;--panel:#111f32;--line:#263850;--muted:#9db0c8;--white:#f4f7fb;--green:#39d98a;--red:#ff7070;--gold:#ffc857}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(90deg,rgba(3,9,18,.52),rgba(3,9,18,.68)),url("pelada_jesus_bracos_animado.gif") center center/cover fixed no-repeat;color:var(--white);font:15px system-ui,Arial,sans-serif;min-height:100vh}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(90deg,rgba(3,9,18,.52),rgba(3,9,18,.68)),url("campo_futebol_noturno.png") center center/cover fixed no-repeat;color:var(--white);font:15px system-ui,Arial,sans-serif;min-height:100vh}
 main{max-width:900px;margin:auto;padding:24px 16px 50px}.head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}
 .brand{display:flex;align-items:center;gap:12px}.logo{width:48px;height:48px;border-radius:14px;background:var(--green);color:#062015;display:grid;place-items:center;font-size:25px;font-weight:900}
 h1{font-size:24px;margin:0}.sub{color:var(--muted);font-size:13px}.clock{text-align:right;color:var(--green);font-weight:700}
@@ -105,7 +105,7 @@ button.secondary:hover:not(:disabled){box-shadow:0 8px 22px rgba(0,0,0,.28);bord
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}.name.adm-name,.adm-crown{animation:none!important}}
 
 /* Layout inspirado no painel de referência: jogador azul, ADM dourado */
-body{background-image:linear-gradient(180deg,rgba(2,8,20,.32),rgba(2,8,18,.68)),url("pelada_jesus_bracos_animado.gif");background-position:center top;background-size:cover;background-attachment:fixed}
+body{background-image:linear-gradient(180deg,rgba(2,8,20,.32),rgba(2,8,18,.68)),url("campo_futebol_noturno.png");background-position:center top;background-size:cover;background-attachment:fixed}
 .site-shell{max-width:1180px;padding-top:28px}
 .hero-head{display:grid;grid-template-columns:1fr 1fr auto;align-items:center;gap:22px;margin-bottom:20px;min-height:160px}
 .brand-lockup{display:flex;align-items:center;gap:16px}.brand-mark{width:88px;height:88px;display:grid;place-items:center;border-radius:50%;font-size:48px;background:radial-gradient(circle,#fff 0 30%,#18283e 32% 58%,#dba92f 60% 64%,#111a2a 66%);border:3px solid #e7b83e;box-shadow:0 0 28px rgba(255,193,50,.35)}
@@ -171,12 +171,12 @@ body{background-image:linear-gradient(180deg,rgba(2,8,20,.32),rgba(2,8,18,.68)),
 <div id="keeperNotice" class="notice warn">⚠️ ATENÇÃO: nenhum goleiro cadastrado na lista!</div>
 <section class="entry-grid">
  <section class="panel player-panel"><h2>♟ ENTRADA <span>DE JOGADORES</span></h2>
-  <form id="joinForm" class="form player-form"><div id="playerNameWrap" class="player-name-wrap"><input id="playerName" maxlength="60" minlength="2" placeholder="Nome + Sobrenome (mín. 2 letras)" autocomplete="name" required><span class="player-ball" aria-hidden="true">⚽</span><span id="playerNameStatus" class="player-name-status" aria-live="polite" aria-label="Aguardando nome completo"></span></div><select id="role"><option value="false">Jogador de linha</option><option value="true">🧤 Goleiro</option></select><button id="joinBtn" type="submit">➜ Entrar na Lista</button></form>
+  <form id="joinForm" class="form player-form"><div id="playerNameWrap" class="player-name-wrap"><input id="playerName" list="playerNameSuggestions" maxlength="60" minlength="2" placeholder="Digite as 3 primeiras letras do nome" autocomplete="off" required><span class="player-ball" aria-hidden="true">⚽</span><span id="playerNameStatus" class="player-name-status" aria-live="polite" aria-label="Aguardando nome completo"></span><datalist id="playerNameSuggestions"></datalist></div><select id="role"><option value="false">Jogador de linha</option><option value="true">🧤 Goleiro</option></select><button id="joinBtn" type="submit">➜ Entrar na Lista</button></form>
   <div class="muted" style="margin-top:10px">Escolha sua posição e entre na fila por ordem de chegada.</div>
  </section>
  <section class="panel adm-panel"><h2>♛ ENTRADA EXCLUSIVA <span>PARA ADMs</span></h2>
   <form id="admJoinForm" class="adm-check-form">
-   <div class="adm-name-wrap"><input id="admJoinName" maxlength="60" placeholder="Nome + Sobrenome do ADM" autocomplete="name" required><span id="admNameValid" class="adm-name-valid" aria-label="Nome de ADM reconhecido" title="Nome de ADM reconhecido">✓</span><span id="admNameInvalid" class="adm-name-invalid" aria-label="Nome não reconhecido como ADM" title="Nome não reconhecido como ADM">✕</span></div>
+   <div class="adm-name-wrap"><input id="admJoinName" list="admNameSuggestions" maxlength="60" placeholder="Digite as 3 primeiras letras do ADM" autocomplete="off" required><span id="admNameValid" class="adm-name-valid" aria-label="Nome de ADM reconhecido" title="Nome de ADM reconhecido">✓</span><span id="admNameInvalid" class="adm-name-invalid" aria-label="Nome não reconhecido como ADM" title="Nome não reconhecido como ADM">✕</span><datalist id="admNameSuggestions"></datalist></div>
    <div class="adm-code-wrap"><input id="admJoinCode" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="Código individual (4 dígitos)" autocomplete="off" required aria-describedby="admCodeStatus"><span id="admCodeStatus" class="adm-code-status" aria-live="polite" aria-label="Aguardando código"></span></div>
    <select id="admRole" aria-label="Escolha a posição do ADM"><option value="false">Jogador de linha</option><option value="true">🧤 Goleiro</option></select>
    <button id="admJoinBtn" type="submit">♛ Entrar na Lista</button>
@@ -322,6 +322,48 @@ window.supabaseReady.then(async () => {
     'Elieser Henrique',
     'João Tenório'
   ].map(name => [normalizePersonName(name), name]));
+
+  // Autocomplete: sugere nomes cadastrados após as três primeiras letras.
+  const playerNameCatalog = new Map();
+  function firstThreeLetters(value) {
+    return normalizePersonName(value).replace(/[^\p{L}]/gu, '').slice(0, 3);
+  }
+  function updateNameSuggestions(inputId, datalistId, catalog) {
+    const input = $(inputId);
+    const datalist = $(datalistId);
+    const prefix = firstThreeLetters(input.value);
+    datalist.replaceChildren();
+    if (prefix.length < 3) return;
+    const matches = [...catalog.values()]
+      .filter(name => firstThreeLetters(name) === prefix)
+      .sort((a, b) => a.localeCompare(b, 'pt-BR'))
+      .slice(0, 12);
+    matches.forEach(name => {
+      const option = document.createElement('option');
+      option.value = name;
+      datalist.appendChild(option);
+    });
+  }
+  function updatePlayerSuggestions() {
+    updateNameSuggestions('playerName', 'playerNameSuggestions', playerNameCatalog);
+  }
+  function updateAdmSuggestions() {
+    updateNameSuggestions('admJoinName', 'admNameSuggestions', ADM_CANONICAL_NAMES);
+  }
+  $('playerName').addEventListener('input', updatePlayerSuggestions);
+  $('admJoinName').addEventListener('input', updateAdmSuggestions);
+  async function loadPlayerNameCatalog() {
+    try {
+      const {data, error} = await db.from('pelada_players').select('name').order('name').limit(1000);
+      if (error) throw error;
+      (data || []).forEach(row => {
+        if (row.name) playerNameCatalog.set(normalizePersonName(row.name), row.name);
+      });
+      updatePlayerSuggestions();
+    } catch (error) {
+      console.warn('Não foi possível carregar as sugestões de jogadores:', error);
+    }
+  }
 
   function hasFirstAndLastName(value) {
     const parts = String(value || '').trim().split(/\s+/).filter(Boolean);
@@ -521,6 +563,11 @@ window.supabaseReady.then(async () => {
         .order('arrived_at', {ascending:true});
       if (error) throw error;
       players = data || [];
+      players.forEach(item => {
+        const playerName = item.player?.name;
+        if (playerName) playerNameCatalog.set(normalizePersonName(playerName), playerName);
+      });
+      updatePlayerSuggestions();
       isFull = players.length >= 25;
       $('queue').innerHTML = players.length ? players.map((player, index) => `
         <div class="person">
@@ -620,7 +667,7 @@ window.supabaseReady.then(async () => {
     .on('postgres_changes', {event:'*', schema:'public', table:'pelada_queue'}, loadQueue)
     .subscribe();
 
-  await Promise.all([loadQueue(), loadStatus()]);
+  await Promise.all([loadQueue(), loadStatus(), loadPlayerNameCatalog()]);
   setInterval(loadStatus, 30000);
 }).catch(error => {
   const notice = document.getElementById('statusNotice');
