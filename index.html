@@ -267,9 +267,22 @@ window.supabaseReady.then(async () => {
   showVerse();
   setInterval(showVerse, 15000);
 
+  // Formata automaticamente cada palavra com inicial maiúscula nos campos de nome.
+  function capitalizeNameWords(value) {
+    return String(value || '').toLocaleLowerCase('pt-BR')
+      .replace(/(^|[\s'-])(\p{L})/gu, (_, separator, letter) => separator + letter.toLocaleUpperCase('pt-BR'));
+  }
+
   // Mostra a bola animada somente enquanto o nome é digitado no formulário de jogadores.
   $('playerName').addEventListener('input', () => {
-    const value = $('playerName').value;
+    const playerInput = $('playerName');
+    const formattedPlayerName = capitalizeNameWords(playerInput.value);
+    if (playerInput.value !== formattedPlayerName) {
+      const cursor = playerInput.selectionStart;
+      playerInput.value = formattedPlayerName;
+      if (cursor !== null) playerInput.setSelectionRange(cursor, cursor);
+    }
+    const value = playerInput.value;
     $('playerNameWrap').classList.toggle('is-typing', Boolean(value.trim()));
     const complete = isValidFullName(value);
     const status = $('playerNameStatus');
@@ -335,7 +348,14 @@ window.supabaseReady.then(async () => {
 
   // Reconhecimento instantâneo do nome cadastrado como ADM.
   $('admJoinName').addEventListener('input', () => {
-    const value = $('admJoinName').value;
+    const admInput = $('admJoinName');
+    const formattedAdmName = capitalizeNameWords(admInput.value);
+    if (admInput.value !== formattedAdmName) {
+      const cursor = admInput.selectionStart;
+      admInput.value = formattedAdmName;
+      if (cursor !== null) admInput.setSelectionRange(cursor, cursor);
+    }
+    const value = admInput.value;
     const hasText = Boolean(value.trim());
     const complete = isValidFullName(value);
     const recognized = complete && ADM_CANONICAL_NAMES.has(normalizePersonName(value));
