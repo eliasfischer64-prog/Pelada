@@ -198,11 +198,10 @@ body{background-image:linear-gradient(180deg,rgba(2,8,20,.32),rgba(2,8,18,.68)),
   <div id="admJoinResult" class="adm-result" aria-live="polite"></div>
   <div class="muted adm-roster">ADMs: Marcos Vinicius • Lins Fischer • Carlos Daniel • Anderson Silva • Artur Vitor • Elieser Henrique • João Tenório</div>
   <div class="approval-tools">
-   <h3>➖ Retirada manual de jogador</h3>
-   <p class="muted">Informe o nome completo de um jogador comum que esteja na lista e o código individual de qualquer ADM.</p>
+   <h3>➖ Retirada de jogador</h3>
+   <p class="muted">Digite exatamente o nome e sobrenome de um jogador que esteja na lista.</p>
    <form id="manualRemovalForm" class="form-grid">
     <input id="manualRemovalName" type="text" minlength="2" maxlength="60" placeholder="Nome e sobrenome do jogador" autocomplete="off" required>
-    <input id="manualRemovalPin" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="Código de qualquer ADM (4 dígitos)" autocomplete="off" required>
     <button id="manualRemovalBtn" type="submit">Retirar nome da lista</button>
    </form>
    <div id="manualRemovalResult" class="adm-result" aria-live="polite"></div>
@@ -218,7 +217,7 @@ body{background-image:linear-gradient(180deg,rgba(2,8,20,.32),rgba(2,8,18,.68)),
  <div class="card"><div class="muted">🧤 Goleiros</div><div class="metric" id="keepers">0</div></div>
  <div class="card"><div class="muted">⚠️ Vagas disponíveis</div><div class="metric" id="vacancies">25</div></div>
 </section>
-<section class="panel queue-panel"><h2>📋 LISTA ATUAL</h2><div class="notice warn">📢 Para retirar um nome, clique no X ao lado do jogador e informe um código ADM válido.</div><div class="actions" style="margin-bottom:14px"><button class="secondary" id="pdfBtn">Baixar lista em PDF</button><button class="secondary" id="refreshBtn">Atualizar lista</button></div><div id="queue" class="list"><div class="empty">Carregando jogadores...</div></div></section>
+<section class="panel queue-panel"><h2>📋 LISTA ATUAL</h2><div class="notice warn">📢 A retirada de jogadores é feita no painel ADM, informando nome e sobrenome.</div><div class="actions" style="margin-bottom:14px"><button class="secondary" id="pdfBtn">Baixar lista em PDF</button><button class="secondary" id="refreshBtn">Atualizar lista</button></div><div id="queue" class="list"><div class="empty">Carregando jogadores...</div></div></section>
 <div class="foot">Bora pra Pelada! • Esporte é vida! • Lista compartilhada e sincronizada pelo banco de dados • limite comum de 25 jogadores; ADMs podem acrescentar nomes extras</div>
 </main>
 <script>
@@ -502,7 +501,6 @@ window.supabaseReady.then(async () => {
   $('manualRemovalForm').addEventListener('submit', async event => {
     event.preventDefault();
     const name = $('manualRemovalName').value.trim();
-    const pin = $('manualRemovalPin').value.trim();
     const result = $('manualRemovalResult');
     const button = $('manualRemovalBtn');
     result.className = 'adm-result';
@@ -513,30 +511,18 @@ window.supabaseReady.then(async () => {
       $('manualRemovalName').focus();
       return;
     }
-    if (isAdm(name)) {
-      result.classList.add('error');
-      result.textContent = 'Nomes de ADMs só podem ser retirados pelo próprio ADM, usando seu código individual.';
-      return;
-    }
-    if (!/^\\d{4}$/.test(pin)) {
-      result.classList.add('error');
-      result.textContent = 'Digite um código de 4 dígitos.';
-      $('manualRemovalPin').focus();
-      return;
-    }
     button.disabled = true;
     try {
       const response = await fetch(`${SUPABASE_URL}/functions/v1/pelada-adm-entry`, {
         method:'POST',
         headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`},
-        body:JSON.stringify({action:'remove-queue-player',target_name:name,pin})
+        body:JSON.stringify({action:'remove-queue-player-by-name',target_name:name})
       });
       const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload.error || 'Código inválido ou nome não encontrado na lista.');
+      if (!response.ok) throw new Error(payload.error || 'Nome não encontrado na lista.');
       result.classList.add('success');
-      result.textContent = `${payload.name} foi retirado da lista. Responsável: ${payload.admin}.`;
+      result.textContent = `${payload.name} foi retirado da lista.`;
       $('manualRemovalName').value = '';
-      $('manualRemovalPin').value = '';
       await Promise.all([loadQueue(),loadRemovalLogs()]);
     } catch (error) {
       result.classList.add('error');
@@ -598,7 +584,6 @@ window.supabaseReady.then(async () => {
             <div>
               <span class="name ${isAdm(player.player?.name) ? 'adm-name' : ''}">${escapeHtml(displayPlayerName(player.player?.name))}</span>
               ${isAdm(player.player?.name) ? '<span class="adm-crown" title="Administrador" aria-label="Administrador">♛</span><span class="adm-tag">ADM</span>' : '<span class="player-initials" style="color:hsl(' + Math.round(index * 360 / Math.max(players.length, 1)) + ' 92% 70%)" title="Identificação do jogador">' + escapeHtml((displayPlayerName(player.player?.name).trim().split(/\\s+/)[0] || '').replace(/[^\\p{L}]/gu,'').slice(0,3)) + '</span>'}
-              <button type="button" class="remove" data-remove-queue="' + escapeHtml(player.player?.name || '') + '" aria-label="Retirar da lista" title="Retirar da lista">X</button>
               ${isFull ? '<span class="full-lock" title="Lista cheia — inscrições comuns bloqueadas" aria-label="Lista cheia">🔒</span>' : ''}
               ${player.is_goalkeeper ? '<span class="tag">🧤 GOLEIRO</span>' : ''}
               <div class="muted">${new Intl.DateTimeFormat('pt-BR', {timeZone:'America/Fortaleza', day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'}).format(new Date(player.arrived_at))} • entrada na lista</div>
@@ -612,26 +597,6 @@ window.supabaseReady.then(async () => {
     }
     await loadStatus();
   }
-
-  $('queue').addEventListener('click', async event => {
-    const removeButton = event.target.closest('button[data-remove-queue]');
-    if (removeButton) {
-      const name = removeButton.getAttribute('data-remove-queue'); const holder = removeButton.parentElement; const isAdminTarget = isAdm(name);
-      holder.insertAdjacentHTML('beforeend', '<div class="adm-code-inline" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px"><input type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="' + (isAdminTarget ? 'Código individual do próprio ADM' : 'Código individual de qualquer ADM') + ' (4 dígitos)" aria-label="Código ADM" style="max-width:220px"><button type="button" class="reject" data-confirm-remove-queue="' + escapeHtml(name) + '">Confirmar X</button><button type="button" class="secondary" data-cancel-remove-queue>Cancelar</button></div>');
-      removeButton.disabled = true; return;
-    }
-    const cancel = event.target.closest('button[data-cancel-remove-queue]');
-    if (cancel) { const holder = cancel.closest('.left > div') || cancel.parentElement.parentElement; const original = holder.querySelector('button[data-remove-queue]'); if (original) original.disabled = false; cancel.parentElement.remove(); return; }
-    const confirm = event.target.closest('button[data-confirm-remove-queue]'); if (!confirm) return;
-    const pin = confirm.parentElement.querySelector('input').value; const target = confirm.getAttribute('data-confirm-remove-queue');
-    if (!/^\d{4}$/.test(pin)) { alert('Digite o código ADM de 4 dígitos.'); return; }
-    confirm.disabled = true;
-    try {
-      const response = await fetch(`${SUPABASE_URL}/functions/v1/pelada-adm-entry`, {method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`},body:JSON.stringify({action:'remove-queue-player',target_name:target,pin})});
-      const payload = await response.json().catch(() => ({})); if (!response.ok) throw new Error(payload.error || 'Código inválido ou não autorizado.');
-      alert(`${payload.name} foi retirado da lista por ${payload.admin}.`); await Promise.all([loadQueue(),loadRemovalLogs()]);
-    } catch(error) { alert(error.message || 'Não foi possível retirar o nome.'); confirm.disabled = false; }
-  });
 
   $('joinForm').addEventListener('submit', async event => {
     event.preventDefault();
