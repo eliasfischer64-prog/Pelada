@@ -206,7 +206,7 @@ window.supabaseReady.then(async () => {
     verseIndex = (verseIndex + 1) % bibleVerses.length;
   }
   showVerse();
-  setInterval(showVerse, 30000);
+  setInterval(showVerse, 15000);
 
   // Mostra a bola animada somente enquanto o nome é digitado no formulário de jogadores.
   $('playerName').addEventListener('input', () => {
