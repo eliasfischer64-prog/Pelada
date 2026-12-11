@@ -603,7 +603,7 @@ window.supabaseReady.then(async () => {
             <div class="num">${index + 1}</div>
             <div>
               <span class="name ${isAdm(player.player?.name) ? 'adm-name' : ''}">${escapeHtml(displayPlayerName(player.player?.name))}</span>
-              ${isAdm(player.player?.name) ? '<span class="adm-crown" title="Administrador" aria-label="Administrador">♛</span><span class="adm-tag">ADM</span>' : `<span class="player-initials" style="color:hsl(${Math.round(index * 360 / Math.max(players.length, 1))} 92% 70%)" title="Identificação do jogador">${escapeHtml((displayPlayerName(player.player?.name).trim().split(/\s+/)[0] || '').replace(/[^\p{L}]/gu,'').slice(0,3))}</span>`}
+              ${isAdm(player.player?.name) ? '<span class="adm-crown" title="Administrador" aria-label="Administrador">♛</span><span class="adm-tag">ADM</span> <button type="button" class="reject adm-queue-remove" data-remove-adm="' + escapeHtml(player.player?.name || '') + '" aria-label="Retirar administrador da lista" title="Retirar ADM da lista">X</button>' : `<span class="player-initials" style="color:hsl(${Math.round(index * 360 / Math.max(players.length, 1))} 92% 70%)" title="Identificação do jogador">${escapeHtml((displayPlayerName(player.player?.name).trim().split(/\s+/)[0] || '').replace(/[^\p{L}]/gu,'').slice(0,3))}</span>`}
               ${isFull ? '<span class="full-lock" title="Lista cheia — inscrições comuns bloqueadas" aria-label="Lista cheia">🔒</span>' : ''}
               ${player.is_goalkeeper ? '<span class="tag">🧤 GOLEIRO</span>' : ''}
               <div class="muted">${new Intl.DateTimeFormat('pt-BR', {timeZone:'America/Fortaleza', day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'}).format(new Date(player.arrived_at))} • entrada na lista</div>
@@ -617,6 +617,54 @@ window.supabaseReady.then(async () => {
     }
     await loadStatus();
   }
+
+  $('queue').addEventListener('click', async event => {
+    const removeButton = event.target.closest('button[data-remove-adm]');
+    if (removeButton) {
+      const name = removeButton.getAttribute('data-remove-adm');
+      const holder = removeButton.parentElement;
+      holder.insertAdjacentHTML('beforeend', `
+        <div class="adm-code-inline" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px">
+          <input type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="Código ADM (4 dígitos)" aria-label="Código do administrador" style="max-width:190px">
+          <button type="button" class="reject" data-confirm-remove-adm="${escapeHtml(name)}">Confirmar X</button>
+          <button type="button" class="secondary" data-cancel-remove-adm>Cancelar</button>
+        </div>`);
+      removeButton.disabled = true;
+      return;
+    }
+    const cancel = event.target.closest('button[data-cancel-remove-adm]');
+    if (cancel) {
+      const holder = cancel.closest('.left > div') || cancel.parentElement.parentElement;
+      const original = holder.querySelector('button[data-remove-adm]');
+      if (original) original.disabled = false;
+      cancel.parentElement.remove();
+      return;
+    }
+    const confirm = event.target.closest('button[data-confirm-remove-adm]');
+    if (!confirm) return;
+    const form = confirm.parentElement;
+    const pin = form.querySelector('input').value;
+    const target = confirm.getAttribute('data-confirm-remove-adm');
+    if (!/^\\d{4}$/.test(pin)) {
+      alert('Digite o código ADM de 4 dígitos.');
+      return;
+    }
+    confirm.disabled = true;
+    try {
+      const response = await fetch(`${SUPABASE_URL}/functions/v1/pelada-adm-entry`, {
+        method:'POST',
+        headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`},
+        body:JSON.stringify({action:'remove-admin-player', target_name:target, pin})
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload.error || 'Código inválido ou não autorizado.');
+      alert(`${payload.name} foi retirado da lista por ${payload.admin}.`);
+      await Promise.all([loadQueue(), loadRemovalLogs()]);
+    } catch (error) {
+      alert(error.message || 'Não foi possível retirar o administrador.');
+      confirm.disabled = false;
+    }
+  });
 
   $('joinForm').addEventListener('submit', async event => {
     event.preventDefault();
