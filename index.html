@@ -683,10 +683,8 @@ window.supabaseReady.then(async () => {
     }
   });
 
-  db.channel('pelada-live-queue')
-    .on('postgres_changes', {event:'*', schema:'public', table:'pelada_queue'}, loadQueue)
-    .subscribe();
-
+  // A lista é consultada pela API autenticada; atualização periódica substitui o realtime público.
+  setInterval(()=>{if(authToken)loadQueue();},15000);
   setAuthUI('','');
   await Promise.all([restoreSession(), loadStatus()]);
   setInterval(loadStatus, 30000);
