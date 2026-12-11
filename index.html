@@ -517,7 +517,7 @@ window.supabaseReady.then(async () => {
           <strong>${escapeHtml(item.display_name)} ${item.is_goalkeeper ? '• 🧤 Goleiro' : '• Jogador de linha'}</strong>
           <div class="approval-actions">
             <button type="button" data-approval="approve-name" data-name="${escapeHtml(item.display_name)}">✓ Autorizar</button>
-            <button type="button" class="reject" data-approval="reject-name" data-name="${escapeHtml(item.display_name)}">✕ Não autorizar</button>
+            <button type="button" class="reject" data-approval="reject-name" data-name="${escapeHtml(item.display_name)}">✕ Retirar nome</button>
           </div>
         </div>`).join('') : '<div class="muted">Não há nomes aguardando autorização.</div>';
     } catch (error) {
@@ -542,7 +542,7 @@ window.supabaseReady.then(async () => {
       message.className = 'adm-result success';
       message.textContent = action === 'approve-name'
         ? (payload.added_to_queue ? `✓ ${payload.name} autorizado e adicionado à lista. Nas próximas vezes não precisará de autorização.` : `✓ ${payload.name} autorizado permanentemente. Poderá entrar sem nova aprovação.`)
-        : `✕ ${payload.name} não autorizado. O nome ficará bloqueado.`;
+        : `✕ ${payload.name} retirado das solicitações de autorização. A lista atual de jogadores não foi alterada.`;
       await loadApprovals();
       if (action === 'approve-name' && payload.added_to_queue) await loadQueue();
     } catch (error) {
