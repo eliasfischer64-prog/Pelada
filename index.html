@@ -142,6 +142,14 @@ body{background-image:linear-gradient(180deg,rgba(2,8,20,.32),rgba(2,8,18,.68)),
 .location-link:hover{filter:brightness(1.08);transform:translateY(-1px)}
 @media(max-width:600px){.location-panel{flex-wrap:wrap}.location-info{flex:1 1 calc(100% - 55px)}.location-link{width:100%}}
 
+
+.auth-panel{margin:18px 0;padding:20px;border:1px solid rgba(61,184,255,.45);background:rgba(5,17,32,.94);border-radius:18px}
+.auth-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.auth-card{padding:16px;border:1px solid var(--line);border-radius:14px;background:rgba(17,31,50,.8)}
+.auth-card h3{margin:0 0 12px}.auth-card input{width:100%;min-height:46px;margin:5px 0;padding:12px;border-radius:10px;border:1px solid #b8c9dd;background:#f8fbff;color:#101827;font-weight:650}
+.auth-card button{margin-top:8px;width:100%}.auth-msg{margin-top:10px;font-size:13px;line-height:1.5}.auth-msg.error{color:#ff9292}.auth-msg.success{color:#8af0ba}
+.auth-dashboard{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.pending-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid var(--line);border-radius:10px;margin:8px 0;background:#0b192a}.pending-actions{display:flex;gap:8px;flex-wrap:wrap}.pending-actions button{margin:0;width:auto;padding:9px 13px}.auth-hidden{display:none!important}
+@media(max-width:650px){.auth-grid{grid-template-columns:1fr}.pending-item{align-items:flex-start;flex-direction:column}}
+
 </style>
 </head>
 <body><main class="site-shell">
@@ -169,6 +177,39 @@ body{background-image:linear-gradient(180deg,rgba(2,8,20,.32),rgba(2,8,18,.68)),
 <div id="statusNotice" class="notice status-banner">Carregando conexão com o banco de dados...</div>
 <div id="capacityNotice" class="notice closed" style="display:none">🔒 LISTA CHEIA. Os jogadores não podem acrescentar novos nomes. ADMs podem acrescentar mais nomes acima da quantidade de 25 pessoas.</div>
 <div id="keeperNotice" class="notice warn">⚠️ ATENÇÃO: nenhum goleiro cadastrado na lista!</div>
+
+<section id="authPanel" class="auth-panel">
+ <h2 style="margin:0 0 14px">🔐 Acesso à lista de jogadores</h2>
+ <div id="authForms" class="auth-grid">
+  <form id="registerForm" class="auth-card">
+   <h3>📝 Criar conta</h3>
+   <input id="registerName" maxlength="60" placeholder="Nome e sobrenome" autocomplete="name" required>
+   <input id="registerPassword" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="Crie uma senha de 4 dígitos" autocomplete="new-password" required>
+   <button type="submit">Enviar cadastro</button><div id="registerMsg" class="auth-msg" aria-live="polite"></div>
+  </form>
+  <form id="loginForm" class="auth-card">
+   <h3>⚽ Entrar como jogador</h3>
+   <input id="loginName" maxlength="60" placeholder="Nome e sobrenome" autocomplete="username" required>
+   <input id="loginPassword" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="Senha de 4 dígitos" autocomplete="current-password" required>
+   <button type="submit">Entrar</button><div id="loginMsg" class="auth-msg" aria-live="polite"></div>
+  </form>
+  <form id="adminLoginForm" class="auth-card" style="grid-column:1/-1">
+   <h3>♛ Área administrativa</h3>
+   <div class="muted" style="margin-bottom:10px">Acesso exclusivo aos sete ADMs cadastrados, com nome e código individual.</div>
+   <input id="adminLoginName" maxlength="60" placeholder="Nome e sobrenome do ADM" autocomplete="username" required>
+   <input id="adminLoginPin" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="Código individual de 4 dígitos" autocomplete="current-password" required>
+   <button type="submit">Acessar administração</button><div id="adminLoginMsg" class="auth-msg" aria-live="polite"></div>
+  </form>
+ </div>
+ <div id="authDashboard" class="auth-hidden">
+  <div class="auth-dashboard"><strong id="authWelcome">Conta conectada</strong><button id="logoutBtn" class="secondary" type="button">Sair da conta</button></div>
+  <div id="adminReviewPanel" class="auth-hidden" style="margin-top:18px">
+   <h3>♛ Aprovação de novos cadastros</h3><div class="muted">Confira os pedidos e aprove ou rejeite cada conta.</div>
+   <div id="pendingList" style="margin-top:10px">Carregando solicitações...</div>
+  </div>
+ </div>
+</section>
+
 <section class="entry-grid">
  <section class="panel player-panel"><h2>♟ ENTRADA <span>DE JOGADORES</span></h2>
   <form id="joinForm" class="form player-form"><div id="playerNameWrap" class="player-name-wrap"><input id="playerName" maxlength="60" minlength="2" placeholder="Nome + Sobrenome (mín. 2 letras)" autocomplete="name" required><span class="player-ball" aria-hidden="true">⚽</span><span id="playerNameStatus" class="player-name-status" aria-live="polite" aria-label="Aguardando nome completo"></span></div><select id="role"><option value="false">Jogador de linha</option><option value="true">🧤 Goleiro</option></select><button id="joinBtn" type="submit">➜ Entrar na Lista</button></form>
@@ -199,7 +240,69 @@ window.supabaseReady.then(async () => {
   const SUPABASE_KEY = "sb_publishable_04GxH8RQgOJXlrROGPugew_GrHcTMy8";
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   let players = [], isOpen = false, isFull = false;
+  let authToken = sessionStorage.getItem('peladaAuthToken') || '';
+  let authRole = '', authName = '';
   const $ = id => document.getElementById(id);
+  const accessUrl = SUPABASE_URL + '/functions/v1/pelada-access';
+  async function accessApi(action, payload = {}, authenticated = true) {
+    const headers = {'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':authenticated && authToken ? 'Bearer '+authToken : 'Bearer '+SUPABASE_KEY};
+    const response = await fetch(accessUrl,{method:'POST',headers,body:JSON.stringify({action,...payload})});
+    const data = await response.json().catch(()=>({}));
+    if(!response.ok) throw new Error(data.error || 'Não foi possível concluir a operação.');
+    return data;
+  }
+  function authMessage(id,message,type='error'){const el=$(id);el.textContent=message;el.className='auth-msg '+type;}
+  function setAuthUI(role,name){
+    authRole=role||'';authName=name||'';
+    const logged=Boolean(authRole);
+    $('authForms').classList.toggle('auth-hidden',logged);
+    $('authDashboard').classList.toggle('auth-hidden',!logged);
+    $('authWelcome').textContent=logged?(authRole==='admin'?'♛ ADM conectado: ':'⚽ Jogador conectado: ')+authName:'';
+    $('adminReviewPanel').classList.toggle('auth-hidden',authRole!=='admin');
+    ['entry-grid','metric-strip','queue-panel'].forEach(cls=>{const el=document.querySelector('.'+cls);if(el)el.classList.toggle('auth-hidden',!logged);});
+    if(!logged){$('queue').innerHTML='<div class="empty">Entre na sua conta para visualizar a lista.</div>';players=[];}
+  }
+  async function loadPending(){
+    if(authRole!=='admin')return;
+    const box=$('pendingList');box.textContent='Carregando solicitações...';
+    try{
+      const data=await accessApi('admin-pending');
+      box.innerHTML=data.accounts.length?data.accounts.map(a=>'<div class="pending-item"><div><strong>'+escapeHtml(a.name)+'</strong><div class="muted">Pedido recebido em '+new Intl.DateTimeFormat('pt-BR',{dateStyle:'short',timeStyle:'short'}).format(new Date(a.created_at))+'</div></div><div class="pending-actions"><button type="button" data-review="approved" data-id="'+a.id+'">✓ Aprovar</button><button type="button" class="secondary" data-review="rejected" data-id="'+a.id+'">✕ Rejeitar</button></div></div>').join(''):'<div class="empty">Nenhum cadastro aguardando aprovação.</div>';
+    }catch(e){box.textContent=e.message;}
+  }
+  async function finishLogin(data){
+    authToken=data.token;sessionStorage.setItem('peladaAuthToken',authToken);setAuthUI(data.role,data.name);
+    await Promise.all([loadQueue(),loadStatus()]);if(data.role==='admin')await loadPending();
+  }
+  $('registerForm').addEventListener('submit',async e=>{
+    e.preventDefault();const btn=e.submitter;btn.disabled=true;
+    try{const name=capitalizeNameWords($('registerName').value.trim());const password=$('registerPassword').value;await accessApi('register',{name,password},false);authMessage('registerMsg','Cadastro enviado! Aguarde um ADM aprovar sua conta.','success');$('registerPassword').value='';}
+    catch(err){authMessage('registerMsg',err.message);}
+    finally{btn.disabled=false;}
+  });
+  $('loginForm').addEventListener('submit',async e=>{
+    e.preventDefault();const btn=e.submitter;btn.disabled=true;
+    try{const data=await accessApi('login',{name:capitalizeNameWords($('loginName').value.trim()),password:$('loginPassword').value},false);await finishLogin(data);}
+    catch(err){authMessage('loginMsg',err.message);}
+    finally{btn.disabled=false;}
+  });
+  $('adminLoginForm').addEventListener('submit',async e=>{
+    e.preventDefault();const btn=e.submitter;btn.disabled=true;
+    try{const data=await accessApi('admin-login',{name:capitalizeNameWords($('adminLoginName').value.trim()),pin:$('adminLoginPin').value},false);await finishLogin(data);}
+    catch(err){authMessage('adminLoginMsg',err.message);}
+    finally{btn.disabled=false;}
+  });
+  $('logoutBtn').addEventListener('click',async()=>{try{await accessApi('logout');}catch(_){}authToken='';sessionStorage.removeItem('peladaAuthToken');setAuthUI('','');});
+  $('pendingList').addEventListener('click',async e=>{
+    const btn=e.target.closest('[data-review]');if(!btn)return;btn.disabled=true;
+    try{await accessApi('admin-review',{id:btn.dataset.id,status:btn.dataset.review});await loadPending();}
+    catch(err){alert(err.message);btn.disabled=false;}
+  });
+  async function restoreSession(){
+    if(!authToken){setAuthUI('','');return;}
+    try{const me=await accessApi('me');setAuthUI(me.role,me.name);await Promise.all([loadQueue(),loadStatus()]);if(me.role==='admin')await loadPending();}
+    catch(_){authToken='';sessionStorage.removeItem('peladaAuthToken');setAuthUI('','');}
+  }
 
   function updateClock() {
     const now = new Date();
@@ -514,66 +617,30 @@ window.supabaseReady.then(async () => {
   }
 
   async function loadQueue() {
-    $('queue').innerHTML = '<div class="empty">Atualizando jogadores...</div>';
-    try {
-      const {data, error} = await db.from('pelada_queue')
-        .select('id,is_goalkeeper,arrived_at,player:pelada_players(name)')
-        .order('arrived_at', {ascending:true});
-      if (error) throw error;
-      players = data || [];
-      isFull = players.length >= 25;
-      $('queue').innerHTML = players.length ? players.map((player, index) => `
-        <div class="person">
-          <div class="left">
-            <div class="num">${index + 1}</div>
-            <div>
-              <span class="name ${isAdm(player.player?.name) ? 'adm-name' : ''}">${escapeHtml(displayPlayerName(player.player?.name))}</span>
-              ${isAdm(player.player?.name) ? '<span class="adm-crown" title="Administrador" aria-label="Administrador">♛</span><span class="adm-tag">ADM</span>' : `<span class="player-initials" style="color:hsl(${Math.round(index * 360 / Math.max(players.length, 1))} 92% 70%)" title="Identificação do jogador">${escapeHtml((displayPlayerName(player.player?.name).trim().split(/\s+/)[0] || '').replace(/[^\p{L}]/gu,'').slice(0,3))}</span>`}
-              ${isFull ? '<span class="full-lock" title="Lista cheia — inscrições comuns bloqueadas" aria-label="Lista cheia">🔒</span>' : ''}
-              ${player.is_goalkeeper ? '<span class="tag">🧤 GOLEIRO</span>' : ''}
-              <div class="muted">${new Intl.DateTimeFormat('pt-BR', {timeZone:'America/Fortaleza', day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'}).format(new Date(player.arrived_at))} • entrada na lista</div>
-            </div>
-          </div>
-        </div>`).join('') : '<div class="empty">Nenhum jogador na fila ainda.</div>';
-    } catch (error) {
-      players = [];
-      $('queue').innerHTML = '<div class="empty">Não foi possível carregar os jogadores. Verifique a conexão e toque em “Atualizar lista”.</div>';
-      console.error('Erro ao carregar fila Supabase:', error);
-    }
+    if(!authToken){$('queue').innerHTML='<div class="empty">Entre na sua conta para visualizar a lista.</div>';players=[];return;}
+    $('queue').innerHTML='<div class="empty">Atualizando jogadores...</div>';
+    try{
+      const data=await accessApi('queue');
+      players=data.players||[];
+      isFull=players.length>=25;
+      $('queue').innerHTML=players.length?players.map((player,index)=>`
+        <div class="person"><div class="left"><div class="num">${index+1}</div><div>
+        <span class="name ${isAdm(player.player?.name)?'adm-name':''}">${escapeHtml(displayPlayerName(player.player?.name))}</span>
+        ${isAdm(player.player?.name)?'<span class="adm-crown" title="Administrador">♛</span><span class="adm-tag">ADM</span>':`<span class="player-initials" style="color:hsl(${Math.round(index*360/Math.max(players.length,1))} 92% 70%)">${escapeHtml((displayPlayerName(player.player?.name).split(/\\s+/)[0]||'').slice(0,3))}</span>`}
+        ${player.is_goalkeeper?'<span class="tag">🧤 GOLEIRO</span>':''}
+        <div class="muted">${new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Fortaleza',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date(player.arrived_at))} • entrada na lista</div>
+        </div></div></div>`).join(''):'<div class="empty">Nenhum jogador na fila ainda.</div>';
+    }catch(error){players=[];$('queue').innerHTML='<div class="empty">'+escapeHtml(error.message||'Não foi possível carregar a lista.')+'</div>';if(String(error.message).includes('Sessão expirada')){$('logoutBtn').click();}}
     await loadStatus();
   }
 
-  $('joinForm').addEventListener('submit', async event => {
-    event.preventDefault();
-    const name = $('playerName').value.trim();
-    const goalkeeper = $('role').value === 'true';
-    if (!name) return;
-    if (!isValidFullName(name)) {
-      alert('Digite nome e sobrenome com a primeira letra maiúscula (ex.: João Silva).');
-      $('playerName').focus();
-      return;
-    }
-    if (isAdm(name)) {
-      alert('Administradores devem entrar pela área exclusiva “Entrada para ADMs”, usando o código ADM.');
-      $('playerName').value = '';
-      return;
-    }
-    $('joinBtn').disabled = true;
-    try {
-      await addPlayerToQueue(name, goalkeeper);
-      $('playerName').value = '';
-      $('playerNameStatus').textContent = '';
-      $('playerNameStatus').classList.remove('valid', 'invalid');
-      await loadQueue();
-    } catch (error) {
-      const message = String(error.message || error);
-      alert(message.includes('Limite de 25') ? 'A lista já atingiu o limite de 25 jogadores. Somente ADMs podem acrescentar nomes extras.'
-        : message.includes('fechada') ? 'A lista está fechada para manutenção. Reabre segunda-feira às 12:00.'
-        : message.toLowerCase().includes('duplicate') ? 'Este jogador já está na lista.'
-        : 'Não foi possível adicionar. Verifique a conexão e tente novamente. Detalhe: ' + message);
-    } finally {
-      await loadStatus();
-    }
+  $('joinForm').addEventListener('submit',async event=>{
+    event.preventDefault();const name=$('playerName').value.trim();const goalkeeper=$('role').value==='true';
+    if(!isValidFullName(name)){alert('Digite nome e sobrenome.');return;}
+    $('joinBtn').disabled=true;
+    try{await accessApi('join',{is_goalkeeper:goalkeeper});$('playerName').value='';$('playerNameStatus').textContent='';$('playerNameStatus').classList.remove('valid','invalid');await loadQueue();}
+    catch(error){alert(error.message||'Não foi possível entrar na lista.');}
+    finally{$('joinBtn').disabled=!isOpen||isFull;}
   });
 
   $('refreshBtn').addEventListener('click', loadQueue);
@@ -620,7 +687,8 @@ window.supabaseReady.then(async () => {
     .on('postgres_changes', {event:'*', schema:'public', table:'pelada_queue'}, loadQueue)
     .subscribe();
 
-  await Promise.all([loadQueue(), loadStatus()]);
+  setAuthUI('','');
+  await Promise.all([restoreSession(), loadStatus()]);
   setInterval(loadStatus, 30000);
 }).catch(error => {
   const notice = document.getElementById('statusNotice');
