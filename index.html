@@ -134,6 +134,14 @@ body{background-image:linear-gradient(180deg,rgba(2,8,20,.32),rgba(2,8,18,.68)),
 #verseText{font-size:12px;line-height:1.35;color:#fff;font-weight:700;text-shadow:0 1px 5px #000}
 .verse-ref{font-size:10px;color:#ffd34d;font-weight:900;margin-top:4px}
 @media(max-width:760px){.daily-verse{max-width:none;margin-left:0;padding:7px 4px}.verse-label{font-size:8px}#verseText{font-size:11px}}
+
+.location-panel{display:flex;align-items:center;gap:14px;margin:14px 0;padding:16px 18px;border:1px solid rgba(255,207,50,.45);background:linear-gradient(110deg,rgba(8,24,42,.96),rgba(18,42,61,.9));box-shadow:0 8px 26px rgba(0,0,0,.25)}
+.location-icon{font-size:30px;filter:drop-shadow(0 0 8px rgba(255,207,50,.4))}
+.location-info{flex:1;min-width:0}.location-label{font-size:10px;letter-spacing:1.8px;font-weight:900;color:#ffd34d}.location-info h2{margin:3px 0;font-size:19px;color:#fff}
+.location-link{display:inline-flex;align-items:center;justify-content:center;padding:11px 15px;border-radius:10px;background:linear-gradient(135deg,#ffd34d,#e7a91b);color:#172235;font-weight:900;text-decoration:none;text-align:center;box-shadow:0 4px 14px rgba(231,169,27,.2)}
+.location-link:hover{filter:brightness(1.08);transform:translateY(-1px)}
+@media(max-width:600px){.location-panel{flex-wrap:wrap}.location-info{flex:1 1 calc(100% - 55px)}.location-link{width:100%}}
+
 </style>
 </head>
 <body><main class="site-shell">
@@ -142,6 +150,11 @@ body{background-image:linear-gradient(180deg,rgba(2,8,20,.32),rgba(2,8,18,.68)),
   <div class="hero-slogan">Amizade, Respeito<br><strong>e Futebol!</strong></div>
   <div class="clock"><div id="weekday" style="font-size:18px;text-transform:capitalize">Carregando dia da semana...</div><div id="clock">--/--/---- --:--:--</div><div class="sub">Horário de Natal – RN</div><div class="daily-verse" aria-live="polite"><div class="verse-label">✝ VERSÍCULO DO MOMENTO</div><div id="verseText">“O Senhor é meu pastor e nada me faltará.”</div><div id="verseRef" class="verse-ref">Salmos 23:1</div></div></div>
 </header>
+<section class="panel location-panel" aria-label="Localização da pelada">
+ <div class="location-icon" aria-hidden="true">📍</div>
+ <div class="location-info"><div class="location-label">LOCAL DA PELADA</div><h2>Quadra QJ Alvorada</h2><div class="muted">Ponto de encontro dos jogadores</div></div>
+ <a class="location-link" href="https://www.google.com/maps/search/?api=1&query=Quadra%20QJ%20Alvorada" target="_blank" rel="noopener noreferrer">📍 Ver no Google Maps</a>
+</section>
 <section class="card countdown-panel" aria-live="polite">
  <div id="headlineStatus" class="countdown-headline">LISTA ABERTA PARA INSCRIÇÃO</div>
  <div id="countdownLabel" class="countdown-label">TEMPO RESTANTE ATÉ DOMINGO ÀS 00:00</div>
