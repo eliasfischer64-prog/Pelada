@@ -125,20 +125,6 @@ body{background-image:linear-gradient(180deg,rgba(2,8,20,.32),rgba(2,8,18,.68)),
 @keyframes playerBallBounce{0%,100%{transform:translateY(-50%) scale(1) rotate(-18deg)}50%{transform:translateY(calc(-50% - 7px)) scale(1.08) rotate(28deg)}}
 @media(prefers-reduced-motion:reduce){.player-name-wrap.is-typing .player-ball{animation:none;transform:translateY(-50%)}}
 .adm-name-wrap{grid-column:1/-1}.adm-check-form #admJoinCode{grid-column:1/-1}.adm-check-form #admRole{grid-column:1/-1}.adm-roster{display:block;margin-top:12px;text-align:center;color:#f3d98d;line-height:1.5}.adm-result{grid-column:1/-1;text-align:center}.adm-result.success{color:#7aff9d}.adm-result.error{color:#ff9292}
-.approval-tools{margin-top:18px;padding:14px;border:1px solid rgba(255,207,50,.35);border-radius:14px;background:rgba(2,10,22,.5)}
-.approval-tools h3{margin:0 0 7px;text-align:center;color:#ffda62;font-size:16px}
-.approval-tools p{text-align:center;line-height:1.45}
-.approval-login{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.approval-login input{min-width:0;background:#f8fbff;color:#101827;border:1px solid #d7e2f1}
-.approval-login button{grid-column:1/-1}
-.approval-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
-.approval-item{padding:11px;border:1px solid rgba(255,207,50,.3);border-radius:11px;background:rgba(8,19,34,.85)}
-.approval-item strong{display:block;overflow-wrap:anywhere;margin-bottom:8px}
-.approval-actions{display:flex;gap:8px}
-.approval-actions button{flex:1;padding:9px;font-size:13px}
-.approval-actions .reject{background:linear-gradient(135deg,#ff8d8d,#d94454);border-color:#ff8d8d;color:#fff}
-@media(max-width:650px){.approval-login{grid-template-columns:1fr}.approval-login button{grid-column:1}}
-
 .metric-strip{margin:14px 0;grid-template-columns:repeat(3,1fr)}.metric-strip .card{background:rgba(4,13,26,.86);border:1px solid rgba(255,195,36,.5);text-align:center;border-radius:16px}.metric-strip .metric{color:#ffcf37;background:none;-webkit-text-fill-color:#ffcf37;text-shadow:0 0 14px rgba(255,194,39,.22)}.queue-panel{background:rgba(4,13,26,.9);border:1px solid rgba(255,196,47,.4);backdrop-filter:blur(10px)}.queue-panel h2{color:#ffd34a}.foot{color:#fff;text-shadow:0 2px 8px #000;font-weight:700}
 @media(max-width:760px){body{background-attachment:scroll}.hero-head{grid-template-columns:1fr auto;gap:12px}.hero-slogan{grid-column:1/-1;grid-row:2;text-align:left}.brand-mark{width:62px;height:62px;font-size:34px}.clock{min-width:0;padding:8px;font-size:12px}.entry-grid{grid-template-columns:1fr;gap:14px}.entry-grid .panel{padding:17px}.form,.adm-check-form{grid-template-columns:1fr}.form button,.adm-check-form button,.adm-name-wrap,.adm-check-form #admJoinCode,.adm-check-form #admRole{grid-column:1}.metric-strip{gap:8px}.metric-strip .card{padding:10px}.metric-strip .metric{font-size:20px}.countdown-grid{gap:6px}.countdown-grid>div{padding:9px 2px}.countdown-grid span{font-size:9px}}
 
@@ -156,13 +142,6 @@ body{background-image:linear-gradient(180deg,rgba(2,8,20,.32),rgba(2,8,18,.68)),
 .location-link:hover{filter:brightness(1.08);transform:translateY(-1px)}
 @media(max-width:600px){.location-panel{flex-wrap:wrap}.location-info{flex:1 1 calc(100% - 55px)}.location-link{width:100%}}
 
-
-/* Iniciais animadas: cores aleatórias exclusivas entre os nomes presentes na fila. */
-.player-initials{margin-left:9px;padding:5px 9px;border-radius:9px;border:1px solid currentColor;background:color-mix(in srgb,currentColor 13%,rgba(4,12,24,.92));font-size:13px;font-weight:1000;letter-spacing:1.4px;line-height:1.2;vertical-align:middle;text-shadow:0 0 9px currentColor,0 0 18px currentColor;box-shadow:0 0 10px color-mix(in srgb,currentColor 35%,transparent);animation:initialsPulse 1.8s ease-in-out infinite,initialsFloat 3.2s ease-in-out infinite;transform-origin:center}
-@keyframes initialsPulse{0%,100%{filter:brightness(.9) saturate(1);box-shadow:0 0 7px color-mix(in srgb,currentColor 25%,transparent)}50%{filter:brightness(1.45) saturate(1.3);box-shadow:0 0 17px color-mix(in srgb,currentColor 65%,transparent)}}
-@keyframes initialsFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-2px) scale(1.045)}}
-@media(prefers-reduced-motion:reduce){.player-initials{animation:none}}
-.removal-auth{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:9px}.removal-auth select,.removal-auth input{width:100%;min-width:0}@media(max-width:650px){.removal-auth{grid-template-columns:1fr}}
 </style>
 </head>
 <body><main class="site-shell">
@@ -193,7 +172,7 @@ body{background-image:linear-gradient(180deg,rgba(2,8,20,.32),rgba(2,8,18,.68)),
 <section class="entry-grid">
  <section class="panel player-panel"><h2>♟ ENTRADA <span>DE JOGADORES</span></h2>
   <form id="joinForm" class="form player-form"><div id="playerNameWrap" class="player-name-wrap"><input id="playerName" maxlength="60" minlength="2" placeholder="Nome + Sobrenome (mín. 2 letras)" autocomplete="name" required><span class="player-ball" aria-hidden="true">⚽</span><span id="playerNameStatus" class="player-name-status" aria-live="polite" aria-label="Aguardando nome completo"></span></div><select id="role"><option value="false">Jogador de linha</option><option value="true">🧤 Goleiro</option></select><button id="joinBtn" type="submit">➜ Entrar na Lista</button></form>
-  <div class="muted" style="margin-top:10px">Escolha sua posição. Digite seu nome e escolha sua posição para entrar diretamente na lista.</div>
+  <div class="muted" style="margin-top:10px">Escolha sua posição e entre na fila por ordem de chegada.</div>
  </section>
  <section class="panel adm-panel"><h2>♛ ENTRADA EXCLUSIVA <span>PARA ADMs</span></h2>
   <form id="admJoinForm" class="adm-check-form">
@@ -204,25 +183,6 @@ body{background-image:linear-gradient(180deg,rgba(2,8,20,.32),rgba(2,8,18,.68)),
   </form>
   <div id="admJoinResult" class="adm-result" aria-live="polite"></div>
   <div class="muted adm-roster">ADMs: Marcos Vinicius • Lins Fischer • Carlos Daniel • Anderson Silva • Artur Vitor • Elieser Henrique • João Tenório</div>
-  <div class="approval-tools">
-   <h3>➖ Retirada de jogador</h3>
-   <p class="muted">Digite exatamente o nome e sobrenome de um jogador que esteja na lista.</p>
-   <div class="removal-auth">
-    <select id="manualRemovalAdmin" aria-label="Selecione o administrador">
-     <option value="">Selecione seu nome de ADM</option>
-     <option>Marcos Vinicius</option><option>Lins Fischer</option><option>Carlos Daniel</option>
-     <option>Anderson Silva</option><option>Artur Vitor</option><option>Elieser Henrique</option><option>João Tenório</option>
-    </select>
-    <input id="manualRemovalPin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="Código individual de 4 dígitos" autocomplete="off" aria-label="Código individual do ADM">
-   </div>
-   <input id="manualRemovalName" type="text" minlength="2" maxlength="60" placeholder="Digite o nome e sobrenome exatamente como aparece na fila" autocomplete="off" list="removableNames" aria-describedby="manualRemovalResult">
-   <datalist id="removableNames"></datalist>
-   <div id="manualRemovalResult" class="adm-result" aria-live="polite">Selecione seu nome e código de ADM. A retirada ocorre ao informar o nome completo do jogador.</div>
-  </div>
-  <div class="approval-tools">
-   <h3>📜 Histórico de retiradas</h3>
-   <div id="removalLogs" class="approval-list"><div class="muted">Carregando histórico...</div></div>
-  </div>
  </section>
 </section>
 <section class="cards metric-strip">
@@ -230,7 +190,7 @@ body{background-image:linear-gradient(180deg,rgba(2,8,20,.32),rgba(2,8,18,.68)),
  <div class="card"><div class="muted">🧤 Goleiros</div><div class="metric" id="keepers">0</div></div>
  <div class="card"><div class="muted">⚠️ Vagas disponíveis</div><div class="metric" id="vacancies">25</div></div>
 </section>
-<section class="panel queue-panel"><h2>📋 LISTA ATUAL</h2><div class="notice warn">📢 Para retirar um jogador, use o campo no painel ADM e digite o nome completo que aparece na fila.</div><div class="actions" style="margin-bottom:14px"><button class="secondary" id="pdfBtn">Baixar lista em PDF</button><button class="secondary" id="refreshBtn">Atualizar lista</button></div><div id="queue" class="list"><div class="empty">Carregando jogadores...</div></div></section>
+<section class="panel queue-panel"><h2>📋 LISTA ATUAL</h2><div class="notice warn">📢 Para retirar seu nome da lista, solicite ao ADM Lins Fischer.</div><div class="actions" style="margin-bottom:14px"><button class="secondary" id="pdfBtn">Baixar lista em PDF</button><button class="secondary" id="refreshBtn">Atualizar lista</button></div><div id="queue" class="list"><div class="empty">Carregando jogadores...</div></div></section>
 <div class="foot">Bora pra Pelada! • Esporte é vida! • Lista compartilhada e sincronizada pelo banco de dados • limite comum de 25 jogadores; ADMs podem acrescentar nomes extras</div>
 </main>
 <script>
@@ -328,16 +288,23 @@ window.supabaseReady.then(async () => {
 
   // Mostra a bola animada somente enquanto o nome é digitado no formulário de jogadores.
   $('playerName').addEventListener('input', () => {
-    const value = $('playerName').value;
+    const playerInput = $('playerName');
+    const formattedPlayerName = capitalizeNameWords(playerInput.value);
+    if (playerInput.value !== formattedPlayerName) {
+      const cursor = playerInput.selectionStart;
+      playerInput.value = formattedPlayerName;
+      if (cursor !== null) playerInput.setSelectionRange(cursor, cursor);
+    }
+    const value = playerInput.value;
     $('playerNameWrap').classList.toggle('is-typing', Boolean(value.trim()));
     const complete = isValidFullName(value);
     const status = $('playerNameStatus');
     status.classList.toggle('valid', Boolean(value.trim()) && complete);
     status.classList.toggle('invalid', Boolean(value.trim()) && !complete);
     status.textContent = !value.trim() ? '' : (complete ? '✓' : '✕');
-    status.setAttribute('aria-label', !value.trim() ? 'Aguardando nome completo' : (complete ? 'Nome e sobrenome válidos' : 'Digite nome e sobrenome'));
+    status.setAttribute('aria-label', !value.trim() ? 'Aguardando nome completo' : (complete ? 'Nome e sobrenome corretos' : 'Digite nome e sobrenome'));
     $('playerName').setAttribute('aria-invalid', value.trim() && !complete ? 'true' : 'false');
-    $('playerName').setCustomValidity(value.trim() && !complete ? 'Digite pelo menos um nome e um sobrenome.' : '');
+    $('playerName').setCustomValidity(value.trim() && !complete ? 'Use nome e sobrenome com a primeira letra maiúscula (ex.: João Silva).' : '');
   });
 
   function escapeHtml(value) {
@@ -361,7 +328,7 @@ window.supabaseReady.then(async () => {
     if (parts.length < 2) return false;
     const firstNameLetters = (parts[0].match(/[\p{L}]/gu) || []).length;
     const surnameLetters = (parts[parts.length - 1].match(/[\p{L}]/gu) || []).length;
-    return firstNameLetters >= 1 && surnameLetters >= 1;
+    return firstNameLetters >= 1 && surnameLetters >= 2;
   }
 
   // Exige inicial maiúscula no primeiro nome e no sobrenome.
@@ -372,7 +339,7 @@ window.supabaseReady.then(async () => {
   }
 
   function isValidFullName(value) {
-    return hasFirstAndLastName(value);
+    return hasFirstAndLastName(value) && hasCapitalizedNameInitials(value);
   }
 
   function normalizePersonName(value) {
@@ -388,34 +355,6 @@ window.supabaseReady.then(async () => {
   function displayPlayerName(playerName) {
     const normalized = normalizePersonName(playerName);
     return ADM_CANONICAL_NAMES.get(normalized) || playerName || 'Jogador';
-  }
-
-  function playerInitials(playerName) {
-    const parts = displayPlayerName(playerName).trim().split(/\s+/).filter(Boolean);
-    if (!parts.length) return '';
-    const letters = value => Array.from(value.replace(/[^\p{L}]/gu, ''));
-    const first = letters(parts[0]).slice(0, 3).join('');
-    const last = letters(parts.length > 1 ? parts[parts.length - 1] : parts[0]).slice(0, 3).join('');
-    return (first + ' ' + last).toLocaleUpperCase('pt-BR');
-  }
-
-  function uniquePlayerColors(queue) {
-    const colors = new Map();
-    const usedHues = [];
-    const shuffled = [...queue].sort(() => Math.random() - 0.5);
-    shuffled.forEach(item => {
-      const key = normalizePersonName(displayPlayerName(item.player?.name));
-      if (!key || colors.has(key)) return;
-      let hue = Math.floor(Math.random() * 360);
-      let attempts = 0;
-      while (usedHues.some(existing => Math.abs(existing - hue) < 18 || 360 - Math.abs(existing - hue) < 18) && attempts < 100) {
-        hue = Math.floor(Math.random() * 360);
-        attempts++;
-      }
-      usedHues.push(hue);
-      colors.set(key, `hsl(${hue} 95% 70%)`);
-    });
-    return colors;
   }
 
   // Os códigos individuais dos ADMs são validados exclusivamente no servidor Supabase.
@@ -474,6 +413,21 @@ window.supabaseReady.then(async () => {
     }
   });
 
+  async function addPlayerToQueue(name, goalkeeper = false) {
+    const {data: existing, error: findError} = await db.from('pelada_players')
+      .select('id').eq('normalized_name', normalizePersonName(name)).maybeSingle();
+    if (findError) throw findError;
+    let playerId = existing?.id;
+    if (!playerId) {
+      const {data: newPlayer, error: insertError} = await db.from('pelada_players')
+        .insert({name: displayPlayerName(name)}).select('id').single();
+      if (insertError) throw insertError;
+      playerId = newPlayer.id;
+    }
+    const {error} = await db.from('pelada_queue').insert({player_id:playerId, is_goalkeeper:goalkeeper});
+    if (error) throw error;
+  }
+
   $('admJoinForm').addEventListener('submit', async event => {
     event.preventDefault();
     const typedName = $('admJoinName').value.trim();
@@ -523,76 +477,6 @@ window.supabaseReady.then(async () => {
     }
   });
 
-  async function loadRemovalLogs() {
-    const area = $('removalLogs');
-    try {
-      const response = await fetch(`${SUPABASE_URL}/functions/v1/pelada-adm-entry`, {
-        method:'POST', headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`},
-        body:JSON.stringify({action:'list-removal-logs'})
-      });
-      const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload.error || 'Falha ao consultar histórico.');
-      const logs = payload.logs || [];
-      area.innerHTML = logs.length ? logs.map(item => `<div class="approval-item"><strong>${escapeHtml(item.player_name)}</strong><div class="muted">Retirado por: <b>${escapeHtml(item.admin_name)}</b></div><div class="muted">Data: ${item.removed_at ? new Date(item.removed_at).toLocaleString('pt-BR') : 'Data não informada'}</div></div>`).join('') : '<div class="muted">Nenhuma retirada registrada.</div>';
-    } catch (error) { area.innerHTML = '<div class="adm-result error">' + escapeHtml(error.message || 'Falha ao consultar histórico.') + '</div>'; }
-  }
-
-  loadRemovalLogs();
-
-  let removalInProgress = false;
-  async function tryManualRemoval() {
-    const input = $('manualRemovalName');
-    const name = input.value.trim();
-    const result = $('manualRemovalResult');
-    if (!isValidFullName(name)) {
-      result.className = 'adm-result';
-      result.textContent = 'Digite nome e sobrenome de alguém que esteja na fila.';
-      return;
-    }
-    const queuedPlayer = players.find(item => normalizePersonName(item.player?.name) === normalizePersonName(name));
-    if (!queuedPlayer) {
-      result.className = 'adm-result error';
-      result.textContent = 'Esse nome não está na lista atual. Escolha um nome sugerido.';
-      return;
-    }
-    const adminName = $('manualRemovalAdmin').value;
-    const pin = $('manualRemovalPin').value;
-    if (!adminName || !/^\d{4}$/.test(pin)) {
-      result.className = 'adm-result';
-      result.textContent = 'Selecione seu nome de ADM e informe o código individual de 4 dígitos.';
-      return;
-    }
-    if (removalInProgress) return;
-    removalInProgress = true;
-    input.disabled = true;
-    result.className = 'adm-result';
-    result.textContent = 'Validando ADM e retirando jogador...';
-    try {
-      const response = await fetch(`${SUPABASE_URL}/functions/v1/pelada-adm-entry`, {
-        method:'POST',
-        headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`},
-        body:JSON.stringify({action:'remove-queue-player-by-name',name:adminName,pin,target_name:queuedPlayer.player.name})
-      });
-      const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload.error || 'Não foi possível retirar este nome.');
-      result.className = 'adm-result success';
-      result.textContent = `${payload.name} foi retirado por ${payload.admin}.`;
-      input.value = '';
-      $('manualRemovalPin').value = '';
-      await Promise.all([loadQueue(),loadRemovalLogs()]);
-    } catch (error) {
-      result.className = 'adm-result error';
-      result.textContent = error.message || 'Não foi possível retirar o nome.';
-    } finally {
-      removalInProgress = false;
-      input.disabled = false;
-    }
-  }
-  ['manualRemovalName','manualRemovalAdmin','manualRemovalPin'].forEach(id => {
-    $(id).addEventListener('input', tryManualRemoval);
-    $(id).addEventListener('change', tryManualRemoval);
-  });
-
   function showConnectionError(message) {
     $('statusNotice').className = 'notice closed';
     $('statusNotice').textContent = message;
@@ -629,77 +513,66 @@ window.supabaseReady.then(async () => {
     }
   }
 
-  let queueLoadPromise = null;
   async function loadQueue() {
-    if (queueLoadPromise) return queueLoadPromise;
-    queueLoadPromise = (async () => {
-      try {
-        const {data, error} = await db.from('pelada_queue')
-          .select('id,is_goalkeeper,arrived_at,player:pelada_players(name)')
-          .order('arrived_at', {ascending:true});
-        if (error) throw error;
-        players = data || [];
-        $('removableNames').innerHTML = players.map(item => item.player?.name).filter(Boolean)
-          .map(name => `<option value="${escapeHtml(displayPlayerName(name))}"></option>`).join('');
-        isFull = players.length >= 25;
-        const initialsColors = uniquePlayerColors(players);
-        $('queue').innerHTML = players.length ? players.map((player, index) => `
-          <div class="person">
-            <div class="left">
-              <div class="num">${index + 1}</div>
-              <div>
-                <span class="name ${isAdm(player.player?.name) ? 'adm-name' : ''}">${escapeHtml(displayPlayerName(player.player?.name))}</span>
-                <span class="player-initials" style="color:${initialsColors.get(normalizePersonName(player.player?.name))}" title="Três letras do nome + três letras do sobrenome">${escapeHtml(playerInitials(player.player?.name))}</span>
-                ${isAdm(player.player?.name) ? '<span class="adm-crown" title="Administrador" aria-label="Administrador">♛</span><span class="adm-tag">ADM</span>' : ''}
-                ${isFull ? '<span class="full-lock" title="Lista cheia — inscrições comuns bloqueadas" aria-label="Lista cheia">🔒</span>' : ''}
-                ${player.is_goalkeeper ? '<span class="tag">🧤 GOLEIRO</span>' : ''}
-                <div class="muted">${new Intl.DateTimeFormat('pt-BR', {timeZone:'America/Fortaleza', day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'}).format(new Date(player.arrived_at))} • entrada na lista</div>
-              </div>
+    $('queue').innerHTML = '<div class="empty">Atualizando jogadores...</div>';
+    try {
+      const {data, error} = await db.from('pelada_queue')
+        .select('id,is_goalkeeper,arrived_at,player:pelada_players(name)')
+        .order('arrived_at', {ascending:true});
+      if (error) throw error;
+      players = data || [];
+      isFull = players.length >= 25;
+      $('queue').innerHTML = players.length ? players.map((player, index) => `
+        <div class="person">
+          <div class="left">
+            <div class="num">${index + 1}</div>
+            <div>
+              <span class="name ${isAdm(player.player?.name) ? 'adm-name' : ''}">${escapeHtml(displayPlayerName(player.player?.name))}</span>
+              ${isAdm(player.player?.name) ? '<span class="adm-crown" title="Administrador" aria-label="Administrador">♛</span><span class="adm-tag">ADM</span>' : `<span class="player-initials" style="color:hsl(${Math.round(index * 360 / Math.max(players.length, 1))} 92% 70%)" title="Identificação do jogador">${escapeHtml((displayPlayerName(player.player?.name).trim().split(/\s+/)[0] || '').replace(/[^\p{L}]/gu,'').slice(0,3))}</span>`}
+              ${isFull ? '<span class="full-lock" title="Lista cheia — inscrições comuns bloqueadas" aria-label="Lista cheia">🔒</span>' : ''}
+              ${player.is_goalkeeper ? '<span class="tag">🧤 GOLEIRO</span>' : ''}
+              <div class="muted">${new Intl.DateTimeFormat('pt-BR', {timeZone:'America/Fortaleza', day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'}).format(new Date(player.arrived_at))} • entrada na lista</div>
             </div>
-          </div>`).join('') : '<div class="empty">Nenhum jogador na fila ainda.</div>';
-      } catch (error) {
-        console.error('Erro ao carregar fila Supabase:', error);
-        showConnectionError('Falha ao atualizar a lista. Os últimos nomes carregados foram mantidos na tela; tente novamente em instantes.');
-      }
-      await loadStatus();
-    })();
-    try { return await queueLoadPromise; }
-    finally { queueLoadPromise = null; }
+          </div>
+        </div>`).join('') : '<div class="empty">Nenhum jogador na fila ainda.</div>';
+    } catch (error) {
+      players = [];
+      $('queue').innerHTML = '<div class="empty">Não foi possível carregar os jogadores. Verifique a conexão e toque em “Atualizar lista”.</div>';
+      console.error('Erro ao carregar fila Supabase:', error);
+    }
+    await loadStatus();
   }
+
   $('joinForm').addEventListener('submit', async event => {
     event.preventDefault();
     const name = $('playerName').value.trim();
     const goalkeeper = $('role').value === 'true';
     if (!name) return;
     if (!isValidFullName(name)) {
-      alert('Digite pelo menos um nome e um sobrenome.');
+      alert('Digite nome e sobrenome com a primeira letra maiúscula (ex.: João Silva).');
       $('playerName').focus();
       return;
     }
     if (isAdm(name)) {
-      alert('ATENÇÃO, ADMINISTRADOR! Seu nome foi identificado como ADM. Para entrar na lista, utilize a área exclusiva “Entrada para ADMs” e informe seu código individual de 4 dígitos. Não utilize a entrada comum de jogadores.');
+      alert('Administradores devem entrar pela área exclusiva “Entrada para ADMs”, usando o código ADM.');
       $('playerName').value = '';
       return;
     }
     $('joinBtn').disabled = true;
     try {
-      const response = await fetch(`${SUPABASE_URL}/functions/v1/pelada-adm-entry`, {
-        method: 'POST',
-        headers: {'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`},
-        body: JSON.stringify({action:'public-entry', name, is_goalkeeper:goalkeeper})
-      });
-      const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload.error || 'Não foi possível enviar a solicitação.');
+      await addPlayerToQueue(name, goalkeeper);
       $('playerName').value = '';
       $('playerNameStatus').textContent = '';
       $('playerNameStatus').classList.remove('valid', 'invalid');
-      alert(payload.already_in_queue ? 'Este nome já está na lista.' : 'Você entrou na lista!');
-      if (payload.ok) await loadQueue();
+      await loadQueue();
     } catch (error) {
-      alert(error.message || 'Não foi possível enviar a solicitação. Tente novamente.');
+      const message = String(error.message || error);
+      alert(message.includes('Limite de 25') ? 'A lista já atingiu o limite de 25 jogadores. Somente ADMs podem acrescentar nomes extras.'
+        : message.includes('fechada') ? 'A lista está fechada para manutenção. Reabre segunda-feira às 12:00.'
+        : message.toLowerCase().includes('duplicate') ? 'Este jogador já está na lista.'
+        : 'Não foi possível adicionar. Verifique a conexão e tente novamente. Detalhe: ' + message);
     } finally {
       await loadStatus();
-      $('joinBtn').disabled = !isOpen || isFull;
     }
   });
 
@@ -743,24 +616,22 @@ window.supabaseReady.then(async () => {
     }
   });
 
-  // Sincronização em tempo real com recuperação automática caso o canal caia.
   db.channel('pelada-live-queue')
-    .on('postgres_changes', {event:'*', schema:'public', table:'pelada_queue'}, () => loadQueue())
-    .on('postgres_changes', {event:'*', schema:'public', table:'pelada_removal_logs'}, () => loadRemovalLogs())
-    .subscribe((status, error) => {
-      if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
-        console.warn('Canal em tempo real indisponível; a sincronização automática continuará pela atualização periódica.', error || status);
-      }
-    });
+    .on('postgres_changes', {event:'*', schema:'public', table:'pelada_queue'}, loadQueue)
+    .subscribe();
 
   await Promise.all([loadQueue(), loadStatus()]);
-  // Reserva de sincronização: atualiza os nomes mesmo se o navegador perder o canal realtime.
-  setInterval(() => {
-    loadQueue();
-    loadRemovalLogs();
-  }, 15000);
   setInterval(loadStatus, 30000);
 }).catch(error => {
   const notice = document.getElementById('statusNotice');
   if (notice) {
     notice.className = 'notice closed';
+    notice.textContent = 'Falha ao iniciar a conexão. Abra este arquivo no Google Chrome com internet ativa. ' + (error?.message || '');
+  }
+  const queue = document.getElementById('queue');
+  if (queue) queue.innerHTML = '<div class="empty">A conexão não foi iniciada. Abra o HTML no Google Chrome e atualize a página.</div>';
+  const button = document.getElementById('joinBtn');
+  if (button) button.disabled = true;
+  console.error(error);
+});
+</script></body></html>
