@@ -198,17 +198,8 @@ body{background-image:linear-gradient(180deg,rgba(2,8,20,.32),rgba(2,8,18,.68)),
   <div id="admJoinResult" class="adm-result" aria-live="polite"></div>
   <div class="muted adm-roster">ADMs: Marcos Vinicius • Lins Fischer • Carlos Daniel • Anderson Silva • Artur Vitor • Elieser Henrique • João Tenório</div>
   <div class="approval-tools">
-   <h3>🗑️ Retirada de jogadores</h3>
-   <p class="muted">Informe seu nome e código ADM para retirar jogadores comuns. ADMs não podem retirar outros administradores. Cada retirada fica registrada.</p>
-   <div class="approval-login">
-    <input id="approvalAdminName" maxlength="60" placeholder="Nome do ADM" autocomplete="name">
-    <input id="approvalAdminCode" type="password" inputmode="numeric" maxlength="4" placeholder="Código ADM (4 dígitos)" autocomplete="off">
-    <button id="loadRemovalsBtn" type="button" class="secondary">Ver jogadores para retirar</button>
-    <button id="loadRemovalLogsBtn" type="button" class="secondary">Histórico de retiradas</button>
-   </div>
-   <div id="removalMessage" class="adm-result" aria-live="polite"></div>
-   <div id="removalList" class="approval-list"><div class="muted">Os jogadores disponíveis para retirada aparecerão aqui.</div></div>
-   <div id="removalLogs" class="approval-list"></div>
+   <h3>📜 Histórico de retiradas</h3>
+   <div id="removalLogs" class="approval-list"><div class="muted">Carregando histórico...</div></div>
   </div>
  </section>
 </section>
@@ -355,7 +346,7 @@ window.supabaseReady.then(async () => {
     if (parts.length < 2) return false;
     const firstNameLetters = (parts[0].match(/[\p{L}]/gu) || []).length;
     const surnameLetters = (parts[parts.length - 1].match(/[\p{L}]/gu) || []).length;
-    return firstNameLetters >= 1 && surnameLetters >= 2;
+    return firstNameLetters >= 1 && surnameLetters >= 1;
   }
 
   // Exige inicial maiúscula no primeiro nome e no sobrenome.
@@ -366,7 +357,7 @@ window.supabaseReady.then(async () => {
   }
 
   function isValidFullName(value) {
-    return hasFirstAndLastName(value) && hasCapitalizedNameInitials(value);
+    return hasFirstAndLastName(value);
   }
 
   function normalizePersonName(value) {
@@ -489,68 +480,21 @@ window.supabaseReady.then(async () => {
     }
   });
 
-  async function callApprovalAction(action, targetName = '') {
-    const adminName = $('approvalAdminName').value.trim();
-    const pin = $('approvalAdminCode').value;
-    if (!isValidFullName(adminName) || !/^\\d{4}$/.test(pin)) {
-      throw new Error('Informe nome e sobrenome do ADM e o código individual de 4 dígitos.');
-    }
-    const response = await fetch(`${SUPABASE_URL}/functions/v1/pelada-adm-entry`, {
-      method:'POST',
-      headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`},
-      body:JSON.stringify({action, name:adminName, pin, target_name:targetName})
-    });
-    const payload = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(payload.error || 'Não foi possível concluir a operação.');
-    return payload;
-  }
-
-  async function loadRemovablePlayers() {
-    const message = $('removalMessage'), list = $('removalList');
-    $('loadRemovalsBtn').disabled = true;
-    try {
-      const payload = await callApprovalAction('list-removable');
-      const rows = payload.players || [];
-      message.className = 'adm-result success';
-      message.textContent = rows.length ? `${rows.length} jogador(es) disponíveis para retirada.` : 'Não há jogadores comuns na lista para retirar.';
-      list.innerHTML = rows.length ? rows.map(item => `
-        <div class="approval-item"><strong>${escapeHtml(item.name)}</strong>
-          <div class="approval-actions"><button type="button" class="reject" data-remove-player="${escapeHtml(item.name)}">Retirar da lista</button></div>
-        </div>`).join('') : '<div class="muted">Nenhum jogador disponível.</div>';
-    } catch (error) { message.className = 'adm-result error'; message.textContent = error.message || 'Não foi possível carregar os jogadores.'; list.innerHTML = ''; }
-    finally { $('loadRemovalsBtn').disabled = false; }
-  }
-
   async function loadRemovalLogs() {
     const area = $('removalLogs');
-    $('loadRemovalLogsBtn').disabled = true;
     try {
-      const payload = await callApprovalAction('list-removal-logs');
+      const response = await fetch(`${SUPABASE_URL}/functions/v1/pelada-adm-entry`, {
+        method:'POST', headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`},
+        body:JSON.stringify({action:'list-removal-logs'})
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload.error || 'Falha ao consultar histórico.');
       const logs = payload.logs || [];
-      area.innerHTML = logs.length ? '<h3>📜 Histórico de retiradas</h3>' + logs.map(item => `
-        <div class="approval-item"><strong>${escapeHtml(item.player_name)}</strong>
-          <div class="muted">Retirado por: <b>${escapeHtml(item.admin_name)}</b></div>
-          <div class="muted">Data: ${item.removed_at ? new Date(item.removed_at).toLocaleString('pt-BR') : 'Data não informada'}</div>
-        </div>`).join('') : '<div class="muted">Nenhuma retirada registrada.</div>';
+      area.innerHTML = logs.length ? logs.map(item => `<div class="approval-item"><strong>${escapeHtml(item.player_name)}</strong><div class="muted">Retirado por: <b>${escapeHtml(item.admin_name)}</b></div><div class="muted">Data: ${item.removed_at ? new Date(item.removed_at).toLocaleString('pt-BR') : 'Data não informada'}</div></div>`).join('') : '<div class="muted">Nenhuma retirada registrada.</div>';
     } catch (error) { area.innerHTML = '<div class="adm-result error">' + escapeHtml(error.message || 'Falha ao consultar histórico.') + '</div>'; }
-    finally { $('loadRemovalLogsBtn').disabled = false; }
   }
 
-  $('loadRemovalsBtn').addEventListener('click', loadRemovablePlayers);
-  $('loadRemovalLogsBtn').addEventListener('click', loadRemovalLogs);
-  $('removalList').addEventListener('click', async event => {
-    const button = event.target.closest('button[data-remove-player]');
-    if (!button) return;
-    const target = button.dataset.removePlayer;
-    if (!confirm(`Confirma retirar ${target} da lista atual?`)) return;
-    button.disabled = true;
-    try {
-      const result = await callApprovalAction('remove-player', target);
-      $('removalMessage').className = 'adm-result success';
-      $('removalMessage').textContent = `✓ ${result.name} foi retirado por ${result.admin}. A ação foi registrada no histórico.`;
-      await Promise.all([loadRemovablePlayers(), loadRemovalLogs(), loadQueue()]);
-    } catch (error) { $('removalMessage').className = 'adm-result error'; $('removalMessage').textContent = error.message || 'Não foi possível retirar o jogador.'; button.disabled = false; }
-  });
+  loadRemovalLogs();
 
   function showConnectionError(message) {
     $('statusNotice').className = 'notice closed';
