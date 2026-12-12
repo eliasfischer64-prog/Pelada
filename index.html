@@ -600,7 +600,7 @@ window.supabaseReady.then(async () => {
     const {data: created, error: insertError} = await db.from('pelada_players')
       .insert({name: cleanName}).select('id,name').single();
     if (insertError) {
-      if (insertError.code === '23505') throw new Error('Esse nome já está cadastrado. Digite as 3 primeiras letras para encontrá-lo.');
+      if (insertError.code === '23505') throw new Error('Esse nome completo já está cadastrado. Use o cadastro existente; não será criado outro registro.');
       throw insertError;
     }
     playerNameCatalog.set(normalizePersonName(created.name), created.name);
