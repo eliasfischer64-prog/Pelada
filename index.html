@@ -231,6 +231,24 @@ window.supabaseReady.then(async () => {
     const raw = atob(base64);
     return Uint8Array.from([...raw].map(char => char.charCodeAt(0)));
   }
+  async function updatePushButtonStatus() {
+    const button = $('pushBtn');
+    if (!button) return;
+    try {
+      const registration = await navigator.serviceWorker.getRegistration('/');
+      const subscription = registration ? await registration.pushManager.getSubscription() : null;
+      const active = !!subscription && Notification.permission === 'granted';
+      button.textContent = active ? 'Desativar notificações' : 'Ativar notificações';
+      button.setAttribute('aria-pressed', active ? 'true' : 'false');
+      button.title = active
+        ? 'Notificações ligadas neste celular. Toque para desativar.'
+        : 'Ative uma vez para continuar recebendo avisos até desativar.';
+    } catch (error) {
+      button.textContent = 'Ativar notificações';
+      console.warn('Não foi possível consultar o estado das notificações:', error);
+    }
+  }
+
   async function activatePushNotifications() {
     const button = $('pushBtn');
     if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
@@ -242,13 +260,33 @@ window.supabaseReady.then(async () => {
       return;
     }
     button.disabled = true;
-    const originalText = button.textContent;
-    button.textContent = 'Ativando...';
     try {
-      const permission = await Notification.requestPermission();
-      if (permission !== 'granted') throw new Error('Permissão de notificações não concedida.');
       const registration = await navigator.serviceWorker.register('/sw.js');
       await navigator.serviceWorker.ready;
+      let subscription = await registration.pushManager.getSubscription();
+
+      if (subscription && Notification.permission === 'granted') {
+        const removeResponse = await fetch(PUSH_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'unsubscribe', endpoint: subscription.endpoint })
+        });
+        const removeData = await removeResponse.json().catch(() => ({}));
+        if (!removeResponse.ok || !removeData.ok) {
+          throw new Error(removeData.error || 'Não foi possível desativar as notificações no servidor.');
+        }
+        await subscription.unsubscribe();
+        button.textContent = 'Ativar notificações';
+        button.setAttribute('aria-pressed', 'false');
+        alert('Notificações desativadas neste celular. Se quiser, você poderá ativá-las novamente.');
+        return;
+      }
+
+      const permission = Notification.permission === 'granted'
+        ? 'granted'
+        : await Notification.requestPermission();
+      if (permission !== 'granted') throw new Error('Permissão de notificações não concedida.');
+
       const keyResponse = await fetch(PUSH_ENDPOINT, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -256,7 +294,8 @@ window.supabaseReady.then(async () => {
       });
       const keyData = await keyResponse.json();
       if (!keyResponse.ok || !keyData.publicKey) throw new Error(keyData.error || 'Chave pública de notificações indisponível.');
-      let subscription = await registration.pushManager.getSubscription();
+
+      subscription = await registration.pushManager.getSubscription();
       if (!subscription) {
         subscription = await registration.pushManager.subscribe({
           userVisibleOnly: true,
@@ -270,17 +309,20 @@ window.supabaseReady.then(async () => {
       });
       const saveData = await saveResponse.json();
       if (!saveResponse.ok || !saveData.ok) throw new Error(saveData.error || 'Não foi possível salvar este celular.');
-      button.textContent = 'Notificações ativadas';
-      alert('Pronto! Este celular está inscrito para receber avisos de novas inscrições.');
+
+      button.textContent = 'Desativar notificações';
+      button.setAttribute('aria-pressed', 'true');
+      alert('Notificações ativadas! Este celular continuará recebendo avisos mesmo depois de fechar o site, até você tocar em “Desativar notificações”.');
     } catch (error) {
-      button.textContent = originalText;
-      alert(error?.message || 'Não foi possível ativar as notificações.');
-      console.error('Erro ao ativar push:', error);
+      alert(error?.message || 'Não foi possível alterar as notificações.');
+      console.error('Erro ao alterar push:', error);
+      await updatePushButtonStatus();
     } finally {
       button.disabled = false;
     }
   }
   $('pushBtn')?.addEventListener('click', activatePushNotifications);
+  updatePushButtonStatus();
 
   function updateClock() {
     const now = new Date();
