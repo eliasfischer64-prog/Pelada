@@ -337,27 +337,38 @@ window.supabaseReady.then(async () => {
     const weekday = new Date(Date.UTC(local.year, local.month - 1, local.day, 12)).getUTCDay();
     const daysSinceMonday = (weekday + 6) % 7;
     let openingMonday = shiftLocalDate(local, -daysSinceMonday);
-    if (!isOpen && weekday === 0) openingMonday = shiftLocalDate(openingMonday, 7);
+    if (!isOpen && weekday === 0) openingMonday = shiftLocalDate(openingMonday, 1);
     const closingSunday = shiftLocalDate(openingMonday, 6);
-    const cleanupMonday = shiftLocalDate(openingMonday, 7);
-    const reopeningMonday = cleanupMonday;
+    const cleanupMonday = isOpen ? shiftLocalDate(openingMonday, 7) : openingMonday;
+    const openingTarget = fortalezaTarget(openingMonday, 12);
+    const cleanupTarget = fortalezaTarget(cleanupMonday, 0);
+    const closingTarget = fortalezaTarget(closingSunday, 23, 57);
     let target;
     let label;
     if (isOpen) {
-      target = fortalezaTarget(closingSunday, 23, 57);
+      target = closingTarget;
       label = 'TEMPO RESTANTE ATÉ DOMINGO ' + scheduleDateLabel(closingSunday) + ' ÀS 23:57';
     } else {
-      target = fortalezaTarget(reopeningMonday, 12);
-      label = 'TEMPO ATÉ A ABERTURA AUTOMÁTICA — SEGUNDA-FEIRA ' + scheduleDateLabel(reopeningMonday) + ' ÀS 12:00';
+      target = openingTarget;
+      label = 'TEMPO ATÉ A ABERTURA AUTOMÁTICA — SEGUNDA-FEIRA ' + scheduleDateLabel(openingMonday) + ' ÀS 12:00';
+    }
+    function liveRemaining(eventTarget) {
+      const seconds = Math.floor((eventTarget.getTime() - now.getTime()) / 1000);
+      if (seconds <= 0) return 'HORÁRIO JÁ REALIZADO';
+      const days = Math.floor(seconds / 86400);
+      const hours = Math.floor((seconds % 86400) / 3600);
+      const minutes = Math.floor((seconds % 3600) / 60);
+      const secs = seconds % 60;
+      return 'FALTAM ' + days + 'd ' + String(hours).padStart(2,'0') + 'h ' + String(minutes).padStart(2,'0') + 'min ' + String(secs).padStart(2,'0') + 's';
     }
     const totalSeconds = Math.max(0, Math.floor((target.getTime() - now.getTime()) / 1000));
     const values = [Math.floor(totalSeconds/86400), Math.floor((totalSeconds%86400)/3600), Math.floor((totalSeconds%3600)/60), totalSeconds%60];
     ['cdDays','cdHours','cdMinutes','cdSeconds'].forEach((id,index) => { $(id).textContent = String(values[index]).padStart(2,'0'); });
     $('countdownLabel').textContent = label;
     $('scheduleMessage').textContent = [
-      'ABERTURA: segunda-feira ' + scheduleDateLabel(openingMonday) + ' às 12:00',
-      'LIMPEZA AUTOMÁTICA: segunda-feira ' + scheduleDateLabel(cleanupMonday) + ' às 00:00',
-      'ENCERRAMENTO: domingo ' + scheduleDateLabel(closingSunday) + ' às 23:57'
+      'ABERTURA: segunda-feira ' + scheduleDateLabel(openingMonday) + ' às 12:00 • ' + liveRemaining(openingTarget),
+      'LIMPEZA AUTOMÁTICA: segunda-feira ' + scheduleDateLabel(cleanupMonday) + ' às 00:00 • ' + liveRemaining(cleanupTarget),
+      'ENCERRAMENTO: domingo ' + scheduleDateLabel(closingSunday) + ' às 23:57 • ' + liveRemaining(closingTarget)
     ].join(String.fromCharCode(10));
   }
   setInterval(updateCountdown, 1000);
