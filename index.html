@@ -144,7 +144,7 @@ body{background-image:linear-gradient(180deg,rgba(2,8,20,.32),rgba(2,8,18,.68)),
 #verseText{font-size:12px;line-height:1.35;color:#fff;font-weight:700;text-shadow:0 1px 5px #000}
 .verse-ref{font-size:10px;color:#ffd34d;font-weight:900;margin-top:4px}
 @media(max-width:760px){.daily-verse{max-width:none;margin-left:0;padding:7px 4px}.verse-label{font-size:8px}#verseText{font-size:11px}}
-.daily-calendar{margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,207,50,.22);text-align:center}.calendar-label{font-size:9px;letter-spacing:1.2px;font-weight:900;color:#ffe28a}.calendar-date{font-size:11px;color:#fff;font-weight:800;margin-top:4px;text-transform:capitalize}.calendar-holiday{font-size:11px;color:#ffd34d;font-weight:900;margin-top:3px}.calendar-next{font-size:10px;color:#d5e2f2;margin-top:3px;line-height:1.35}@media(max-width:760px){.calendar-label{font-size:8px}.calendar-date,.calendar-holiday{font-size:10px}}
+.daily-calendar{margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,207,50,.22);text-align:center}.calendar-label{font-size:9px;letter-spacing:1.2px;font-weight:900;color:#ffe28a}.calendar-date{font-size:11px;color:#fff;font-weight:800;margin-top:4px;text-transform:capitalize}.calendar-holiday{font-size:11px;color:#ffd34d;font-weight:900;margin-top:3px}.calendar-next{font-size:10px;color:#d5e2f2;margin-top:3px;line-height:1.35}.calendar-holiday-list{margin-top:6px;padding-top:5px;border-top:1px solid rgba(255,207,50,.16);font-size:10px;line-height:1.55;color:#e6edf7;white-space:pre-line;text-align:left}.calendar-holiday-list strong{color:#ffd34d}@media(max-width:760px){.calendar-label{font-size:8px}.calendar-date,.calendar-holiday{font-size:10px}.calendar-holiday-list{font-size:9px}}
 
 .location-panel{display:flex;align-items:center;gap:14px;margin:14px 0;padding:16px 18px;border:1px solid rgba(255,207,50,.45);background:linear-gradient(110deg,rgba(8,24,42,.96),rgba(18,42,61,.9));box-shadow:0 8px 26px rgba(0,0,0,.25)}
 .location-icon{font-size:30px;filter:drop-shadow(0 0 8px rgba(255,207,50,.4))}
@@ -159,7 +159,7 @@ body{background-image:linear-gradient(180deg,rgba(2,8,20,.32),rgba(2,8,18,.68)),
 <header class="hero-head">
   <div class="brand-lockup"><div class="brand-mark">⚽</div><div><div class="brand-kicker">JUNTOS PELO ESPORTE</div><h1>PELADA <span>ONLINE</span></h1><div class="sub">Lista automática • ordem de chegada</div></div></div>
   <div class="hero-slogan">Amizade, Respeito<br><strong>e Futebol!</strong></div>
-  <div class="clock"><div id="weekday" style="font-size:18px;text-transform:capitalize">Carregando dia da semana...</div><div id="clock">--/--/---- --:--:--</div><div class="sub">Horário de Natal – RN</div><div class="daily-verse" aria-live="polite"><div class="verse-label">✝ VERSÍCULO DO MOMENTO</div><div id="verseText">“O Senhor é meu pastor e nada me faltará.”</div><div id="verseRef" class="verse-ref">Salmos 23:1</div><div class="daily-calendar" aria-live="polite"><div class="calendar-label">📅 DIA E FERIADOS DO ANO</div><div id="todayDate" class="calendar-date">Carregando data...</div><div id="todayHoliday" class="calendar-holiday">Consultando calendário...</div><div id="nextHoliday" class="calendar-next"></div></div></div></div>
+  <div class="clock"><div id="weekday" style="font-size:18px;text-transform:capitalize">Carregando dia da semana...</div><div id="clock">--/--/---- --:--:--</div><div class="sub">Horário de Natal – RN</div><div class="daily-verse" aria-live="polite"><div class="verse-label">✝ VERSÍCULO DO MOMENTO</div><div id="verseText">“O Senhor é meu pastor e nada me faltará.”</div><div id="verseRef" class="verse-ref">Salmos 23:1</div><div class="daily-calendar" aria-live="polite"><div class="calendar-label">📅 DIA E FERIADOS DO ANO</div><div id="todayDate" class="calendar-date">Carregando data...</div><div id="todayHoliday" class="calendar-holiday">Consultando calendário...</div><div id="nextHoliday" class="calendar-next"></div><div id="holidayList" class="calendar-holiday-list" aria-live="polite"></div></div></div></div>
 </header>
 <section class="panel location-panel" aria-label="Localização da pelada">
  <div class="location-icon" aria-hidden="true">📍</div>
@@ -276,6 +276,14 @@ window.supabaseReady.then(async () => {
     $('nextHoliday').textContent = next
       ? 'Próximo feriado: ' + new Intl.DateTimeFormat('pt-BR',{timeZone:'UTC',day:'2-digit',month:'long',year:'numeric'}).format(new Date(next.holiday_date + 'T12:00:00Z')) + ' — ' + next.name + ' (' + next.scope + ')'
       : 'Próximo feriado ainda não cadastrado.';
+
+    const upcoming = holidays.filter(item => item.holiday_date >= todayIso).slice(0, 8);
+    $('holidayList').textContent = upcoming.length
+      ? '📋 LISTA DE FERIADOS\n' + upcoming.map(item =>
+          new Intl.DateTimeFormat('pt-BR',{timeZone:'UTC',day:'2-digit',month:'2-digit',year:'numeric'}).format(new Date(item.holiday_date + 'T12:00:00Z')) +
+          ' — ' + item.name + ' (' + item.scope + ')'
+        ).join('\n')
+      : 'Lista de feriados indisponível.';
   }
 
   async function loadHolidayCalendar() {
