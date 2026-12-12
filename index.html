@@ -247,23 +247,62 @@ window.supabaseReady.then(async () => {
     fixed.push({date:goodFriday,name:'Paixão de Cristo (Sexta-feira Santa)',type:'Feriado nacional'});
     return fixed.sort((a,b)=>a.date-b.date);
   }
+  let holidayCache = [];
+  let holidayCacheLoaded = false;
+
   function updateDailyCalendar(now = new Date()) {
     const parts = fortalezaParts(now);
-    const todayKey = parts.year*10000+parts.month*100+parts.day;
+    const pad = value => String(value).padStart(2, '0');
+    const todayIso = parts.year + '-' + pad(parts.month) + '-' + pad(parts.day);
     const dateLabel = new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Fortaleza',weekday:'long',day:'2-digit',month:'long',year:'numeric'}).format(now);
     $('todayDate').textContent = dateLabel;
-    const holidays=annualHolidays(parts.year);
-    const today=holidays.find(item=>item.date.getUTCFullYear()*10000+(item.date.getUTCMonth()+1)*100+item.date.getUTCDate()===todayKey);
-    $('todayHoliday').textContent = today ? '🎉 Hoje: '+today.name+' — '+today.type : 'Hoje não há feriado nacional, estadual ou municipal.';
-    const todayUtc = Date.UTC(parts.year, parts.month - 1, parts.day);
-    const next = [...holidays, ...annualHolidays(parts.year + 1)]
-      .find(item => item.date.getTime() > todayUtc);
+
+    const holidays = holidayCacheLoaded
+      ? holidayCache
+      : [...annualHolidays(parts.year), ...annualHolidays(parts.year + 1)].map(item => ({
+          holiday_date: item.date.toISOString().slice(0, 10),
+          name: item.name,
+          scope: item.type
+        }));
+
+    const today = holidays.find(item => item.holiday_date === todayIso);
+    $('todayHoliday').textContent = today
+      ? '🎉 Hoje: ' + today.name + ' — ' + today.scope
+      : 'Hoje não há feriado nacional, estadual ou municipal.';
+
+    const next = holidays
+      .filter(item => item.holiday_date > todayIso)
+      .sort((a, b) => a.holiday_date.localeCompare(b.holiday_date))[0];
     $('nextHoliday').textContent = next
-      ? 'Próximo feriado: ' + new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Fortaleza',day:'2-digit',month:'long',year:'numeric'}).format(next.date) + ' — ' + next.name
+      ? 'Próximo feriado: ' + new Intl.DateTimeFormat('pt-BR',{timeZone:'UTC',day:'2-digit',month:'long',year:'numeric'}).format(new Date(next.holiday_date + 'T12:00:00Z')) + ' — ' + next.name + ' (' + next.scope + ')'
       : 'Próximo feriado ainda não cadastrado.';
   }
+
+  async function loadHolidayCalendar() {
+    const parts = fortalezaParts();
+    const startDate = parts.year + '-01-01';
+    const endDate = (parts.year + 1) + '-12-31';
+    const { data, error } = await db
+      .from('pelada_holidays')
+      .select('holiday_date,name,scope')
+      .gte('holiday_date', startDate)
+      .lte('holiday_date', endDate)
+      .order('holiday_date', { ascending: true });
+
+    if (!error && Array.isArray(data) && data.length) {
+      holidayCache = data;
+      holidayCacheLoaded = true;
+    } else {
+      holidayCacheLoaded = false;
+      if (error) console.warn('Não foi possível carregar feriados do banco:', error.message);
+    }
+    updateDailyCalendar();
+  }
+
   setInterval(updateClock, 1000);
   updateClock();
+  loadHolidayCalendar();
+  setInterval(loadHolidayCalendar, 6 * 60 * 60 * 1000);
 
   function fortalezaParts(date = new Date()) {
     const parts = new Intl.DateTimeFormat('en-GB', {timeZone:'America/Fortaleza', year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', second:'2-digit', hourCycle:'h23'}).formatToParts(date);
