@@ -165,7 +165,10 @@ body{background-image:linear-gradient(180deg,rgba(2,8,20,.32),rgba(2,8,18,.68)),
   <div><strong id="cdMinutes">00</strong><span>MINUTOS</span></div>
   <div><strong id="cdSeconds">00</strong><span>SEGUNDOS</span></div>
  </div>
- <div id="scheduleMessage" class="countdown-foot">ABERTURA: segunda-feira às 12:00\nENCERRAMENTO: domingo às 23:58\nLIMPEZA AUTOMÁTICA: segunda-feira às 00:00\nREABERTURA: segunda-feira às 12:00</div>
+ <div id="scheduleMessage" class="countdown-foot">ABERTURA: segunda-feira às 12:00
+ENCERRAMENTO: domingo às 23:58
+LIMPEZA AUTOMÁTICA: segunda-feira às 00:00
+REABERTURA: segunda-feira às 12:00</div>
 </section>
 <div id="statusNotice" class="notice status-banner">Carregando conexão com o banco de dados...</div>
 <div id="capacityNotice" class="notice closed" style="display:none">🔒 LISTA CHEIA. Os jogadores não podem acrescentar novos nomes. ADMs podem acrescentar mais nomes acima da quantidade de 25 pessoas.</div>
@@ -242,7 +245,7 @@ window.supabaseReady.then(async () => {
     const values = [Math.floor(totalSeconds/86400), Math.floor((totalSeconds%86400)/3600), Math.floor((totalSeconds%3600)/60), totalSeconds%60];
     ['cdDays','cdHours','cdMinutes','cdSeconds'].forEach((id,index) => { $(id).textContent = String(values[index]).padStart(2,'0'); });
     $('countdownLabel').textContent = label;
-    $('scheduleMessage').textContent = 'ABERTURA: segunda-feira às 12:00\\nENCERRAMENTO: domingo às 23:58\\nLIMPEZA AUTOMÁTICA: segunda-feira às 00:00\\nREABERTURA: segunda-feira às 12:00';
+    $('scheduleMessage').textContent = 'ABERTURA: segunda-feira às 12:00\nENCERRAMENTO: domingo às 23:58\nLIMPEZA AUTOMÁTICA: segunda-feira às 00:00\nREABERTURA: segunda-feira às 12:00';
   }
   setInterval(updateCountdown, 1000);
   updateCountdown();
