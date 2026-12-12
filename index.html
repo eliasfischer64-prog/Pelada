@@ -281,7 +281,7 @@ ABERTURA: segunda-feira às 12:00
   <div class="player-register-row"><button id="registerPlayerBtn" class="secondary" type="button">＋ Cadastrar nome no banco</button><span id="playerRegisterResult" class="player-register-result" aria-live="polite"></span></div>
   <div class="muted" style="margin-top:10px">Obrigatório informar nome e sobrenome, com iniciais maiúsculas (ex.: João Silva). Você também pode escolher um nome completo já cadastrado.</div>
  </section>
- <section class="guest-panel guest-entry-panel" aria-labelledby="guestTitle"><div class="guest-heading"><strong id="guestTitle">＋ ENTRADA DE CONVIDADOS</strong><span id="guestCount">0/5</span></div><form id="guestForm" class="guest-form"><input id="guestName" maxlength="60" minlength="5" placeholder="Nome e sobrenome do convidado" autocomplete="off" autocapitalize="words" required><select id="guestRole" aria-label="Escolha se o convidado vai jogar na linha ou ser goleiro"><option value="false">⚽ Jogar na linha</option><option value="true">🧤 Ser goleiro</option></select><button id="guestBtn" type="submit">＋ Adicionar convidado</button></form><p class="guest-help">Até 5 convidados. Entram na mesma fila, ficam automaticamente no final da fila e podem escolher jogar na linha ou ser goleiros. Limite geral de 4 goleiros na lista.</p></section>
+ <section class="guest-panel guest-entry-panel" aria-labelledby="guestTitle"><div class="guest-heading"><strong id="guestTitle">＋ ENTRADA DE CONVIDADOS</strong><span id="guestCount">0</span></div><form id="guestForm" class="guest-form"><input id="guestName" maxlength="60" minlength="5" placeholder="Nome e sobrenome do convidado" autocomplete="off" autocapitalize="words" required><select id="guestRole" aria-label="Escolha se o convidado vai jogar na linha ou ser goleiro"><option value="false">⚽ Jogar na linha</option><option value="true">🧤 Ser goleiro</option></select><button id="guestBtn" type="submit">＋ Adicionar convidado</button></form><p class="guest-help">Sem limite de convidados. Eles ficam sempre no final da fila, em ordem de chegada, e podem escolher jogar na linha ou ser goleiros. Limite geral de 4 goleiros na lista.</p></section>
  <section class="panel adm-panel"><h2>♛ ENTRADA EXCLUSIVA <span>PARA ADMs</span></h2>
   <form id="admJoinForm" class="adm-check-form">
    <div class="adm-name-wrap"><input id="admJoinName" list="admNameSuggestions" maxlength="60" placeholder="Digite as 3 primeiras letras do ADM" autocomplete="off" required><span id="admNameValid" class="adm-name-valid" aria-label="Nome de ADM reconhecido" title="Nome de ADM reconhecido">✓</span><span id="admNameInvalid" class="adm-name-invalid" aria-label="Nome não reconhecido como ADM" title="Nome não reconhecido como ADM">✕</span><datalist id="admNameSuggestions"></datalist></div>
@@ -876,7 +876,7 @@ window.supabaseReady.then(async () => {
         if (Boolean(a.is_guest) !== Boolean(b.is_guest)) return a.is_guest ? 1 : -1;
         return new Date(a.arrived_at || 0).getTime() - new Date(b.arrived_at || 0).getTime();
       });
-      if ($('guestCount')) $('guestCount').textContent = `${players.filter(item => item.is_guest).length}/5`;
+      if ($('guestCount')) $('guestCount').textContent = String(players.filter(item => item.is_guest).length);
       players.forEach(item => {
         const playerName = item.player?.name;
         if (playerName) playerNameCatalog.set(normalizePersonName(playerName), playerName);
@@ -974,9 +974,6 @@ window.supabaseReady.then(async () => {
       return;
     }
     if (isAdm(name)) { alert('Use a entrada exclusiva para ADMs.'); return; }
-    if (players.filter(player => player.is_guest).length >= 5) {
-      alert('O limite de 5 convidados já foi atingido.'); return;
-    }
     if (goalkeeper && players.filter(player => player.is_goalkeeper).length >= 4) {
       alert('O limite de 4 goleiros já foi atingido.');
       return;
@@ -992,7 +989,6 @@ window.supabaseReady.then(async () => {
       const message = String(error.message || error);
       alert(isProhibitedNameError(error) ? prohibitedNameNotice
         : message.includes('Limite de 4 goleiros') ? 'O limite de 4 goleiros já foi atingido.'
-        : message.includes('Limite de 5 convidados') ? 'O limite de 5 convidados já foi atingido.'
         : message.toLowerCase().includes('duplicate') ? 'Este nome já está na fila.'
         : 'Não foi possível adicionar o convidado. Verifique a conexão e tente novamente.');
     } finally {
@@ -1096,7 +1092,6 @@ window.supabaseReady.then(async () => {
       } else {
         if (isAdm(name)) throw new Error('Esse nome pertence a um ADM. Selecione a opção ADM e informe o código.');
         const guest = mode === 'guest';
-        if (guest && players.filter(player => player.is_guest).length >= 5) throw new Error('O limite de 5 convidados já foi atingido.');
         await addPlayerToQueue(name, goalkeeper, guest);
         unifiedResult.classList.add('success');
         unifiedResult.textContent = guest ? '✓ Convidado adicionado à lista.' : '✓ Grupo adicionado à lista.';
