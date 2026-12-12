@@ -781,22 +781,28 @@ window.supabaseReady.then(async () => {
 
   const prohibitedNameNotice = 'Proibido Apelidos e Nomes Inapropriado. Use um nome e sobrenome real. Seu nome será guardado no banco de dados.';
 
+  // Grupo e Convidado usam a mesma entrada pública segura. A categoria pode ser alterada a qualquer momento.
   async function addPlayerToQueue(name, goalkeeper = false, guest = false) {
     if (normalizePersonName(name) === 'shark') {
       throw new Error(prohibitedNameNotice);
     }
-    const {data: existing, error: findError} = await db.from('pelada_players')
-      .select('id').eq('normalized_name', String(name).trim().replace(/\s+/g, ' ').toLocaleLowerCase('pt-BR')).maybeSingle();
-    if (findError) throw findError;
-    let playerId = existing?.id;
-    if (!playerId) {
-      const {data: newPlayer, error: insertError} = await db.from('pelada_players')
-        .insert({name: displayPlayerName(name)}).select('id').single();
-      if (insertError) throw insertError;
-      playerId = newPlayer.id;
-    }
-    const {error} = await db.from('pelada_queue').insert({player_id:playerId, is_goalkeeper:goalkeeper, is_guest:guest});
-    if (error) throw error;
+    const response = await fetch(`${SUPABASE_URL}/functions/v1/pelada-adm-entry`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': SUPABASE_KEY,
+        'Authorization': `Bearer ${SUPABASE_KEY}`
+      },
+      body: JSON.stringify({
+        action: 'public-entry',
+        name: displayPlayerName(name),
+        is_goalkeeper: goalkeeper,
+        entry_category: guest ? 'Convidado' : 'Grupo'
+      })
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(payload.error || 'Não foi possível adicionar o participante à fila.');
+    return payload;
   }
 
   $('admJoinForm').addEventListener('submit', async event => {
