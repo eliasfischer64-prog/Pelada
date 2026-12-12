@@ -662,6 +662,7 @@ window.supabaseReady.then(async () => {
         .order('arrived_at', {ascending:true});
       if (error) throw error;
       players = data || [];
+      if ($('guestCount')) $('guestCount').textContent = `${players.filter(item => item.is_guest).length}/5`;
       players.forEach(item => {
         const playerName = item.player?.name;
         if (playerName) playerNameCatalog.set(normalizePersonName(playerName), playerName);
