@@ -779,11 +779,11 @@ window.supabaseReady.then(async () => {
       || message.includes('nome inapropriado');
   }
 
-  const prohibitedNameNotice = 'Nome contém termo fictício e inapropriado. Cadastro não permitido. Utilize seu nome verdadeiro.';
+  const prohibitedNameNotice = 'Proibido Apelidos e Nomes Inapropriado. Use um nome e sobrenome real. Seu nome será guardado no banco de dados.';
 
   async function addPlayerToQueue(name, goalkeeper = false, guest = false) {
     if (normalizePersonName(name) === 'shark') {
-      throw new Error('O nome Shark está bloqueado para novas entradas. O Shark que já está na lista será mantido.');
+      throw new Error(prohibitedNameNotice);
     }
     const {data: existing, error: findError} = await db.from('pelada_players')
       .select('id').eq('normalized_name', String(name).trim().replace(/\s+/g, ' ').toLocaleLowerCase('pt-BR')).maybeSingle();
@@ -977,9 +977,7 @@ window.supabaseReady.then(async () => {
       await loadQueue();
     } catch (error) {
       const message = String(error.message || error);
-      alert(message.includes('nome Shark está bloqueado')
-        ? message
-        : isProhibitedNameError(error) ? prohibitedNameNotice
+      alert(message === prohibitedNameNotice || isProhibitedNameError(error) ? prohibitedNameNotice
         : message.includes('Limite de 4 goleiros') ? 'O limite de 4 goleiros já foi atingido.'
         : message.includes('fechada') ? 'A lista está fechada para manutenção. Abertura automática segunda-feira às 12:00.'
         : message.toLowerCase().includes('duplicate') ? 'Este jogador já está na lista.'
@@ -1024,9 +1022,7 @@ window.supabaseReady.then(async () => {
       await loadQueue();
     } catch (error) {
       const message = String(error.message || error);
-      alert(message.includes('nome Shark está bloqueado')
-        ? message
-        : isProhibitedNameError(error) ? prohibitedNameNotice
+      alert(message === prohibitedNameNotice || isProhibitedNameError(error) ? prohibitedNameNotice
         : message.includes('Limite de 4 goleiros') ? 'O limite de 4 goleiros já foi atingido.'
         : message.toLowerCase().includes('duplicate') ? 'Este nome já está na fila.'
         : 'Não foi possível adicionar o convidado. Verifique a conexão e tente novamente.');
