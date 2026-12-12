@@ -98,7 +98,7 @@ button.secondary:hover:not(:disabled){box-shadow:0 8px 22px rgba(0,0,0,.28);bord
   .guest-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;color:#182230;font-weight:900;letter-spacing:.8px}
   .guest-heading span{padding:3px 8px;border-radius:6px;background:#f0f2f5;color:#182230;font-size:12px}
   .guest-form{display:flex;gap:8px;flex-wrap:wrap}
-  .guest-form input{flex:1 1 190px;min-width:0;padding:12px;border:1px solid #cbd2dc;border-radius:8px;background:#fff;color:#182230;font-size:15px}
+  .guest-form input,.guest-form select{flex:1 1 190px;min-width:0;padding:12px;border:1px solid #cbd2dc;border-radius:8px;background:#fff;color:#182230;font-size:15px}
   .guest-form button{padding:11px 14px;border:0;border-radius:8px;background:#202b3a;color:#fff;font-weight:800}
   .guest-help{margin:9px 0 0;color:#566171;font-size:12px}
   .con-tag{display:inline-block;margin-left:8px;padding:2px 7px;border:1px solid #fff;border-radius:5px;background:#fff;color:#182230;font-size:11px;font-weight:1000;letter-spacing:1px;line-height:1.35;vertical-align:middle}
@@ -185,7 +185,7 @@ REABERTURA: segunda-feira às 12:00</div>
 <section class="entry-grid">
  <section class="panel player-panel"><h2>♟ ENTRADA <span>DE JOGADORES</span></h2>
   <form id="joinForm" class="form player-form"><div id="playerNameWrap" class="player-name-wrap"><input id="playerName" list="playerNameSuggestions" maxlength="60" minlength="2" placeholder="Digite as 3 primeiras letras do nome" autocomplete="off" required><span class="player-ball" aria-hidden="true">⚽</span><span id="playerNameStatus" class="player-name-status" aria-live="polite" aria-label="Aguardando nome completo"></span><datalist id="playerNameSuggestions"></datalist></div><select id="role"><option value="false">Jogador de linha</option><option value="true">🧤 Goleiro</option></select><button id="joinBtn" type="submit">➜ Entrar na Lista</button></form>
-  <section class="guest-panel" aria-labelledby="guestTitle"><div class="guest-heading"><strong id="guestTitle">CONVIDADOS</strong><span id="guestCount">0/5</span></div><form id="guestForm" class="guest-form"><input id="guestName" maxlength="60" minlength="5" placeholder="Nome e sobrenome do convidado" autocomplete="off" required><button id="guestBtn" type="submit">＋ Adicionar convidado</button></form><p class="guest-help">Até 5 convidados. Entram na mesma fila e contam no limite geral de 25 pessoas.</p></section>
+  <section class="guest-panel" aria-labelledby="guestTitle"><div class="guest-heading"><strong id="guestTitle">CONVIDADOS</strong><span id="guestCount">0/5</span></div><form id="guestForm" class="guest-form"><input id="guestName" maxlength="60" minlength="5" placeholder="Nome e sobrenome do convidado" autocomplete="off" required><select id="guestRole" aria-label="Posição do convidado"><option value="false">Jogador de linha</option><option value="true">🧤 Goleiro</option></select><button id="guestBtn" type="submit">＋ Adicionar convidado</button></form><p class="guest-help">Até 5 convidados. Entram na mesma fila e contam no limite geral de 25 pessoas.</p></section>
   <div class="player-register-row"><button id="registerPlayerBtn" class="secondary" type="button">＋ Cadastrar nome no banco</button><span id="playerRegisterResult" class="player-register-result" aria-live="polite"></span></div>
   <div class="muted" style="margin-top:10px">Cadastre o nome permanentemente ou escolha um nome já cadastrado para entrar na fila.</div>
  </section>
@@ -726,6 +726,7 @@ window.supabaseReady.then(async () => {
   $('guestForm').addEventListener('submit', async event => {
     event.preventDefault();
     const name = $('guestName').value.trim();
+    const goalkeeper = $('guestRole').value === 'true';
     if (!isValidFullName(name)) {
       alert('Digite nome e sobrenome do convidado, com as iniciais maiúsculas.');
       $('guestName').focus();
@@ -739,8 +740,9 @@ window.supabaseReady.then(async () => {
     if (!isOpen) { alert('A lista está fechada para manutenção. Reabre segunda-feira às 12:00.'); return; }
     $('guestBtn').disabled = true;
     try {
-      await addPlayerToQueue(name, false, true);
+      await addPlayerToQueue(name, goalkeeper, true);
       $('guestName').value = '';
+      $('guestRole').value = 'false';
       await loadQueue();
     } catch (error) {
       const message = String(error.message || error);
