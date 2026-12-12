@@ -93,6 +93,7 @@ button.secondary:hover:not(:disabled){box-shadow:0 8px 22px rgba(0,0,0,.28);bord
 .foot{opacity:.82}
 
 /* Identificação dos jogadores comuns: três primeiras letras em cor exclusiva na fila. */
+.initials-tag{display:inline-flex;align-items:center;justify-content:center;min-width:34px;margin-right:7px;padding:3px 5px;border:1px solid var(--initial-color);border-radius:6px;background:color-mix(in srgb,var(--initial-color) 22%,transparent);color:var(--initial-color);font-size:11px;font-weight:1000;letter-spacing:.7px;line-height:1.25;vertical-align:middle;text-shadow:0 1px 2px rgba(0,0,0,.55)}
 .gru-tag{display:inline-block;margin-left:8px;padding:2px 7px;border:1px solid #2587ff;border-radius:5px;background:#0757b8;color:#fff;font-size:11px;font-weight:1000;letter-spacing:1px;line-height:1.35;vertical-align:middle;text-shadow:0 1px 2px rgba(0,0,0,.65);box-shadow:0 0 8px rgba(37,135,255,.35)}
   .guest-panel{margin:14px 0;padding:14px;background:#fff;color:#182230;border:1px solid #d7dce3;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.12)}
   .guest-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;color:#182230;font-weight:900;letter-spacing:.8px}
@@ -669,12 +670,24 @@ window.supabaseReady.then(async () => {
       });
       updatePlayerSuggestions();
       isFull = players.length >= 25;
-      $('queue').innerHTML = players.length ? players.map((player, index) => `
+      const initialsPalette = ['#ff6b6b','#4dabf7','#51cf66','#ffd43b','#cc5de8','#20c997','#ff922b','#f06595','#74c0fc','#a9e34b','#9775fa','#22b8cf','#e599f7','#94d82d','#ffa94d','#339af0','#f783ac','#69db7c','#fcc419','#845ef7','#3bc9db','#e64980','#8ce99a','#748ffc','#fab005'];
+      const usedInitialColors = new Set();
+      const initialsColorById = new Map();
+      players.forEach((player, index) => {
+        const key = String(player.id || player.player?.id || player.player?.name || index);
+        let hash = 0;
+        for (let i = 0; i < key.length; i++) hash = (hash * 31 + key.charCodeAt(i)) >>> 0;
+        let colorIndex = hash % initialsPalette.length;
+        while (usedInitialColors.has(colorIndex)) colorIndex = (colorIndex + 1) % initialsPalette.length;
+        usedInitialColors.add(colorIndex);
+        initialsColorById.set(key, initialsPalette[colorIndex]);
+      });
+  $('queue').innerHTML = players.length ? players.map((player, index) => `
         <div class="person">
           <div class="left">
             <div class="num">${index + 1}</div>
             <div>
-              <span class="name ${isAdm(player.player?.name) ? 'adm-name' : ''}">${escapeHtml(displayPlayerName(player.player?.name))}</span>
+              <span class="initials-tag" style="--initial-color:${initialsColorById.get(String(player.id || player.player?.id || player.player?.name || index))}" title="Identificação por iniciais">${escapeHtml(String(displayPlayerName(player.player?.name) || '').trim().split(/\s+/)[0].slice(0,3).toLocaleUpperCase('pt-BR'))}</span><span class="name ${isAdm(player.player?.name) ? 'adm-name' : ''}">${escapeHtml(displayPlayerName(player.player?.name))}</span>
               ${isAdm(player.player?.name) ? '<span class="adm-crown" title="Administrador" aria-label="Administrador">♛</span><span class="adm-tag">ADM</span>' : (player.is_guest ? '<span class="con-tag" title="Convidado">CON</span>' : '<span class="gru-tag" title="Jogador inscrito">GRU</span>')}
               ${isFull ? '<span class="full-lock" title="Lista cheia — inscrições comuns bloqueadas" aria-label="Lista cheia">🔒</span>' : ''}
               ${player.is_goalkeeper ? '<span class="tag">🧤 GOLEIRO</span>' : ''}
