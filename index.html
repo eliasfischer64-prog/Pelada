@@ -190,6 +190,8 @@ body{background-image:linear-gradient(180deg,rgba(2,8,20,.32),rgba(2,8,18,.68)),
 #unifiedEntryPanel.mode-guest #unifiedEntryType,#unifiedEntryPanel.mode-guest #unifiedEntryRole{color:#182230!important;background:#f4f5f7!important;border-color:#d4d8de!important}
 #unifiedEntryPanel.mode-guest .muted{color:#4c5664!important}
 #unifiedEntryPanel.mode-guest #unifiedEntryBtn{background:#fff!important;color:#182230!important;border:2px solid #182230!important;box-shadow:none!important}
+
+.unified-adm-name-wrap{position:relative;grid-column:1/-1;min-width:0}.unified-adm-name-wrap input{width:100%;padding-right:48px}.unified-adm-name-status{display:none;position:absolute;right:14px;top:50%;transform:translateY(-50%);width:27px;height:27px;align-items:center;justify-content:center;border-radius:50%;font-size:20px;font-weight:1000;line-height:1;color:#087b35;background:#d9ffe5;border:1px solid #20b65a;pointer-events:none;box-shadow:0 0 10px rgba(32,182,90,.35)}.unified-adm-name-status.show{display:flex}#unifiedEntryPanel.mode-adm .unified-adm-name-status.show{color:#087b35}
 </style>
 </head>
 <body><main class="site-shell">
@@ -226,8 +228,7 @@ ABERTURA: segunda-feira às 12:00
   <form id="unifiedEntryForm" style="display:grid;grid-template-columns:1fr 1fr;gap:11px">
     <select id="unifiedEntryType" aria-label="Tipo de entrada"><option value="player">Grupo</option><option value="guest">Convidado</option><option value="adm">ADM</option></select>
     <select id="unifiedEntryRole" aria-label="Posição"><option value="false">⚽ Jogador de linha</option><option value="true">🧤 Goleiro</option></select>
-    <input id="unifiedEntryName" list="unifiedNameSuggestions" maxlength="60" minlength="5" placeholder="Digite nome e sobrenome" autocomplete="off" autocapitalize="words" required style="grid-column:1/-1;background:#f8fbff;color:#101827">
-    <datalist id="unifiedNameSuggestions"></datalist>
+    <div class="unified-adm-name-wrap"><input id="unifiedEntryName" list="unifiedNameSuggestions" maxlength="60" minlength="5" placeholder="Digite nome e sobrenome" autocomplete="off" autocapitalize="words" required style="background:#f8fbff;color:#101827"><span id="unifiedAdmNameStatus" class="unified-adm-name-status" aria-live="polite" aria-label="Nome de ADM reconhecido">✓</span><datalist id="unifiedNameSuggestions"></datalist></div>
     <input id="unifiedEntryPin" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="Código individual do ADM (4 dígitos)" autocomplete="off" style="display:none;grid-column:1/-1;background:#f8fbff;color:#101827">
     <button id="unifiedEntryBtn" type="submit" style="grid-column:1/-1;min-height:50px">➜ Entrar na Lista</button>
   </form>
@@ -987,6 +988,7 @@ window.supabaseReady.then(async () => {
     }
     unifiedPin.style.display = mode === 'adm' ? 'block' : 'none';
     unifiedPin.required = mode === 'adm';
+    updateUnifiedAdmNameStatus();
     unifiedName.placeholder = mode === 'adm' ? 'Digite o nome completo do ADM' : mode === 'guest' ? 'Nome e sobrenome do convidado' : 'Digite seu nome e sobrenome';
     const suggestions = $('unifiedNameSuggestions');
     suggestions.replaceChildren();
@@ -995,9 +997,18 @@ window.supabaseReady.then(async () => {
       .slice(0,12).forEach(name => { const option=document.createElement('option'); option.value=name; suggestions.appendChild(option); });
   }
   unifiedType.addEventListener('change', updateUnifiedEntryMode);
+  function updateUnifiedAdmNameStatus() {
+    const status = $('unifiedAdmNameStatus');
+    const isAdmMode = unifiedType.value === 'adm';
+    const recognized = isAdmMode && ADM_CANONICAL_NAMES.has(normalizePersonName(unifiedName.value.trim()));
+    status.classList.toggle('show', recognized);
+    status.textContent = recognized ? '✓' : '';
+    status.setAttribute('aria-label', recognized ? 'Nome de ADM correto' : 'Nome de ADM ainda não reconhecido');
+  }
   unifiedName.addEventListener('input', () => {
     const formatted = capitalizeNameWords(unifiedName.value);
     if (unifiedName.value !== formatted) unifiedName.value = formatted;
+    updateUnifiedAdmNameStatus();
     const prefix = firstThreeLetters(unifiedName.value);
     const source = unifiedType.value === 'adm' ? [...ADM_CANONICAL_NAMES.values()] : [...playerNameCatalog.values()];
     const suggestions = $('unifiedNameSuggestions');
