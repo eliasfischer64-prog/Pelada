@@ -285,10 +285,11 @@ ABERTURA: segunda-feira às 12:00
   <form id="unifiedEntryForm" style="display:grid;grid-template-columns:1fr 1fr;gap:11px">
     <select id="unifiedEntryType" aria-label="Tipo de entrada"><option value="player">Grupo</option><option value="guest">Convidado</option><option value="adm">ADM</option></select>
     <select id="unifiedEntryRole" aria-label="Posição"><option value="false">⚽ Jogador de linha</option><option value="true">🧤 Goleiro</option></select>
-    <div class="unified-adm-name-wrap"><input id="unifiedEntryName" list="unifiedNameSuggestions" maxlength="60" minlength="5" placeholder="Digite nome e sobrenome" autocomplete="off" autocapitalize="words" required style="background:#f8fbff;color:#101827"><span id="unifiedAdmNameStatus" class="unified-adm-name-status" aria-live="polite" aria-label="Nome de ADM reconhecido">✓</span><datalist id="unifiedNameSuggestions"></datalist></div>
+    <div class="unified-adm-name-wrap"><input id="unifiedEntryName" list="unifiedNameSuggestions" maxlength="60" minlength="5" placeholder="Digite o nome e sobrenome da pessoa que deseja adicionar" title="Você pode adicionar seu próprio nome ou o nome de outra pessoa" autocomplete="off" autocapitalize="words" required style="background:#f8fbff;color:#101827"><span id="unifiedAdmNameStatus" class="unified-adm-name-status" aria-live="polite" aria-label="Nome de ADM reconhecido">✓</span><datalist id="unifiedNameSuggestions"></datalist></div>
     <input id="unifiedEntryPin" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="Código individual do ADM (4 dígitos)" autocomplete="off" style="display:none;grid-column:1/-1;background:#f8fbff;color:#101827">
     <button id="unifiedEntryBtn" type="submit" style="grid-column:1/-1;min-height:50px">➜ Entrar na Lista</button>
   </form>
+  <div class="muted" style="margin-top:9px;text-align:center">Digite o nome completo de quem você deseja colocar na lista. Pode ser o seu nome ou o de outra pessoa. Escolha Grupo ou Convidado acima.</div>
   <div id="unifiedEntryResult" class="adm-result" aria-live="polite"></div>
   <div class="muted" style="margin-top:10px;text-align:center">Use o mesmo campo para jogadores, convidados e ADMs. Os ADMs precisam informar seu código individual.</div>
   <div class="muted adm-roster">ADMs: Marcos Vinicius • Lins Fischer • Carlos Daniel • Anderson Silva • Artur Vitor • Elieser Henrique • João Tenório</div>
@@ -1065,7 +1066,7 @@ window.supabaseReady.then(async () => {
     unifiedPin.style.display = mode === 'adm' ? 'block' : 'none';
     unifiedPin.required = mode === 'adm';
     updateUnifiedAdmNameStatus();
-    unifiedName.placeholder = mode === 'adm' ? 'Digite o nome completo do ADM' : mode === 'guest' ? 'Nome e sobrenome do convidado' : 'Digite seu nome e sobrenome';
+    unifiedName.placeholder = mode === 'adm' ? 'Digite o nome completo do ADM' : 'Digite nome e sobrenome de quem deseja adicionar';
     const suggestions = $('unifiedNameSuggestions');
     suggestions.replaceChildren();
     const source = mode === 'adm' ? [...ADM_CANONICAL_NAMES.values()] : [...playerNameCatalog.values()];
