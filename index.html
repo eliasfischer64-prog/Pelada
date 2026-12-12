@@ -727,7 +727,10 @@ window.supabaseReady.then(async () => {
         .select('id,is_goalkeeper,is_guest,arrived_at,player:pelada_players(name)')
         .order('arrived_at', {ascending:true});
       if (error) throw error;
-      players = data || [];
+      players = (data || []).sort((a, b) => {
+        if (Boolean(a.is_guest) !== Boolean(b.is_guest)) return a.is_guest ? 1 : -1;
+        return new Date(a.arrived_at || 0).getTime() - new Date(b.arrived_at || 0).getTime();
+      });
       if ($('guestCount')) $('guestCount').textContent = `${players.filter(item => item.is_guest).length}/5`;
       players.forEach(item => {
         const playerName = item.player?.name;
