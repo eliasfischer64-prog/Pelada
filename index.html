@@ -165,7 +165,7 @@ body{background-image:linear-gradient(180deg,rgba(2,8,20,.32),rgba(2,8,18,.68)),
 <header class="hero-head">
   <div class="brand-lockup"><div class="brand-mark">⚽</div><div><div class="brand-kicker">JUNTOS PELO ESPORTE</div><h1>PELADA <span>ONLINE</span></h1><div class="sub">Lista automática • ordem de chegada</div></div></div>
   <div class="hero-slogan">Amizade, Respeito<br><strong>e Futebol!</strong></div>
-  <div class="clock"><div id="weekday" style="font-size:18px;text-transform:capitalize">Carregando dia da semana...</div><div id="clock">--/--/---- --:--:--</div><div class="sub">Horário de Natal – RN</div><div class="daily-verse" aria-live="polite"><div class="verse-label">✝ VERSÍCULO DO MOMENTO</div><div id="verseText">“O Senhor é meu pastor e nada me faltará.”</div><div id="verseRef" class="verse-ref">Salmos 23:1</div><div class="daily-calendar" aria-live="polite"><div class="calendar-label">📅 DIA E FERIADOS DO ANO</div><div id="todayDate" class="calendar-date">Carregando data...</div><div id="todayHoliday" class="calendar-holiday">Consultando calendário...</div><div id="nextHoliday" class="calendar-next"></div><div id="holidayList" class="calendar-holiday-list" aria-live="polite"></div></div></div></div>
+  <div class="clock"><div id="weekday" style="font-size:18px;text-transform:capitalize">Carregando dia da semana...</div><div id="clock">--/--/---- --:--:--</div><div class="sub">Horário de Natal – RN</div><div class="daily-verse" aria-live="polite"><div class="verse-label">✝ VERSÍCULO DO MOMENTO</div><div id="verseText">“O Senhor é meu pastor e nada me faltará.”</div><div id="verseRef" class="verse-ref">Salmos 23:1</div><div class="daily-calendar" aria-live="polite"><div class="calendar-label">📅 DATA E PRÓXIMO FERIADO</div><div id="todayDate" class="calendar-date">Carregando data...</div><div id="nextHoliday" class="calendar-next">Consultando próximo feriado...</div></div></div></div>
 </header>
 <section class="panel location-panel" aria-label="Localização da pelada">
  <div class="location-icon" aria-hidden="true">📍</div>
@@ -272,25 +272,12 @@ window.supabaseReady.then(async () => {
           scope: item.type
         }));
 
-    const today = holidays.find(item => item.holiday_date === todayIso);
-    $('todayHoliday').textContent = today
-      ? '🎉 Hoje: ' + today.name + ' — ' + today.scope
-      : 'Hoje não há feriado nacional, estadual ou municipal.';
-
     const next = holidays
       .filter(item => item.holiday_date > todayIso)
       .sort((a, b) => a.holiday_date.localeCompare(b.holiday_date))[0];
     $('nextHoliday').textContent = next
-      ? 'Próximo feriado: ' + new Intl.DateTimeFormat('pt-BR',{timeZone:'UTC',day:'2-digit',month:'long',year:'numeric'}).format(new Date(next.holiday_date + 'T12:00:00Z')) + ' — ' + next.name + ' (' + next.scope + ')'
+      ? '🎉 Próximo feriado: ' + new Intl.DateTimeFormat('pt-BR',{timeZone:'UTC',day:'2-digit',month:'long',year:'numeric'}).format(new Date(next.holiday_date + 'T12:00:00Z')) + ' — ' + next.name + ' (' + next.scope + ')'
       : 'Próximo feriado ainda não cadastrado.';
-
-    const upcoming = holidays.filter(item => item.holiday_date >= todayIso).slice(0, 8);
-    $('holidayList').textContent = upcoming.length
-      ? '📋 LISTA DE FERIADOS\n' + upcoming.map(item =>
-          new Intl.DateTimeFormat('pt-BR',{timeZone:'UTC',day:'2-digit',month:'2-digit',year:'numeric'}).format(new Date(item.holiday_date + 'T12:00:00Z')) +
-          ' — ' + item.name + ' (' + item.scope + ')'
-        ).join('\n')
-      : 'Lista de feriados indisponível.';
   }
 
   async function loadHolidayCalendar() {
