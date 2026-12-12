@@ -782,6 +782,9 @@ window.supabaseReady.then(async () => {
   const prohibitedNameNotice = 'Nome contém termo fictício e inapropriado. Cadastro não permitido. Utilize seu nome verdadeiro.';
 
   async function addPlayerToQueue(name, goalkeeper = false, guest = false) {
+    if (normalizePersonName(name) === 'shark') {
+      throw new Error('O nome Shark está bloqueado para novas entradas. O Shark que já está na lista será mantido.');
+    }
     const {data: existing, error: findError} = await db.from('pelada_players')
       .select('id').eq('normalized_name', String(name).trim().replace(/\s+/g, ' ').toLocaleLowerCase('pt-BR')).maybeSingle();
     if (findError) throw findError;
@@ -974,7 +977,9 @@ window.supabaseReady.then(async () => {
       await loadQueue();
     } catch (error) {
       const message = String(error.message || error);
-      alert(isProhibitedNameError(error) ? prohibitedNameNotice
+      alert(message.includes('nome Shark está bloqueado')
+        ? message
+        : isProhibitedNameError(error) ? prohibitedNameNotice
         : message.includes('Limite de 4 goleiros') ? 'O limite de 4 goleiros já foi atingido.'
         : message.includes('fechada') ? 'A lista está fechada para manutenção. Abertura automática segunda-feira às 12:00.'
         : message.toLowerCase().includes('duplicate') ? 'Este jogador já está na lista.'
@@ -1019,7 +1024,9 @@ window.supabaseReady.then(async () => {
       await loadQueue();
     } catch (error) {
       const message = String(error.message || error);
-      alert(isProhibitedNameError(error) ? prohibitedNameNotice
+      alert(message.includes('nome Shark está bloqueado')
+        ? message
+        : isProhibitedNameError(error) ? prohibitedNameNotice
         : message.includes('Limite de 4 goleiros') ? 'O limite de 4 goleiros já foi atingido.'
         : message.toLowerCase().includes('duplicate') ? 'Este nome já está na fila.'
         : 'Não foi possível adicionar o convidado. Verifique a conexão e tente novamente.');
