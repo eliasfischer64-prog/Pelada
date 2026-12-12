@@ -56,7 +56,7 @@ h1{font-size:24px;margin:0}.sub{color:var(--muted);font-size:13px}.clock{text-al
 .player-register-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}.player-register-row button{background:#1a2c43;color:#e8f1fc;border-color:#36506e}.player-register-result{font-size:13px;font-weight:700;color:#8af0ba}.player-register-result.error{color:#ffaaaa}
 input,select,button{font:inherit;border-radius:10px;padding:12px;border:1px solid var(--line)}input,select{background:#0a1727;color:white;min-width:0}button{cursor:pointer;font-weight:700;background:var(--green);border-color:var(--green);color:#062015}button:disabled{opacity:.45;cursor:not-allowed}
 .notice{padding:12px 14px;border-radius:12px;margin:12px 0;font-weight:650}.warn{background:#392b12;color:#ffda83;border:1px solid #72551d}.good{background:#103526;color:#8af0ba;border:1px solid #246344}.closed{background:#3b2027;color:#ffaaaa;border:1px solid #713843}
-.countdown-panel{margin:0 0 18px;padding:18px;text-align:center;border:1px solid rgba(255,200,87,.4);background:linear-gradient(145deg,rgba(8,24,43,.95),rgba(5,14,27,.94))}.countdown-headline{font-size:clamp(20px,4vw,28px);font-weight:1000;letter-spacing:.5px;color:#8af0ba;text-shadow:0 0 16px rgba(57,217,138,.18)}.countdown-label{margin-top:10px;color:#d8e4f2;font-size:12px;font-weight:900;letter-spacing:1px}.countdown-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:12px}.countdown-grid>div{padding:11px 4px;border-radius:12px;background:rgba(3,12,24,.82);border:1px solid rgba(132,165,204,.28)}.countdown-grid strong{display:block;font-size:clamp(23px,5vw,34px);font-variant-numeric:tabular-nums;color:#ffd34a}.countdown-grid span{display:block;margin-top:3px;font-size:10px;letter-spacing:.8px;color:#aebfd2;font-weight:900}.countdown-foot{margin-top:11px;color:#b9c8da;font-size:12px}.full-lock{display:inline-block;margin-left:7px;color:#ffcf70;font-size:16px;vertical-align:middle;text-shadow:0 0 9px rgba(255,207,112,.4)}
+.countdown-panel{margin:0 0 18px;padding:18px;text-align:center;border:1px solid rgba(255,200,87,.4);background:linear-gradient(145deg,rgba(8,24,43,.95),rgba(5,14,27,.94))}.countdown-headline{font-size:clamp(20px,4vw,28px);font-weight:1000;letter-spacing:.5px;color:#8af0ba;text-shadow:0 0 16px rgba(57,217,138,.18)}.countdown-label{margin-top:10px;color:#d8e4f2;font-size:12px;font-weight:900;letter-spacing:1px}.countdown-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:12px}.countdown-grid>div{padding:11px 4px;border-radius:12px;background:rgba(3,12,24,.82);border:1px solid rgba(132,165,204,.28)}.countdown-grid strong{display:block;font-size:clamp(23px,5vw,34px);font-variant-numeric:tabular-nums;color:#ffd34a}.countdown-grid span{display:block;margin-top:3px;font-size:10px;letter-spacing:.8px;color:#aebfd2;font-weight:900}.countdown-foot{margin-top:11px;color:#b9c8da;font-size:12px;white-space:pre-line;line-height:1.7}.full-lock{display:inline-block;margin-left:7px;color:#ffcf70;font-size:16px;vertical-align:middle;text-shadow:0 0 9px rgba(255,207,112,.4)}
 
 .list{display:flex;flex-direction:column;gap:8px}.person{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#0b192a}.left{display:flex;align-items:center;gap:12px;min-width:0}.num{width:30px;height:30px;border-radius:9px;background:#1b3049;display:grid;place-items:center;color:#c4d5e8;font-weight:800}.name{font-weight:700;overflow-wrap:anywhere}.name.adm-name{background:linear-gradient(110deg,#7b8794 0%,#f8fbff 16%,#aeb8c5 30%,#ffffff 43%,#7d8794 58%,#f4f7fb 72%,#9da8b5 88%,#ffffff 100%);background-size:220% 100%;background-position:0% 50%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:0 0 9px rgba(225,235,248,.22);animation:admChromeShine 3.2s linear infinite}.adm-tag{display:inline-block;font-size:11px;font-weight:900;letter-spacing:.5px;padding:4px 8px;border-radius:99px;background:rgba(255,200,87,.14);border:1px solid rgba(255,200,87,.65);color:var(--gold);margin-left:7px}.tag{font-size:11px;padding:4px 8px;border-radius:99px;background:#164b3a;color:#9bf2c6;margin-left:7px}.remove{background:#39212a;border-color:#6b3543;color:#ffb1b1;padding:8px 10px;font-size:12px}logitem{padding:10px 12px;border-bottom:1px solid var(--line);font-size:13px}.logitem:last-child{border-bottom:0}.empty{text-align:center;padding:28px;color:var(--muted)}.actions{display:flex;gap:10px;flex-wrap:wrap}.secondary{background:#1a2c43;color:#e8f1fc;border-color:#36506e}.foot{color:var(--muted);font-size:12px;text-align:center;margin-top:22px}
 @media(max-width:650px){body{background-attachment:scroll}.cards{grid-template-columns:repeat(3,1fr)}.card{padding:12px}.metric{font-size:22px}.form,.adm-check-form{grid-template-columns:1fr}.clock{text-align:left}}
@@ -158,14 +158,14 @@ body{background-image:linear-gradient(180deg,rgba(2,8,20,.32),rgba(2,8,18,.68)),
 </section>
 <section class="card countdown-panel" aria-live="polite">
  <div id="headlineStatus" class="countdown-headline">LISTA ABERTA PARA INSCRIÇÃO</div>
- <div id="countdownLabel" class="countdown-label">TEMPO RESTANTE ATÉ DOMINGO ÀS 00:00</div>
+ <div id="countdownLabel" class="countdown-label">TEMPO RESTANTE ATÉ DOMINGO ÀS 23:58</div>
  <div class="countdown-grid">
   <div><strong id="cdDays">00</strong><span>DIAS</span></div>
   <div><strong id="cdHours">00</strong><span>HORAS</span></div>
   <div><strong id="cdMinutes">00</strong><span>MINUTOS</span></div>
   <div><strong id="cdSeconds">00</strong><span>SEGUNDOS</span></div>
  </div>
- <div id="scheduleMessage" class="countdown-foot">A lista fecha domingo às 00:00. A manutenção começa às 00:01 e reabre segunda-feira às 12:00.</div>
+ <div id="scheduleMessage" class="countdown-foot">ABERTURA: segunda-feira às 12:00\nENCERRAMENTO: domingo às 23:58\nLIMPEZA AUTOMÁTICA: segunda-feira às 00:00\nREABERTURA: segunda-feira às 12:00</div>
 </section>
 <div id="statusNotice" class="notice status-banner">Carregando conexão com o banco de dados...</div>
 <div id="capacityNotice" class="notice closed" style="display:none">🔒 LISTA CHEIA. Os jogadores não podem acrescentar novos nomes. ADMs podem acrescentar mais nomes acima da quantidade de 25 pessoas.</div>
@@ -216,9 +216,9 @@ window.supabaseReady.then(async () => {
     const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
     return {year:Number(values.year), month:Number(values.month), day:Number(values.day), hour:Number(values.hour), minute:Number(values.minute), second:Number(values.second)};
   }
-  function fortalezaTarget(parts, hour) {
+  function fortalezaTarget(parts, hour, minute = 0) {
     // Natal/RN permanece em UTC-3; converte o horário local-alvo para um instante UTC.
-    return new Date(Date.UTC(parts.year, parts.month - 1, parts.day, hour + 3, 0, 0));
+    return new Date(Date.UTC(parts.year, parts.month - 1, parts.day, hour + 3, minute, 0));
   }
   function updateCountdown() {
     const now = new Date();
@@ -230,8 +230,8 @@ window.supabaseReady.then(async () => {
     if (isOpen) {
       const daysUntilSunday = 7 - weekday;
       const sunday = new Date(localMidnightUtc + daysUntilSunday * 86400000);
-      target = fortalezaTarget({year:sunday.getUTCFullYear(), month:sunday.getUTCMonth()+1, day:sunday.getUTCDate()}, 0);
-      label = 'TEMPO RESTANTE ATÉ DOMINGO ÀS 00:00';
+      target = fortalezaTarget({year:sunday.getUTCFullYear(), month:sunday.getUTCMonth()+1, day:sunday.getUTCDate()}, 23, 58);
+      label = 'TEMPO RESTANTE ATÉ DOMINGO ÀS 23:58';
     } else {
       const addDays = weekday === 0 ? 1 : 0;
       const monday = new Date(localMidnightUtc + addDays * 86400000);
@@ -242,9 +242,7 @@ window.supabaseReady.then(async () => {
     const values = [Math.floor(totalSeconds/86400), Math.floor((totalSeconds%86400)/3600), Math.floor((totalSeconds%3600)/60), totalSeconds%60];
     ['cdDays','cdHours','cdMinutes','cdSeconds'].forEach((id,index) => { $(id).textContent = String(values[index]).padStart(2,'0'); });
     $('countdownLabel').textContent = label;
-    $('scheduleMessage').textContent = isOpen
-      ? 'A lista fecha domingo às 00:00. A manutenção começa às 00:01 e a reabertura será segunda-feira às 12:00.'
-      : 'Lista fechada para manutenção. Reabertura automática segunda-feira às 12:00.';
+    $('scheduleMessage').textContent = 'ABERTURA: segunda-feira às 12:00\\nENCERRAMENTO: domingo às 23:58\\nLIMPEZA AUTOMÁTICA: segunda-feira às 00:00\\nREABERTURA: segunda-feira às 12:00';
   }
   setInterval(updateCountdown, 1000);
   updateCountdown();
