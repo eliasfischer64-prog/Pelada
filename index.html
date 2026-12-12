@@ -301,6 +301,13 @@ body{background-image:linear-gradient(180deg,rgba(2,8,20,.32),rgba(2,8,18,.68)),
 .online-count{font-variant-numeric:tabular-nums;color:#69f5a0}
 @media(prefers-reduced-motion:reduce){.online-dot{animation:none}}
 
+/* Indicador dourado de ADMs online */
+.online-adm-presence{display:flex;align-items:center;justify-content:center;gap:9px;margin:0 auto 16px;padding:9px 16px;width:max-content;max-width:100%;border:1px solid rgba(255,202,65,.55);border-radius:999px;background:rgba(42,30,5,.9);color:#fff5d5;font-weight:800;box-shadow:0 0 18px rgba(255,190,35,.16)}
+.online-adm-dot{width:11px;height:11px;flex:0 0 11px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff8c9 0%,#ffd34d 38%,#c88b08 100%);box-shadow:0 0 7px #ffd34d,0 0 15px rgba(255,190,20,.8);animation:onlineAdmPulse 1.5s ease-in-out infinite}
+.online-adm-count{font-variant-numeric:tabular-nums;color:#ffdc72}
+@keyframes onlineAdmPulse{0%,100%{opacity:1;box-shadow:0 0 5px #ffd34d,0 0 12px rgba(255,190,20,.65)}50%{opacity:.58;box-shadow:0 0 10px #ffd34d,0 0 20px rgba(255,190,20,.95)}}
+@media(prefers-reduced-motion:reduce){.online-adm-dot{animation:none}}
+
 </style>
 </head>
 <body><main class="site-shell">
@@ -330,6 +337,7 @@ ABERTURA: segunda-feira às 12:00
 </section>
 <div id="statusNotice" class="notice status-banner">Carregando conexão com o banco de dados...</div>
 <div class="online-presence" role="status" aria-live="polite"><span class="online-dot" aria-hidden="true"></span><span><strong id="onlineCount" class="online-count">1</strong> <span id="onlineLabel">pessoa online</span></span></div>
+<div class="online-adm-presence" role="status" aria-live="polite"><span class="online-adm-dot" aria-hidden="true"></span><span><strong id="onlineAdmCount" class="online-adm-count">0</strong> <span id="onlineAdmLabel">ADMs online</span></span></div>
 
 
 <div id="keeperNotice" class="notice warn">⚠️ ATENÇÃO: nenhum goleiro cadastrado na lista!</div>
@@ -404,10 +412,16 @@ window.supabaseReady.then(async () => {
   function updateOnlineCount() {
     const presence = onlineChannel.presenceState();
     const count = Object.keys(presence).length;
+    const admCount = Object.values(presence).reduce((total, sessions) =>
+      total + sessions.filter(session => session.is_adm === true).length, 0);
     const countEl = document.getElementById('onlineCount');
     const labelEl = document.getElementById('onlineLabel');
+    const admCountEl = document.getElementById('onlineAdmCount');
+    const admLabelEl = document.getElementById('onlineAdmLabel');
     if (countEl) countEl.textContent = String(count);
     if (labelEl) labelEl.textContent = count === 1 ? 'pessoa online' : 'pessoas online';
+    if (admCountEl) admCountEl.textContent = String(admCount);
+    if (admLabelEl) admLabelEl.textContent = admCount === 1 ? 'ADM online' : 'ADMs online';
   }
   onlineChannel
     .on('presence', { event: 'sync' }, updateOnlineCount)
@@ -918,6 +932,9 @@ window.supabaseReady.then(async () => {
       if (!response.ok) throw new Error(payload.error || 'Não foi possível validar o código do ADM.');
       result.className = 'adm-result success';
       result.textContent = `✓ ${payload.name || canonicalName} entrou na lista como ADM (${goalkeeper ? 'goleiro' : 'jogador de linha'}).`;
+      // Marca esta aba como ADM online somente após a validação do código individual pelo servidor.
+      await onlineChannel.track({ online_at: new Date().toISOString(), is_adm: true, adm_name: canonicalName });
+      updateOnlineCount();
       $('admJoinName').value = '';
       $('admJoinName').dispatchEvent(new Event('input'));
       $('admRole').value = 'false';
