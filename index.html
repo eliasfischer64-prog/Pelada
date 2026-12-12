@@ -197,7 +197,7 @@ ABERTURA: segunda-feira às 12:00
 <section class="panel" id="unifiedEntryPanel" style="margin:18px 0;padding:22px;border:2px solid #ffd34a;background:linear-gradient(145deg,rgba(3,16,33,.96),rgba(4,9,21,.94));">
   <h2 style="justify-content:center;text-align:center;color:#ffd34a">⚽ ENTRADA NA LISTA</h2>
   <form id="unifiedEntryForm" style="display:grid;grid-template-columns:1fr 1fr;gap:11px">
-    <select id="unifiedEntryType" aria-label="Tipo de entrada"><option value="player">Jogador</option><option value="guest">Convidado</option><option value="adm">ADM</option></select>
+    <select id="unifiedEntryType" aria-label="Tipo de entrada"><option value="player">Grupo</option><option value="guest">Convidado</option><option value="adm">ADM</option></select>
     <select id="unifiedEntryRole" aria-label="Posição"><option value="false">⚽ Jogador de linha</option><option value="true">🧤 Goleiro</option></select>
     <input id="unifiedEntryName" list="unifiedNameSuggestions" maxlength="60" minlength="5" placeholder="Digite nome e sobrenome" autocomplete="off" autocapitalize="words" required style="grid-column:1/-1;background:#f8fbff;color:#101827">
     <datalist id="unifiedNameSuggestions"></datalist>
@@ -833,12 +833,12 @@ window.supabaseReady.then(async () => {
             <div class="num">${index + 1}</div>
             <div>
               <span class="name ${isAdm(player.player?.name) ? 'adm-name' : ''}">${escapeHtml(displayPlayerName(player.player?.name))}</span><span class="initials-tag" style="--initial-color:${initialsColorById.get(String(player.id || player.player?.id || player.player?.name || index))}" title="Identificação por iniciais">${escapeHtml((() => { const parts = String(displayPlayerName(player.player?.name) || '').trim().split(/\s+/).filter(Boolean); return player.is_guest ? (parts.length > 1 ? (parts[0][0] + parts[parts.length - 1][0]).toLocaleUpperCase('pt-BR') : parts[0].slice(0,2).toLocaleUpperCase('pt-BR')) : (parts[0] || '').slice(0,3).toLocaleUpperCase('pt-BR'); })())}</span>
-              ${isAdm(player.player?.name) ? '<span class="adm-crown" title="Administrador" aria-label="Administrador">♛</span><span class="adm-tag">ADM</span>' : (player.is_guest ? '<span class="con-tag" title="Convidado">CON</span>' : '<span class="gru-tag" title="Jogador inscrito">GRU</span>')}
+              ${isAdm(player.player?.name) ? '<span class="adm-crown" title="Administrador" aria-label="Administrador">♛</span><span class="adm-tag">ADM</span>' : (player.is_guest ? '<span class="con-tag" title="Convidado">CON</span>' : '<span class="gru-tag" title="Grupo inscrito">GRU</span>')}
               ${player.is_goalkeeper ? '<span class="tag">🧤 GOLEIRO</span>' : ''}
               <div class="muted">${new Intl.DateTimeFormat('pt-BR', {timeZone:'America/Fortaleza', day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'}).format(new Date(player.arrived_at))} • entrada na lista</div>
             </div>
           </div>
-        </div>`).join('') : '<div class="empty">Nenhum jogador na fila ainda.</div>';
+        </div>`).join('') : '<div class="empty">Nenhum grupo na fila ainda.</div>';
     } catch (error) {
       players = [];
       $('queue').innerHTML = '<div class="empty">Não foi possível carregar os jogadores. Verifique a conexão e toque em “Atualizar lista”.</div>';
@@ -1006,7 +1006,7 @@ window.supabaseReady.then(async () => {
         if (guest && players.filter(player => player.is_guest).length >= 5) throw new Error('O limite de 5 convidados já foi atingido.');
         await addPlayerToQueue(name, goalkeeper, guest);
         unifiedResult.classList.add('success');
-        unifiedResult.textContent = guest ? '✓ Convidado adicionado à lista.' : '✓ Jogador adicionado à lista.';
+        unifiedResult.textContent = guest ? '✓ Convidado adicionado à lista.' : '✓ Grupo adicionado à lista.';
       }
       unifiedName.value = '';
       unifiedPin.value = '';
