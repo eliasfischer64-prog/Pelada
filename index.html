@@ -163,6 +163,23 @@ body{background-image:linear-gradient(180deg,rgba(2,8,20,.32),rgba(2,8,18,.68)),
 .entry-grid{display:none!important}
 #unifiedEntryForm input:focus,#unifiedEntryForm select:focus{outline:2px solid #ffd34a}
 @media(max-width:650px){#unifiedEntryForm{grid-template-columns:1fr!important}#unifiedEntryForm>*{grid-column:1!important}}
+/* Cores dinâmicas do formulário único conforme o tipo de entrada. */
+#unifiedEntryPanel{transition:border-color .2s,box-shadow .2s,background .2s}
+#unifiedEntryPanel.mode-player{border-color:#168cff!important;box-shadow:0 0 0 1px rgba(22,140,255,.35),0 0 26px rgba(22,140,255,.25)!important}
+#unifiedEntryPanel.mode-player h2{color:#168cff!important}
+#unifiedEntryPanel.mode-player #unifiedEntryName{color:#0875df!important;border-color:#168cff!important;box-shadow:inset 0 0 0 1px rgba(22,140,255,.16)}
+#unifiedEntryPanel.mode-player #unifiedEntryName::placeholder{color:#398bd8!important}
+#unifiedEntryPanel.mode-adm{border-color:#f5c12d!important;box-shadow:0 0 0 1px rgba(255,199,42,.35),0 0 26px rgba(255,190,20,.25)!important}
+#unifiedEntryPanel.mode-adm h2{color:#ffd33e!important}
+#unifiedEntryPanel.mode-adm #unifiedEntryName,#unifiedEntryPanel.mode-adm #unifiedEntryPin{color:#b78300!important;border-color:#e4ad16!important}
+#unifiedEntryPanel.mode-adm #unifiedEntryName::placeholder,#unifiedEntryPanel.mode-adm #unifiedEntryPin::placeholder{color:#b18a28!important}
+#unifiedEntryPanel.mode-guest{border-color:#fff!important;background:#fff!important;color:#182230!important;box-shadow:0 0 0 1px rgba(255,255,255,.5),0 8px 24px rgba(0,0,0,.22)!important}
+#unifiedEntryPanel.mode-guest h2{color:#182230!important}
+#unifiedEntryPanel.mode-guest #unifiedEntryName{color:#111!important;border-color:#fff!important;background:#fff!important}
+#unifiedEntryPanel.mode-guest #unifiedEntryName::placeholder{color:#555!important}
+#unifiedEntryPanel.mode-guest #unifiedEntryType,#unifiedEntryPanel.mode-guest #unifiedEntryRole{color:#182230!important;background:#f4f5f7!important;border-color:#d4d8de!important}
+#unifiedEntryPanel.mode-guest .muted{color:#4c5664!important}
+#unifiedEntryPanel.mode-guest #unifiedEntryBtn{background:#fff!important;color:#182230!important;border:2px solid #182230!important;box-shadow:none!important}
 </style>
 </head>
 <body><main class="site-shell">
@@ -942,6 +959,9 @@ window.supabaseReady.then(async () => {
   const unifiedButton = $('unifiedEntryBtn');
   function updateUnifiedEntryMode() {
     const mode = unifiedType.value;
+    const entryPanel = $('unifiedEntryPanel');
+    entryPanel.classList.remove('mode-player','mode-adm','mode-guest');
+    entryPanel.classList.add(mode === 'adm' ? 'mode-adm' : mode === 'guest' ? 'mode-guest' : 'mode-player');
     unifiedPin.style.display = mode === 'adm' ? 'block' : 'none';
     unifiedPin.required = mode === 'adm';
     unifiedName.placeholder = mode === 'adm' ? 'Digite o nome completo do ADM' : mode === 'guest' ? 'Nome e sobrenome do convidado' : 'Digite seu nome e sobrenome';
