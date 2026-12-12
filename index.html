@@ -184,7 +184,6 @@ LIMPEZA AUTOMÁTICA: segunda-feira às 00:00
 REABERTURA: segunda-feira às 12:00</div>
 </section>
 <div id="statusNotice" class="notice status-banner">Carregando conexão com o banco de dados...</div>
-<div id="capacityNotice" class="notice closed" style="display:none">🔒 LISTA CHEIA. Os jogadores não podem acrescentar novos nomes. ADMs podem acrescentar mais nomes acima da quantidade de 25 pessoas.</div>
 <div id="keeperNotice" class="notice warn">⚠️ ATENÇÃO: nenhum goleiro cadastrado na lista!</div>
 <section class="entry-grid">
  <section class="panel player-panel"><h2>♟ ENTRADA <span>DE JOGADORES</span></h2>
@@ -205,19 +204,19 @@ REABERTURA: segunda-feira às 12:00</div>
  </section>
 </section>
 <section class="cards metric-strip">
- <div class="card"><div class="muted">👥 Lista atual</div><div class="metric" id="count">0/25</div></div>
+ <div class="card"><div class="muted">👥 Pessoas na fila</div><div class="metric" id="count">0</div></div>
  <div class="card"><div class="muted">🧤 Goleiros</div><div class="metric" id="keepers">0</div></div>
- <div class="card"><div class="muted">⚠️ Vagas disponíveis</div><div class="metric" id="vacancies">25</div></div>
+ <div class="card"><div class="muted">📊 Última lista fechada</div><div class="metric" id="weeklyClosedCount">—</div><div class="muted" id="weeklyClosedLabel">Aguardando fechamento semanal</div></div>
 </section>
 <section class="panel queue-panel"><h2>📋 LISTA ATUAL</h2><div class="notice warn">📢 Para retirar seu nome da lista, solicite ao ADM Lins Fischer.</div><div class="actions" style="margin-bottom:14px"><button class="secondary" id="pdfBtn">Baixar lista em PDF</button><button class="secondary" id="refreshBtn">Atualizar lista</button></div><div id="queue" class="list"><div class="empty">Carregando jogadores...</div></div></section>
-<div class="foot">Bora pra Pelada! • Esporte é vida! • Lista compartilhada e sincronizada pelo banco de dados • limite comum de 25 jogadores; ADMs podem acrescentar nomes extras</div>
+<div class="foot">Bora pra Pelada! • Esporte é vida! • Lista compartilhada e sincronizada pelo banco de dados • quantidade de participantes sem limite geral</div>
 </main>
 <script>
 window.supabaseReady.then(async () => {
   const SUPABASE_URL = "https://hsrzvjwygzoleylunihi.supabase.co";
   const SUPABASE_KEY = "sb_publishable_04GxH8RQgOJXlrROGPugew_GrHcTMy8";
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  let players = [], isOpen = false, isFull = false;
+  let players = [], isOpen = false;
   const $ = id => document.getElementById(id);
 
   function updateClock() {
@@ -692,6 +691,23 @@ window.supabaseReady.then(async () => {
     $('statusNotice').textContent = message;
   }
 
+  async function loadWeeklyClosedCount() {
+    try {
+      const {data, error} = await db.from('pelada_weekly_snapshots')
+        .select('week_start,closed_at,player_count')
+        .order('week_start', {ascending:false}).limit(1).maybeSingle();
+      if (error) throw error;
+      $('weeklyClosedCount').textContent = data ? String(data.player_count) : '—';
+      $('weeklyClosedLabel').textContent = data
+        ? 'Fechada em ' + new Intl.DateTimeFormat('pt-BR', {timeZone:'America/Fortaleza',day:'2-digit',month:'2-digit',year:'numeric'}).format(new Date(data.closed_at))
+        : 'Aguardando o próximo fechamento';
+    } catch (error) {
+      $('weeklyClosedCount').textContent = '—';
+      $('weeklyClosedLabel').textContent = 'Histórico indisponível';
+      console.error('Erro ao carregar o total semanal:', error);
+    }
+  }
+
   async function loadStatus() {
     try {
       const {data, error} = await db.rpc('pelada_queue_status');
@@ -701,21 +717,17 @@ window.supabaseReady.then(async () => {
       isOpen = !!status.is_open;
       const count = Number(status.player_count || 0);
       const keepers = Number(status.goalkeeper_count || 0);
-      isFull = count >= 25;
-      $('count').textContent = `${count}/25`;
+      $('count').textContent = String(count);
       $('keepers').textContent = keepers;
-      $('vacancies').textContent = Math.max(0, 25 - count);
-      $('statusNotice').className = 'notice status-banner ' + (isOpen && !isFull ? 'good' : 'closed');
+      $('statusNotice').className = 'notice status-banner ' + (isOpen ? 'good' : 'closed');
       $('statusNotice').textContent = !isOpen
         ? '🔒 LISTA FECHADA PARA MANUTENÇÃO. Reabre segunda-feira às 12:00.'
-        : isFull
-          ? '🔒 LISTA CHEIA. Jogadores bloqueados; somente ADMs podem acrescentar mais nomes acima de 25 pessoas.'
-          : '🟢 LISTA ABERTA PARA INSCRIÇÃO.';
-      $('headlineStatus').textContent = !isOpen ? 'LISTA FECHADA PARA MANUTENÇÃO' : (isFull ? 'LISTA CHEIA — ACESSO EXTRA PARA ADMS' : 'LISTA ABERTA PARA INSCRIÇÃO');
-      $('headlineStatus').style.color = !isOpen ? '#ffaaaa' : (isFull ? '#ffd34a' : '#8af0ba');
-      $('capacityNotice').style.display = isFull ? 'block' : 'none';
+        : '🟢 LISTA ABERTA PARA INSCRIÇÃO.';
+      $('headlineStatus').textContent = !isOpen ? 'LISTA FECHADA PARA MANUTENÇÃO' : 'LISTA ABERTA PARA INSCRIÇÃO';
+      $('headlineStatus').style.color = !isOpen ? '#ffaaaa' : '#8af0ba';
       $('keeperNotice').style.display = keepers === 0 ? 'block' : 'none';
-      $('joinBtn').disabled = !isOpen || isFull;
+      $('joinBtn').disabled = !isOpen;
+      await loadWeeklyClosedCount();
       updateCountdown();
     } catch (error) {
       showConnectionError('Não foi possível consultar o status da lista. Toque em “Atualizar lista” e confira sua conexão.');
@@ -740,7 +752,6 @@ window.supabaseReady.then(async () => {
         if (playerName) playerNameCatalog.set(normalizePersonName(playerName), playerName);
       });
       updatePlayerSuggestions();
-      isFull = players.length >= 25;
       const initialsPalette = ['#ff6b6b','#4dabf7','#51cf66','#ffd43b','#cc5de8','#20c997','#ff922b','#f06595','#74c0fc','#a9e34b','#9775fa','#22b8cf','#e599f7','#94d82d','#ffa94d','#339af0','#f783ac','#69db7c','#fcc419','#845ef7','#3bc9db','#e64980','#8ce99a','#748ffc','#fab005'];
       const usedInitialColors = new Set();
       const initialsColorById = new Map();
@@ -760,7 +771,6 @@ window.supabaseReady.then(async () => {
             <div>
               <span class="name ${isAdm(player.player?.name) ? 'adm-name' : ''}">${escapeHtml(displayPlayerName(player.player?.name))}</span><span class="initials-tag" style="--initial-color:${initialsColorById.get(String(player.id || player.player?.id || player.player?.name || index))}" title="Identificação por iniciais">${escapeHtml((() => { const parts = String(displayPlayerName(player.player?.name) || '').trim().split(/\s+/).filter(Boolean); return player.is_guest ? (parts.length > 1 ? (parts[0][0] + parts[parts.length - 1][0]).toLocaleUpperCase('pt-BR') : parts[0].slice(0,2).toLocaleUpperCase('pt-BR')) : (parts[0] || '').slice(0,3).toLocaleUpperCase('pt-BR'); })())}</span>
               ${isAdm(player.player?.name) ? '<span class="adm-crown" title="Administrador" aria-label="Administrador">♛</span><span class="adm-tag">ADM</span>' : (player.is_guest ? '<span class="con-tag" title="Convidado">CON</span>' : '<span class="gru-tag" title="Jogador inscrito">GRU</span>')}
-              ${isFull ? '<span class="full-lock" title="Lista cheia — inscrições comuns bloqueadas" aria-label="Lista cheia">🔒</span>' : ''}
               ${player.is_goalkeeper ? '<span class="tag">🧤 GOLEIRO</span>' : ''}
               <div class="muted">${new Intl.DateTimeFormat('pt-BR', {timeZone:'America/Fortaleza', day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'}).format(new Date(player.arrived_at))} • entrada na lista</div>
             </div>
@@ -798,8 +808,7 @@ window.supabaseReady.then(async () => {
       await loadQueue();
     } catch (error) {
       const message = String(error.message || error);
-      alert(message.includes('Limite de 25') ? 'A lista já atingiu o limite de 25 jogadores. Somente ADMs podem acrescentar nomes extras.'
-        : message.includes('fechada') ? 'A lista está fechada para manutenção. Reabre segunda-feira às 12:00.'
+      alert(message.includes('fechada') ? 'A lista está fechada para manutenção. Reabre segunda-feira às 12:00.'
         : message.toLowerCase().includes('duplicate') ? 'Este jogador já está na lista.'
         : 'Não foi possível adicionar. Verifique a conexão e tente novamente. Detalhe: ' + message);
     } finally {
@@ -832,7 +841,6 @@ window.supabaseReady.then(async () => {
     if (players.filter(player => player.is_guest).length >= 5) {
       alert('O limite de 5 convidados já foi atingido.'); return;
     }
-    if (players.length >= 25) { alert('A fila já atingiu o limite geral de 25 pessoas.'); return; }
     if (!isOpen) { alert('A lista está fechada para manutenção. Reabre segunda-feira às 12:00.'); return; }
     $('guestBtn').disabled = true;
     try {
@@ -867,7 +875,7 @@ window.supabaseReady.then(async () => {
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(10);
       doc.text('Lista de jogadores • ' + new Intl.DateTimeFormat('pt-BR', {timeZone:'America/Fortaleza', dateStyle:'short', timeStyle:'short'}).format(new Date()), 14, 26);
-      doc.text(`Total: ${players.length}/25    Goleiros: ${players.filter(player => player.is_goalkeeper).length}`, 14, 33);
+      doc.text(`Total na fila: ${players.length}    Goleiros: ${players.filter(player => player.is_goalkeeper).length}`, 14, 33);
       let y = 43;
       doc.setFontSize(11);
       players.forEach((player, index) => {
