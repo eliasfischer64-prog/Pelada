@@ -171,7 +171,7 @@ body{background-image:linear-gradient(180deg,rgba(2,8,20,.32),rgba(2,8,18,.68)),
 </section>
 <section class="card countdown-panel" aria-live="polite">
  <div id="headlineStatus" class="countdown-headline">LISTA ABERTA PARA INSCRIÇÃO</div>
- <div id="countdownLabel" class="countdown-label">TEMPO RESTANTE ATÉ DOMINGO ÀS 23:58</div>
+ <div id="countdownLabel" class="countdown-label">TEMPO RESTANTE ATÉ DOMINGO ÀS 23:57</div>
  <div class="countdown-grid">
   <div><strong id="cdDays">00</strong><span>DIAS</span></div>
   <div><strong id="cdHours">00</strong><span>HORAS</span></div>
@@ -179,7 +179,7 @@ body{background-image:linear-gradient(180deg,rgba(2,8,20,.32),rgba(2,8,18,.68)),
   <div><strong id="cdSeconds">00</strong><span>SEGUNDOS</span></div>
  </div>
  <div id="scheduleMessage" class="countdown-foot">ABERTURA: segunda-feira às 12:00
-ENCERRAMENTO: domingo às 23:58
+ENCERRAMENTO: domingo às 23:57
 LIMPEZA AUTOMÁTICA: segunda-feira às 00:00
 REABERTURA: segunda-feira às 12:00</div>
 </section>
@@ -344,8 +344,8 @@ window.supabaseReady.then(async () => {
     let target;
     let label;
     if (isOpen) {
-      target = fortalezaTarget(closingSunday, 23, 58);
-      label = 'TEMPO RESTANTE ATÉ DOMINGO ' + scheduleDateLabel(closingSunday) + ' ÀS 23:58';
+      target = fortalezaTarget(closingSunday, 23, 57);
+      label = 'TEMPO RESTANTE ATÉ DOMINGO ' + scheduleDateLabel(closingSunday) + ' ÀS 23:57';
     } else {
       target = fortalezaTarget(reopeningMonday, 12);
       label = 'TEMPO ATÉ A REABERTURA — SEGUNDA-FEIRA ' + scheduleDateLabel(reopeningMonday) + ' ÀS 12:00';
@@ -358,7 +358,7 @@ window.supabaseReady.then(async () => {
       'ABERTURA: segunda-feira ' + scheduleDateLabel(openingMonday) + ' às 12:00',
       'LIMPEZA AUTOMÁTICA: segunda-feira ' + scheduleDateLabel(cleanupMonday) + ' às 00:00',
       'REABERTURA: segunda-feira ' + scheduleDateLabel(reopeningMonday) + ' às 12:00',
-      'ENCERRAMENTO: domingo ' + scheduleDateLabel(closingSunday) + ' às 23:58'
+      'ENCERRAMENTO: domingo ' + scheduleDateLabel(closingSunday) + ' às 23:57'
     ].join(String.fromCharCode(10));
   }
   setInterval(updateCountdown, 1000);
