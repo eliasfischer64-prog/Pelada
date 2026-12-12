@@ -352,11 +352,12 @@ window.supabaseReady.then(async () => {
     const values = [Math.floor(totalSeconds/86400), Math.floor((totalSeconds%86400)/3600), Math.floor((totalSeconds%3600)/60), totalSeconds%60];
     ['cdDays','cdHours','cdMinutes','cdSeconds'].forEach((id,index) => { $(id).textContent = String(values[index]).padStart(2,'0'); });
     $('countdownLabel').textContent = label;
-    $('scheduleMessage').textContent =
-      'ABERTURA: segunda-feira ' + scheduleDateLabel(openingMonday) + ' às 12:00\n' +
-      'LIMPEZA AUTOMÁTICA: segunda-feira ' + scheduleDateLabel(cleanupMonday) + ' às 00:00\n' +
-      'REABERTURA: segunda-feira ' + scheduleDateLabel(reopeningMonday) + ' às 12:00\n' +
-      'ENCERRAMENTO: domingo ' + scheduleDateLabel(closingSunday) + ' às 23:58';
+    $('scheduleMessage').textContent = [
+      'ABERTURA: segunda-feira ' + scheduleDateLabel(openingMonday) + ' às 12:00',
+      'LIMPEZA AUTOMÁTICA: segunda-feira ' + scheduleDateLabel(cleanupMonday) + ' às 00:00',
+      'REABERTURA: segunda-feira ' + scheduleDateLabel(reopeningMonday) + ' às 12:00',
+      'ENCERRAMENTO: domingo ' + scheduleDateLabel(closingSunday) + ' às 23:58'
+    ].join(String.fromCharCode(10));
   }
   setInterval(updateCountdown, 1000);
   updateCountdown();
