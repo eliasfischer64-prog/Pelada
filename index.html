@@ -294,6 +294,13 @@ body{background-image:linear-gradient(180deg,rgba(2,8,20,.32),rgba(2,8,18,.68)),
 @keyframes exitButtonPulse{from{filter:brightness(.85)}to{filter:brightness(1.35)}}
 @media(prefers-reduced-motion:reduce){#unifiedEntryPanel.mode-exit,#unifiedEntryPanel.mode-exit h2,#unifiedEntryPanel.mode-exit #unifiedEntryBtn{animation:none!important}.exit-effects span{animation:none;opacity:.5;bottom:8px}}
 
+/* Indicador de pessoas online */
+.online-presence{display:flex;align-items:center;justify-content:center;gap:9px;margin:12px auto 16px;padding:10px 16px;width:max-content;max-width:100%;border:1px solid rgba(57,217,138,.35);border-radius:999px;background:rgba(8,30,27,.88);color:#eafff3;font-weight:800;box-shadow:0 0 18px rgba(57,217,138,.12)}
+.online-dot{width:11px;height:11px;flex:0 0 11px;border-radius:50%;background:#39e879;box-shadow:0 0 7px #39e879,0 0 15px rgba(57,232,121,.8);animation:onlinePulse 1.5s ease-in-out infinite}
+@keyframes onlinePulse{0%,100%{opacity:1;box-shadow:0 0 5px #39e879,0 0 12px rgba(57,232,121,.65)}50%{opacity:.55;box-shadow:0 0 10px #39e879,0 0 20px rgba(57,232,121,.95)}}
+.online-count{font-variant-numeric:tabular-nums;color:#69f5a0}
+@media(prefers-reduced-motion:reduce){.online-dot{animation:none}}
+
 </style>
 </head>
 <body><main class="site-shell">
@@ -322,6 +329,7 @@ ABERTURA: segunda-feira às 12:00
 </div>
 </section>
 <div id="statusNotice" class="notice status-banner">Carregando conexão com o banco de dados...</div>
+<div class="online-presence" role="status" aria-live="polite"><span class="online-dot" aria-hidden="true"></span><span><strong id="onlineCount" class="online-count">1</strong> <span id="onlineLabel">pessoa online</span></span></div>
 
 
 <div id="keeperNotice" class="notice warn">⚠️ ATENÇÃO: nenhum goleiro cadastrado na lista!</div>
@@ -390,6 +398,25 @@ window.supabaseReady.then(async () => {
   const SUPABASE_URL = "https://hsrzvjwygzoleylunihi.supabase.co";
   const SUPABASE_KEY = "sb_publishable_04GxH8RQgOJXlrROGPugew_GrHcTMy8";
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  // Presença em tempo real: cada aba aberta mantém uma sessão própria.
+  const presenceKey = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'visitante-' + Date.now() + '-' + Math.random().toString(36).slice(2);
+  const onlineChannel = db.channel('pelada-online-presence', { config: { presence: { key: presenceKey } } });
+  function updateOnlineCount() {
+    const presence = onlineChannel.presenceState();
+    const count = Object.keys(presence).length;
+    const countEl = document.getElementById('onlineCount');
+    const labelEl = document.getElementById('onlineLabel');
+    if (countEl) countEl.textContent = String(count);
+    if (labelEl) labelEl.textContent = count === 1 ? 'pessoa online' : 'pessoas online';
+  }
+  onlineChannel
+    .on('presence', { event: 'sync' }, updateOnlineCount)
+    .subscribe(async status => {
+      if (status === 'SUBSCRIBED') {
+        await onlineChannel.track({ online_at: new Date().toISOString() });
+        updateOnlineCount();
+      }
+    });
   let players = [], isOpen = false;
   const $ = id => document.getElementById(id);
 
