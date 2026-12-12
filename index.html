@@ -93,7 +93,7 @@ button.secondary:hover:not(:disabled){box-shadow:0 8px 22px rgba(0,0,0,.28);bord
 .foot{opacity:.82}
 
 /* Identificação dos jogadores comuns: três primeiras letras em cor exclusiva na fila. */
-.player-initials{display:inline-block;margin-left:8px;font-size:12px;font-weight:1000;letter-spacing:1.1px;line-height:1.35;vertical-align:middle;text-transform:uppercase;text-shadow:0 0 8px currentColor,0 1px 3px rgba(0,0,0,.85);filter:saturate(1.2)}
+.gru-tag{display:inline-block;margin-left:8px;padding:2px 7px;border:1px solid #2587ff;border-radius:5px;background:#0757b8;color:#fff;font-size:11px;font-weight:1000;letter-spacing:1px;line-height:1.35;vertical-align:middle;text-shadow:0 1px 2px rgba(0,0,0,.65);box-shadow:0 0 8px rgba(37,135,255,.35)}
 @media(prefers-reduced-motion:reduce){.adm-crown{animation:none}}
 
 /* Identidade visual dos ADMs na fila: nome cromado com brilho e símbolo dourado. */
@@ -665,7 +665,7 @@ window.supabaseReady.then(async () => {
             <div class="num">${index + 1}</div>
             <div>
               <span class="name ${isAdm(player.player?.name) ? 'adm-name' : ''}">${escapeHtml(displayPlayerName(player.player?.name))}</span>
-              ${isAdm(player.player?.name) ? '<span class="adm-crown" title="Administrador" aria-label="Administrador">♛</span><span class="adm-tag">ADM</span>' : `<span class="player-initials" style="color:hsl(${Math.round(index * 360 / Math.max(players.length, 1))} 92% 70%)" title="Identificação do jogador">${escapeHtml((displayPlayerName(player.player?.name).trim().split(/\s+/)[0] || '').replace(/[^\p{L}]/gu,'').slice(0,3))}</span>`}
+              ${isAdm(player.player?.name) ? '<span class="adm-crown" title="Administrador" aria-label="Administrador">♛</span><span class="adm-tag">ADM</span>' : '<span class="gru-tag" title="Jogador inscrito">GRU</span>'}
               ${isFull ? '<span class="full-lock" title="Lista cheia — inscrições comuns bloqueadas" aria-label="Lista cheia">🔒</span>' : ''}
               ${player.is_goalkeeper ? '<span class="tag">🧤 GOLEIRO</span>' : ''}
               <div class="muted">${new Intl.DateTimeFormat('pt-BR', {timeZone:'America/Fortaleza', day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'}).format(new Date(player.arrived_at))} • entrada na lista</div>
