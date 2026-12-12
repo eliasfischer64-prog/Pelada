@@ -298,7 +298,21 @@ ABERTURA: segunda-feira às 12:00
  <div class="card"><div class="muted">🧤 Goleiros</div><div class="metric" id="keepers">0</div></div>
  <div class="card"><div class="muted">📊 Última lista fechada</div><div class="metric" id="weeklyClosedCount">—</div><div class="muted" id="weeklyClosedLabel">Aguardando fechamento semanal</div></div>
 </section>
-<section class="panel queue-panel"><h2>📋 LISTA ATUAL</h2><div class="notice warn">📢 Para retirar seu nome da lista, solicite ao ADM Lins Fischer.</div><div class="actions" style="margin-bottom:14px"><button class="secondary" id="pdfBtn">Baixar lista em PDF</button><button class="secondary" id="refreshBtn">Atualizar lista</button><button class="secondary" id="pushBtn" type="button">Ativar notificações</button></div><div id="queue" class="list"><div class="empty">Carregando jogadores...</div></div></section>
+<section class="panel queue-panel"><h2>📋 LISTA ATUAL</h2><div class="notice warn">📢 Para retirar seu nome da lista, solicite ao ADM Lins Fischer.</div><div class="actions" style="margin-bottom:14px"><button class="secondary" id="pdfBtn">Baixar lista em PDF</button><button class="secondary" id="refreshBtn">Atualizar lista</button><button class="secondary" id="pushBtn" type="button">Ativar notificações</button></div>
+<div id="pdfAuthPanel" class="notice" hidden style="margin:0 0 14px;padding:14px;background:#fff;color:#182230;border:2px solid #d6b45c">
+  <form id="pdfAuthForm" style="display:grid;gap:9px">
+    <strong style="color:#8a6410">♛ AUTORIZAÇÃO DE ADM PARA BAIXAR PDF</strong>
+    <label for="pdfAdmName">Nome do ADM</label>
+    <input id="pdfAdmName" maxlength="60" placeholder="Digite seu nome de ADM" autocomplete="off" required>
+    <label for="pdfAdmPin">Código individual de 4 dígitos</label>
+    <input id="pdfAdmPin" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="Código individual" autocomplete="off" required>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="secondary" id="pdfConfirmBtn" type="submit">Confirmar e baixar PDF</button>
+      <button class="secondary" id="pdfCancelBtn" type="button">Cancelar</button>
+    </div>
+    <div id="pdfAuthStatus" aria-live="polite"></div>
+  </form>
+</div><div id="queue" class="list"><div class="empty">Carregando jogadores...</div></div></section>
 <div class="foot">Bora pra Pelada! • Esporte é vida! • Lista compartilhada e sincronizada pelo banco de dados • quantidade de participantes sem limite geral</div>
 </main>
 <script>
@@ -1112,12 +1126,38 @@ window.supabaseReady.then(async () => {
   $('refreshBtn').addEventListener('click', loadQueue);
 
   $('pdfBtn').addEventListener('click', () => {
+    $('pdfAuthPanel').hidden = false;
+    $('pdfAuthStatus').textContent = 'Somente ADMs ativos podem autorizar a exportação.';
+    $('pdfAdmName').focus();
+  });
+  $('pdfCancelBtn').addEventListener('click', () => {
+    $('pdfAuthPanel').hidden = true;
+    $('pdfAdmPin').value = '';
+    $('pdfAuthStatus').textContent = '';
+  });
+  $('pdfAuthForm').addEventListener('submit', async event => {
+    event.preventDefault();
+    const name = $('pdfAdmName').value.trim();
+    const pin = $('pdfAdmPin').value;
+    const status = $('pdfAuthStatus');
+    const confirm = $('pdfConfirmBtn');
+    confirm.disabled = true;
+    status.textContent = 'Validando autorização do ADM...';
     try {
-      if (!window.jspdf?.jsPDF) {
-        alert('O gerador de PDF não carregou. Abra o Pelada Online no Google Chrome com internet ativa e tente novamente.');
-        return;
-      }
+      const response = await fetch(`${SUPABASE_URL}/functions/v1/pelada-adm-entry`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': SUPABASE_KEY,
+          'Authorization': `Bearer ${SUPABASE_KEY}`
+        },
+        body: JSON.stringify({action:'export-pdf', name, pin})
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok || !payload.ok) throw new Error(payload.error || 'Autorização não confirmada.');
+      if (!window.jspdf?.jsPDF) throw new Error('O gerador de PDF não carregou. Abra o site no Google Chrome com internet ativa.');
       const {jsPDF} = window.jspdf;
+      const rows = Array.isArray(payload.players) ? payload.players : [];
       const doc = new jsPDF();
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(18);
@@ -1125,27 +1165,35 @@ window.supabaseReady.then(async () => {
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(10);
       doc.text('Lista de jogadores • ' + new Intl.DateTimeFormat('pt-BR', {timeZone:'America/Fortaleza', dateStyle:'short', timeStyle:'short'}).format(new Date()), 14, 26);
-      doc.text(`Total na fila: ${players.length}    Goleiros: ${players.filter(player => player.is_goalkeeper).length}`, 14, 33);
-      let y = 43;
+      doc.text(`Total na fila: ${rows.length}    Goleiros: ${rows.filter(player => player.is_goalkeeper).length}`, 14, 33);
+      doc.text(`Exportado por: ${payload.admin || name}`, 14, 39);
+      let y = 49;
       doc.setFontSize(11);
-      players.forEach((player, index) => {
+      rows.forEach((player, index) => {
         if (y > 280) { doc.addPage(); y = 20; }
         const playerName = displayPlayerName(player.player?.name);
         if (isAdm(playerName)) doc.setTextColor(190, 135, 20);
         else doc.setTextColor(25, 35, 50);
         doc.text(`${index + 1}. ${playerName}${isAdm(playerName) ? '  ADM' : (player.is_guest ? '  CON' : '')}${player.is_goalkeeper ? ' - GOLEIRO' : ''}`, 14, y);
         doc.setTextColor(25, 35, 50);
-        doc.text(new Intl.DateTimeFormat('pt-BR', {timeZone:'America/Fortaleza', day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'}).format(new Date(player.arrived_at)), 185, y, {align:'right'});
+        const arrived = player.arrived_at ? new Date(player.arrived_at) : new Date();
+        doc.text(new Intl.DateTimeFormat('pt-BR', {timeZone:'America/Fortaleza', day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'}).format(arrived), 185, y, {align:'right'});
         y += 8;
       });
-      if (!players.some(player => player.is_goalkeeper)) {
+      if (!rows.some(player => player.is_goalkeeper)) {
+        if (y > 280) { doc.addPage(); y = 20; }
         doc.setTextColor(180, 40, 40);
         doc.text('ATENÇÃO: nenhum goleiro cadastrado.', 14, y + 5);
       }
       doc.save('lista-pelada-atualizada.pdf');
+      $('pdfAuthPanel').hidden = true;
+      $('pdfAdmPin').value = '';
+      status.textContent = 'PDF gerado com autorização de ' + (payload.admin || name) + '.';
     } catch (error) {
-      alert('Não foi possível gerar o PDF neste navegador. Abra o site no Google Chrome e tente novamente.');
+      status.textContent = error.message || 'Não foi possível gerar o PDF.';
       console.error('Erro ao gerar PDF:', error);
+    } finally {
+      confirm.disabled = false;
     }
   });
 
