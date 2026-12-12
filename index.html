@@ -163,6 +163,16 @@ body{background-image:linear-gradient(180deg,rgba(2,8,20,.32),rgba(2,8,18,.68)),
 .entry-grid{display:none!important}
 #unifiedEntryForm input:focus,#unifiedEntryForm select:focus{outline:2px solid #ffd34a}
 @media(max-width:650px){#unifiedEntryForm{grid-template-columns:1fr!important}#unifiedEntryForm>*{grid-column:1!important}}
+/* Animação do título ENTRADA NA LISTA por tipo de cadastro. */
+#unifiedEntryPanel h2{transition:color .2s,text-shadow .2s}
+#unifiedEntryPanel.mode-adm h2{color:#ffd23f!important;text-shadow:0 0 5px #fff1a6,0 0 12px rgba(255,194,35,.95),0 0 22px rgba(255,177,0,.7)!important;animation:unifiedAdmTitlePulse 1.15s ease-in-out infinite alternate}
+#unifiedEntryPanel.mode-player h2{color:#28baff!important;text-shadow:0 0 6px rgba(40,186,255,.9),0 0 16px rgba(0,125,255,.75)!important;animation:unifiedGroupTitlePulse 1.2s ease-in-out infinite alternate}
+#unifiedEntryPanel.mode-guest h2{color:#182230!important;text-shadow:none!important;animation:none!important}
+#unifiedEntryPanel .unified-adm-crown{display:inline-block;margin-right:7px;color:#ffd23f;-webkit-text-fill-color:#ffd23f;text-shadow:0 0 4px #fff1a6,0 0 10px rgba(255,194,35,.95),0 0 18px rgba(255,177,0,.62);animation:admCrownGlow 1.8s ease-in-out infinite alternate}
+@keyframes unifiedAdmTitlePulse{from{filter:brightness(.9);text-shadow:0 0 4px rgba(255,194,35,.65)}to{filter:brightness(1.45);text-shadow:0 0 8px #fff1a6,0 0 20px #ffc223,0 0 30px rgba(255,177,0,.85)}}
+@keyframes unifiedGroupTitlePulse{from{filter:brightness(.85);text-shadow:0 0 4px rgba(40,186,255,.55)}to{filter:brightness(1.5);text-shadow:0 0 9px #8cddff,0 0 22px #168cff,0 0 30px rgba(0,125,255,.8)}}
+@media(prefers-reduced-motion:reduce){#unifiedEntryPanel h2,#unifiedEntryPanel .unified-adm-crown{animation:none!important}}
+
 /* Cores dinâmicas do formulário único conforme o tipo de entrada. */
 #unifiedEntryPanel{transition:border-color .2s,box-shadow .2s,background .2s}
 #unifiedEntryPanel.mode-player{border-color:#168cff!important;box-shadow:0 0 0 1px rgba(22,140,255,.35),0 0 26px rgba(22,140,255,.25)!important}
@@ -212,7 +222,7 @@ ABERTURA: segunda-feira às 12:00
 
 <div id="keeperNotice" class="notice warn">⚠️ ATENÇÃO: nenhum goleiro cadastrado na lista!</div>
 <section class="panel" id="unifiedEntryPanel" style="margin:18px 0;padding:22px;border:2px solid #ffd34a;background:linear-gradient(145deg,rgba(3,16,33,.96),rgba(4,9,21,.94));">
-  <h2 style="justify-content:center;text-align:center;color:#ffd34a">⚽ ENTRADA NA LISTA</h2>
+  <h2 id="unifiedEntryHeading" style="justify-content:center;text-align:center;color:#ffd34a">⚽ ENTRADA NA LISTA</h2>
   <form id="unifiedEntryForm" style="display:grid;grid-template-columns:1fr 1fr;gap:11px">
     <select id="unifiedEntryType" aria-label="Tipo de entrada"><option value="player">Grupo</option><option value="guest">Convidado</option><option value="adm">ADM</option></select>
     <select id="unifiedEntryRole" aria-label="Posição"><option value="false">⚽ Jogador de linha</option><option value="true">🧤 Goleiro</option></select>
@@ -962,6 +972,19 @@ window.supabaseReady.then(async () => {
     const entryPanel = $('unifiedEntryPanel');
     entryPanel.classList.remove('mode-player','mode-adm','mode-guest');
     entryPanel.classList.add(mode === 'adm' ? 'mode-adm' : mode === 'guest' ? 'mode-guest' : 'mode-player');
+    const heading = $('unifiedEntryHeading');
+    heading.textContent = 'ENTRADA NA LISTA';
+    if (mode === 'adm') {
+      const crown = document.createElement('span');
+      crown.className = 'unified-adm-crown';
+      crown.textContent = '♛';
+      crown.setAttribute('aria-label', 'Administrador');
+      heading.prepend(crown);
+    } else if (mode !== 'guest') {
+      heading.textContent = 'ENTRADA NA LISTA';
+    } else {
+      heading.textContent = '⚽ ENTRADA NA LISTA';
+    }
     unifiedPin.style.display = mode === 'adm' ? 'block' : 'none';
     unifiedPin.required = mode === 'adm';
     unifiedName.placeholder = mode === 'adm' ? 'Digite o nome completo do ADM' : mode === 'guest' ? 'Nome e sobrenome do convidado' : 'Digite seu nome e sobrenome';
