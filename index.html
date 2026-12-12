@@ -805,7 +805,7 @@ window.supabaseReady.then(async () => {
     const input = event.currentTarget;
     const start = input.selectionStart;
     const end = input.selectionEnd;
-    const formatted = input.value.replace(/(^|\\s)(\\p{L})/gu, (match, separator, letter) => separator + letter.toLocaleUpperCase('pt-BR'));
+    const formatted = input.value.replace(/(^|\s)(\p{L})/gu, (match, separator, letter) => separator + letter.toLocaleUpperCase('pt-BR'));
     if (formatted !== input.value) {
       input.value = formatted;
       input.setSelectionRange(start, end);
