@@ -94,6 +94,14 @@ button.secondary:hover:not(:disabled){box-shadow:0 8px 22px rgba(0,0,0,.28);bord
 
 /* Identificação dos jogadores comuns: três primeiras letras em cor exclusiva na fila. */
 .gru-tag{display:inline-block;margin-left:8px;padding:2px 7px;border:1px solid #2587ff;border-radius:5px;background:#0757b8;color:#fff;font-size:11px;font-weight:1000;letter-spacing:1px;line-height:1.35;vertical-align:middle;text-shadow:0 1px 2px rgba(0,0,0,.65);box-shadow:0 0 8px rgba(37,135,255,.35)}
+  .guest-panel{margin:14px 0;padding:14px;background:#fff;color:#182230;border:1px solid #d7dce3;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+  .guest-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;color:#182230;font-weight:900;letter-spacing:.8px}
+  .guest-heading span{padding:3px 8px;border-radius:6px;background:#f0f2f5;color:#182230;font-size:12px}
+  .guest-form{display:flex;gap:8px;flex-wrap:wrap}
+  .guest-form input{flex:1 1 190px;min-width:0;padding:12px;border:1px solid #cbd2dc;border-radius:8px;background:#fff;color:#182230;font-size:15px}
+  .guest-form button{padding:11px 14px;border:0;border-radius:8px;background:#202b3a;color:#fff;font-weight:800}
+  .guest-help{margin:9px 0 0;color:#566171;font-size:12px}
+  .con-tag{display:inline-block;margin-left:8px;padding:2px 7px;border:1px solid #fff;border-radius:5px;background:#fff;color:#182230;font-size:11px;font-weight:1000;letter-spacing:1px;line-height:1.35;vertical-align:middle}
 @media(prefers-reduced-motion:reduce){.adm-crown{animation:none}}
 
 /* Identidade visual dos ADMs na fila: nome cromado com brilho e símbolo dourado. */
@@ -177,6 +185,7 @@ REABERTURA: segunda-feira às 12:00</div>
 <section class="entry-grid">
  <section class="panel player-panel"><h2>♟ ENTRADA <span>DE JOGADORES</span></h2>
   <form id="joinForm" class="form player-form"><div id="playerNameWrap" class="player-name-wrap"><input id="playerName" list="playerNameSuggestions" maxlength="60" minlength="2" placeholder="Digite as 3 primeiras letras do nome" autocomplete="off" required><span class="player-ball" aria-hidden="true">⚽</span><span id="playerNameStatus" class="player-name-status" aria-live="polite" aria-label="Aguardando nome completo"></span><datalist id="playerNameSuggestions"></datalist></div><select id="role"><option value="false">Jogador de linha</option><option value="true">🧤 Goleiro</option></select><button id="joinBtn" type="submit">➜ Entrar na Lista</button></form>
+  <section class="guest-panel" aria-labelledby="guestTitle"><div class="guest-heading"><strong id="guestTitle">CONVIDADOS</strong><span id="guestCount">0/5</span></div><form id="guestForm" class="guest-form"><input id="guestName" maxlength="60" minlength="5" placeholder="Nome e sobrenome do convidado" autocomplete="off" required><button id="guestBtn" type="submit">＋ Adicionar convidado</button></form><p class="guest-help">Até 5 convidados. Entram na mesma fila e contam no limite geral de 25 pessoas.</p></section>
   <div class="player-register-row"><button id="registerPlayerBtn" class="secondary" type="button">＋ Cadastrar nome no banco</button><span id="playerRegisterResult" class="player-register-result" aria-live="polite"></span></div>
   <div class="muted" style="margin-top:10px">Cadastre o nome permanentemente ou escolha um nome já cadastrado para entrar na fila.</div>
  </section>
@@ -545,7 +554,7 @@ window.supabaseReady.then(async () => {
     }
   });
 
-  async function addPlayerToQueue(name, goalkeeper = false) {
+  async function addPlayerToQueue(name, goalkeeper = false, guest = false) {
     const {data: existing, error: findError} = await db.from('pelada_players')
       .select('id').eq('normalized_name', String(name).trim().replace(/\s+/g, ' ').toLocaleLowerCase('pt-BR')).maybeSingle();
     if (findError) throw findError;
@@ -556,7 +565,7 @@ window.supabaseReady.then(async () => {
       if (insertError) throw insertError;
       playerId = newPlayer.id;
     }
-    const {error} = await db.from('pelada_queue').insert({player_id:playerId, is_goalkeeper:goalkeeper});
+    const {error} = await db.from('pelada_queue').insert({player_id:playerId, is_goalkeeper:goalkeeper, is_guest:guest});
     if (error) throw error;
   }
 
@@ -649,7 +658,7 @@ window.supabaseReady.then(async () => {
     $('queue').innerHTML = '<div class="empty">Atualizando jogadores...</div>';
     try {
       const {data, error} = await db.from('pelada_queue')
-        .select('id,is_goalkeeper,arrived_at,player:pelada_players(name)')
+        .select('id,is_goalkeeper,is_guest,arrived_at,player:pelada_players(name)')
         .order('arrived_at', {ascending:true});
       if (error) throw error;
       players = data || [];
@@ -665,7 +674,7 @@ window.supabaseReady.then(async () => {
             <div class="num">${index + 1}</div>
             <div>
               <span class="name ${isAdm(player.player?.name) ? 'adm-name' : ''}">${escapeHtml(displayPlayerName(player.player?.name))}</span>
-              ${isAdm(player.player?.name) ? '<span class="adm-crown" title="Administrador" aria-label="Administrador">♛</span><span class="adm-tag">ADM</span>' : '<span class="gru-tag" title="Jogador inscrito">GRU</span>'}
+              ${isAdm(player.player?.name) ? '<span class="adm-crown" title="Administrador" aria-label="Administrador">♛</span><span class="adm-tag">ADM</span>' : (player.is_guest ? '<span class="con-tag" title="Convidado">CON</span>' : '<span class="gru-tag" title="Jogador inscrito">GRU</span>')}
               ${isFull ? '<span class="full-lock" title="Lista cheia — inscrições comuns bloqueadas" aria-label="Lista cheia">🔒</span>' : ''}
               ${player.is_goalkeeper ? '<span class="tag">🧤 GOLEIRO</span>' : ''}
               <div class="muted">${new Intl.DateTimeFormat('pt-BR', {timeZone:'America/Fortaleza', day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'}).format(new Date(player.arrived_at))} • entrada na lista</div>
@@ -713,6 +722,36 @@ window.supabaseReady.then(async () => {
     }
   });
 
+  $('guestForm').addEventListener('submit', async event => {
+    event.preventDefault();
+    const name = $('guestName').value.trim();
+    if (!isValidFullName(name)) {
+      alert('Digite nome e sobrenome do convidado, com as iniciais maiúsculas.');
+      $('guestName').focus();
+      return;
+    }
+    if (isAdm(name)) { alert('Use a entrada exclusiva para ADMs.'); return; }
+    if (players.filter(player => player.is_guest).length >= 5) {
+      alert('O limite de 5 convidados já foi atingido.'); return;
+    }
+    if (players.length >= 25) { alert('A fila já atingiu o limite geral de 25 pessoas.'); return; }
+    if (!isOpen) { alert('A lista está fechada para manutenção. Reabre segunda-feira às 12:00.'); return; }
+    $('guestBtn').disabled = true;
+    try {
+      await addPlayerToQueue(name, false, true);
+      $('guestName').value = '';
+      await loadQueue();
+    } catch (error) {
+      const message = String(error.message || error);
+      alert(message.includes('Limite de 5 convidados') ? 'O limite de 5 convidados já foi atingido.'
+        : message.toLowerCase().includes('duplicate') ? 'Este nome já está na fila.'
+        : 'Não foi possível adicionar o convidado. ' + message);
+    } finally {
+      $('guestBtn').disabled = false;
+      await loadStatus();
+    }
+  });
+
   $('refreshBtn').addEventListener('click', loadQueue);
 
   $('pdfBtn').addEventListener('click', () => {
@@ -737,7 +776,7 @@ window.supabaseReady.then(async () => {
         const playerName = displayPlayerName(player.player?.name);
         if (isAdm(playerName)) doc.setTextColor(190, 135, 20);
         else doc.setTextColor(25, 35, 50);
-        doc.text(`${index + 1}. ${playerName}${isAdm(playerName) ? '  ADM' : ''}${player.is_goalkeeper ? ' - GOLEIRO' : ''}`, 14, y);
+        doc.text(`${index + 1}. ${playerName}${isAdm(playerName) ? '  ADM' : (player.is_guest ? '  CON' : '')}${player.is_goalkeeper ? ' - GOLEIRO' : ''}`, 14, y);
         doc.setTextColor(25, 35, 50);
         doc.text(new Intl.DateTimeFormat('pt-BR', {timeZone:'America/Fortaleza', day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'}).format(new Date(player.arrived_at)), 185, y, {align:'right'});
         y += 8;
