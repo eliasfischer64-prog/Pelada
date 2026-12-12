@@ -736,6 +736,18 @@ window.supabaseReady.then(async () => {
     }
   });
 
+  // Coloca automaticamente em maiúscula a primeira letra de cada parte do nome do convidado.
+  $('guestName').addEventListener('input', event => {
+    const input = event.currentTarget;
+    const start = input.selectionStart;
+    const end = input.selectionEnd;
+    const formatted = input.value.replace(/(^|\\s)(\\p{L})/gu, (match, separator, letter) => separator + letter.toLocaleUpperCase('pt-BR'));
+    if (formatted !== input.value) {
+      input.value = formatted;
+      input.setSelectionRange(start, end);
+    }
+  });
+
   $('guestForm').addEventListener('submit', async event => {
     event.preventDefault();
     const name = $('guestName').value.trim();
