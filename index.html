@@ -687,7 +687,7 @@ window.supabaseReady.then(async () => {
           <div class="left">
             <div class="num">${index + 1}</div>
             <div>
-              <span class="initials-tag" style="--initial-color:${initialsColorById.get(String(player.id || player.player?.id || player.player?.name || index))}" title="Identificação por iniciais">${escapeHtml(String(displayPlayerName(player.player?.name) || '').trim().split(/\s+/)[0].slice(0,3).toLocaleUpperCase('pt-BR'))}</span><span class="name ${isAdm(player.player?.name) ? 'adm-name' : ''}">${escapeHtml(displayPlayerName(player.player?.name))}</span>
+              <span class="name ${isAdm(player.player?.name) ? 'adm-name' : ''}">${escapeHtml(displayPlayerName(player.player?.name))}</span><span class="initials-tag" style="--initial-color:${initialsColorById.get(String(player.id || player.player?.id || player.player?.name || index))}" title="Identificação por iniciais">${escapeHtml(String(displayPlayerName(player.player?.name) || '').trim().split(/\s+/)[0].slice(0,3).toLocaleUpperCase('pt-BR'))}</span>
               ${isAdm(player.player?.name) ? '<span class="adm-crown" title="Administrador" aria-label="Administrador">♛</span><span class="adm-tag">ADM</span>' : (player.is_guest ? '<span class="con-tag" title="Convidado">CON</span>' : '<span class="gru-tag" title="Jogador inscrito">GRU</span>')}
               ${isFull ? '<span class="full-lock" title="Lista cheia — inscrições comuns bloqueadas" aria-label="Lista cheia">🔒</span>' : ''}
               ${player.is_goalkeeper ? '<span class="tag">🧤 GOLEIRO</span>' : ''}
