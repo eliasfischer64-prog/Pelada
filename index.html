@@ -181,7 +181,7 @@ body{background-image:linear-gradient(180deg,rgba(2,8,20,.32),rgba(2,8,18,.68)),
  <div id="scheduleMessage" class="countdown-foot">ABERTURA: segunda-feira às 12:00
 ENCERRAMENTO: domingo às 23:57
 LIMPEZA AUTOMÁTICA: segunda-feira às 00:00
-REABERTURA: segunda-feira às 12:00</div>
+</div>
 </section>
 <div id="statusNotice" class="notice status-banner">Carregando conexão com o banco de dados...</div>
 <div id="keeperNotice" class="notice warn">⚠️ ATENÇÃO: nenhum goleiro cadastrado na lista!</div>
@@ -348,7 +348,7 @@ window.supabaseReady.then(async () => {
       label = 'TEMPO RESTANTE ATÉ DOMINGO ' + scheduleDateLabel(closingSunday) + ' ÀS 23:57';
     } else {
       target = fortalezaTarget(reopeningMonday, 12);
-      label = 'TEMPO ATÉ A REABERTURA — SEGUNDA-FEIRA ' + scheduleDateLabel(reopeningMonday) + ' ÀS 12:00';
+      label = 'TEMPO ATÉ A ABERTURA AUTOMÁTICA — SEGUNDA-FEIRA ' + scheduleDateLabel(reopeningMonday) + ' ÀS 12:00';
     }
     const totalSeconds = Math.max(0, Math.floor((target.getTime() - now.getTime()) / 1000));
     const values = [Math.floor(totalSeconds/86400), Math.floor((totalSeconds%86400)/3600), Math.floor((totalSeconds%3600)/60), totalSeconds%60];
@@ -357,7 +357,6 @@ window.supabaseReady.then(async () => {
     $('scheduleMessage').textContent = [
       'ABERTURA: segunda-feira ' + scheduleDateLabel(openingMonday) + ' às 12:00',
       'LIMPEZA AUTOMÁTICA: segunda-feira ' + scheduleDateLabel(cleanupMonday) + ' às 00:00',
-      'REABERTURA: segunda-feira ' + scheduleDateLabel(reopeningMonday) + ' às 12:00',
       'ENCERRAMENTO: domingo ' + scheduleDateLabel(closingSunday) + ' às 23:57'
     ].join(String.fromCharCode(10));
   }
@@ -723,7 +722,7 @@ window.supabaseReady.then(async () => {
       $('keepers').textContent = `${keepers}/4`;
       $('statusNotice').className = 'notice status-banner ' + (isOpen ? 'good' : 'closed');
       $('statusNotice').textContent = !isOpen
-        ? '🔒 LISTA FECHADA PARA MANUTENÇÃO. Reabre segunda-feira às 12:00.'
+        ? '🔒 LISTA FECHADA PARA MANUTENÇÃO. Abertura automática segunda-feira às 12:00.'
         : '🟢 LISTA ABERTA PARA INSCRIÇÃO.';
       $('headlineStatus').textContent = !isOpen ? 'LISTA FECHADA PARA MANUTENÇÃO' : 'LISTA ABERTA PARA INSCRIÇÃO';
       $('headlineStatus').style.color = !isOpen ? '#ffaaaa' : '#8af0ba';
@@ -815,7 +814,7 @@ window.supabaseReady.then(async () => {
     } catch (error) {
       const message = String(error.message || error);
       alert(message.includes('Limite de 4 goleiros') ? 'O limite de 4 goleiros já foi atingido.'
-        : message.includes('fechada') ? 'A lista está fechada para manutenção. Reabre segunda-feira às 12:00.'
+        : message.includes('fechada') ? 'A lista está fechada para manutenção. Abertura automática segunda-feira às 12:00.'
         : message.toLowerCase().includes('duplicate') ? 'Este jogador já está na lista.'
         : 'Não foi possível adicionar. Verifique a conexão e tente novamente. Detalhe: ' + message);
     } finally {
