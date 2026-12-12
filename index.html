@@ -500,9 +500,13 @@ window.supabaseReady.then(async () => {
   function hasFirstAndLastName(value) {
     const parts = String(value || '').trim().split(/\s+/).filter(Boolean);
     if (parts.length < 2) return false;
-    const firstNameLetters = (parts[0].match(/[\p{L}]/gu) || []).length;
-    const surnameLetters = (parts[parts.length - 1].match(/[\p{L}]/gu) || []).length;
-    return firstNameLetters >= 1 && surnameLetters >= 2;
+    // Aceita apenas partes formadas por letras, com hífen ou apóstrofo entre letras.
+    // Assim, números, emojis, símbolos e palavras como apelidos com pontuação são recusados.
+    const validNamePart = part => /^\p{L}+(?:['’\-]\p{L}+)*$/u.test(part);
+    if (!parts.every(validNamePart)) return false;
+    const firstNameLetters = (parts[0].match(/\p{L}/gu) || []).length;
+    const surnameLetters = (parts[parts.length - 1].match(/\p{L}/gu) || []).length;
+    return firstNameLetters >= 2 && surnameLetters >= 2;
   }
 
   // Exige inicial maiúscula no primeiro nome e no sobrenome.
