@@ -255,8 +255,12 @@ window.supabaseReady.then(async () => {
     const holidays=annualHolidays(parts.year);
     const today=holidays.find(item=>item.date.getUTCFullYear()*10000+(item.date.getUTCMonth()+1)*100+item.date.getUTCDate()===todayKey);
     $('todayHoliday').textContent = today ? '🎉 Hoje: '+today.name+' — '+today.type : 'Hoje não há feriado nacional, estadual ou municipal.';
-    const next=holidays.find(item=>item.date.getTime()>Date.UTC(parts.year,parts.month-1,parts.day));
-    $('nextHoliday').textContent = next ? 'Próximo feriado: '+new Intl.DateTimeFormat('pt-BR',{day:'2-digit',month:'long'}).format(next.date)+' — '+next.name : 'Calendário de feriados do próximo ano será atualizado quando divulgado.';
+    const todayUtc = Date.UTC(parts.year, parts.month - 1, parts.day);
+    const next = [...holidays, ...annualHolidays(parts.year + 1)]
+      .find(item => item.date.getTime() > todayUtc);
+    $('nextHoliday').textContent = next
+      ? 'Próximo feriado: ' + new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Fortaleza',day:'2-digit',month:'long',year:'numeric'}).format(next.date) + ' — ' + next.name
+      : 'Próximo feriado ainda não cadastrado.';
   }
   setInterval(updateClock, 1000);
   updateClock();
@@ -267,32 +271,45 @@ window.supabaseReady.then(async () => {
     return {year:Number(values.year), month:Number(values.month), day:Number(values.day), hour:Number(values.hour), minute:Number(values.minute), second:Number(values.second)};
   }
   function fortalezaTarget(parts, hour, minute = 0) {
-    // Natal/RN permanece em UTC-3; converte o horário local-alvo para um instante UTC.
+    // Natal/RN usa America/Fortaleza; converte o horário local para UTC.
     return new Date(Date.UTC(parts.year, parts.month - 1, parts.day, hour + 3, minute, 0));
+  }
+  function shiftLocalDate(date, days) {
+    const shifted = new Date(Date.UTC(date.year, date.month - 1, date.day + days, 12));
+    return {year:shifted.getUTCFullYear(), month:shifted.getUTCMonth()+1, day:shifted.getUTCDate()};
+  }
+  function scheduleDateLabel(date) {
+    return new Intl.DateTimeFormat('pt-BR', {timeZone:'UTC', day:'2-digit', month:'2-digit', year:'numeric'})
+      .format(new Date(Date.UTC(date.year, date.month - 1, date.day, 12)));
   }
   function updateCountdown() {
     const now = new Date();
     const local = fortalezaParts(now);
-    const localMidnightUtc = Date.UTC(local.year, local.month - 1, local.day, 3, 0, 0);
-    const weekday = new Date(localMidnightUtc).getUTCDay();
+    const weekday = new Date(Date.UTC(local.year, local.month - 1, local.day, 12)).getUTCDay();
+    const daysSinceMonday = (weekday + 6) % 7;
+    let openingMonday = shiftLocalDate(local, -daysSinceMonday);
+    if (!isOpen && weekday === 0) openingMonday = shiftLocalDate(openingMonday, 7);
+    const closingSunday = shiftLocalDate(openingMonday, 6);
+    const cleanupMonday = shiftLocalDate(openingMonday, 7);
+    const reopeningMonday = cleanupMonday;
     let target;
     let label;
     if (isOpen) {
-      const daysUntilSunday = 7 - weekday;
-      const sunday = new Date(localMidnightUtc + daysUntilSunday * 86400000);
-      target = fortalezaTarget({year:sunday.getUTCFullYear(), month:sunday.getUTCMonth()+1, day:sunday.getUTCDate()}, 23, 58);
-      label = 'TEMPO RESTANTE ATÉ DOMINGO ÀS 23:58';
+      target = fortalezaTarget(closingSunday, 23, 58);
+      label = 'TEMPO RESTANTE ATÉ DOMINGO ' + scheduleDateLabel(closingSunday) + ' ÀS 23:58';
     } else {
-      const addDays = weekday === 0 ? 1 : 0;
-      const monday = new Date(localMidnightUtc + addDays * 86400000);
-      target = fortalezaTarget({year:monday.getUTCFullYear(), month:monday.getUTCMonth()+1, day:monday.getUTCDate()}, 12);
-      label = 'TEMPO ATÉ A REABERTURA — SEGUNDA-FEIRA ÀS 12:00';
+      target = fortalezaTarget(reopeningMonday, 12);
+      label = 'TEMPO ATÉ A REABERTURA — SEGUNDA-FEIRA ' + scheduleDateLabel(reopeningMonday) + ' ÀS 12:00';
     }
     const totalSeconds = Math.max(0, Math.floor((target.getTime() - now.getTime()) / 1000));
     const values = [Math.floor(totalSeconds/86400), Math.floor((totalSeconds%86400)/3600), Math.floor((totalSeconds%3600)/60), totalSeconds%60];
     ['cdDays','cdHours','cdMinutes','cdSeconds'].forEach((id,index) => { $(id).textContent = String(values[index]).padStart(2,'0'); });
     $('countdownLabel').textContent = label;
-    $('scheduleMessage').textContent = 'ABERTURA: segunda-feira às 12:00\nENCERRAMENTO: domingo às 23:58\nLIMPEZA AUTOMÁTICA: segunda-feira às 00:00\nREABERTURA: segunda-feira às 12:00';
+    $('scheduleMessage').textContent =
+      'ABERTURA: segunda-feira ' + scheduleDateLabel(openingMonday) + ' às 12:00\\n' +
+      'ENCERRAMENTO: domingo ' + scheduleDateLabel(closingSunday) + ' às 23:58\\n' +
+      'LIMPEZA AUTOMÁTICA: segunda-feira ' + scheduleDateLabel(cleanupMonday) + ' às 00:00\\n' +
+      'REABERTURA: segunda-feira ' + scheduleDateLabel(reopeningMonday) + ' às 12:00';
   }
   setInterval(updateCountdown, 1000);
   updateCountdown();
