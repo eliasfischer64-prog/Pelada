@@ -194,7 +194,13 @@ body{background-image:linear-gradient(180deg,rgba(2,8,20,.32),rgba(2,8,18,.68)),
 .unified-adm-name-wrap{position:relative;grid-column:1/-1;min-width:0}.unified-adm-name-wrap input{width:100%;padding-right:48px}.unified-adm-name-status{display:none;position:absolute;right:14px;top:50%;transform:translateY(-50%);width:27px;height:27px;align-items:center;justify-content:center;border-radius:50%;font-size:20px;font-weight:1000;line-height:1;color:#087b35;background:#d9ffe5;border:1px solid #20b65a;pointer-events:none;box-shadow:0 0 10px rgba(32,182,90,.35)}.unified-adm-name-status.show{display:flex}#unifiedEntryPanel.mode-adm .unified-adm-name-status.show{color:#087b35}
 
 #unifiedEntryPanel{position:relative;isolation:isolate;overflow:hidden}
-#unifiedEntryPanel>*:not(.adm-coins):not(.group-smurfs):not(.guest-chess){position:relative;z-index:1}
+#unifiedEntryPanel>*:not(.adm-coins):not(.group-smurfs):not(.guest-chess):not(.guest-cards){position:relative;z-index:1}
+.guest-cards{display:none;position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+#unifiedEntryPanel.mode-guest .guest-cards{display:block}
+.guest-cards span{position:absolute;bottom:-48px;color:#000!important;font-size:clamp(28px,5vw,42px);font-weight:1000;line-height:1;text-shadow:0 1px 2px rgba(255,255,255,.9);animation:guestCardsRise 6s ease-in-out infinite}
+.guest-cards span:nth-child(1){left:5%;animation-delay:-.6s}.guest-cards span:nth-child(2){left:18%;animation-delay:-3.2s}.guest-cards span:nth-child(3){left:31%;animation-delay:-1.7s}.guest-cards span:nth-child(4){left:45%;animation-delay:-4.5s}.guest-cards span:nth-child(5){left:59%;animation-delay:-2.4s}.guest-cards span:nth-child(6){left:73%;animation-delay:-5.1s}.guest-cards span:nth-child(7){left:86%;animation-delay:-1.1s}.guest-cards span:nth-child(8){left:96%;animation-delay:-3.8s}
+@keyframes guestCardsRise{0%{transform:translateY(0) rotate(-12deg) scale(.7);opacity:0}15%{opacity:.95}50%{transform:translateY(-105px) rotate(12deg) scale(1);opacity:1}85%{opacity:.75}100%{transform:translateY(-235px) rotate(-8deg) scale(.8);opacity:0}}
+@media(prefers-reduced-motion:reduce){.guest-cards span{animation:none;opacity:.5;bottom:8px}}
 .guest-chess{display:none;position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:repeating-conic-gradient(rgba(0,0,0,.13) 0% 25%,rgba(255,255,255,.10) 0% 50%) 50% / 34px 34px}
 #unifiedEntryPanel.mode-guest{border:2px solid #fff!important;background:repeating-conic-gradient(rgba(0,0,0,.12) 0% 25%,rgba(255,255,255,.14) 0% 50%) 50% / 38px 38px,#f4f4f4!important;box-shadow:0 0 0 2px rgba(0,0,0,.45),0 0 28px rgba(255,255,255,.22),inset 0 0 24px rgba(0,0,0,.18)!important;color:#111!important}
 #unifiedEntryPanel.mode-guest .guest-chess{display:block}
@@ -255,6 +261,7 @@ ABERTURA: segunda-feira às 12:00
 <section class="panel" id="unifiedEntryPanel" style="margin:18px 0;padding:22px;border:2px solid #ffd34a;background:linear-gradient(145deg,rgba(3,16,33,.96),rgba(4,9,21,.94));">
   <div class="adm-coins" aria-hidden="true"><span>🪙</span><span>🪙</span><span>🪙</span><span>🪙</span><span>🪙</span><span>🪙</span><span>🪙</span></div>
   <div class="group-smurfs" aria-hidden="true"><span>🧞‍♂️</span><span>🧞</span><span>🧞‍♂️</span><span>🧞</span><span>🧞‍♂️</span><span>🧞</span><span>🧞‍♂️</span></div>
+  <div class="guest-cards" aria-hidden="true"><span>♠</span><span>♥</span><span>♣</span><span>♦</span><span>♠</span><span>♣</span><span>♥</span><span>♦</span></div>
   <div class="guest-chess" aria-hidden="true"><span>♟</span><span>♞</span><span>♜</span><span>♛</span><span>♚</span><span>♝</span><span>♟</span><span>♞</span></div>
   <h2 id="unifiedEntryHeading" style="justify-content:center;text-align:center;color:#ffd34a">⚽ ENTRADA NA LISTA</h2>
   <form id="unifiedEntryForm" style="display:grid;grid-template-columns:1fr 1fr;gap:11px">
