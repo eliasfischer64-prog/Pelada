@@ -245,6 +245,55 @@ body{background-image:linear-gradient(180deg,rgba(2,8,20,.32),rgba(2,8,18,.68)),
 .adm-coins span:nth-child(1){left:7%;animation-delay:-.4s}.adm-coins span:nth-child(2){left:22%;animation-delay:-3.1s;font-size:25px}.adm-coins span:nth-child(3){left:39%;animation-delay:-1.7s}.adm-coins span:nth-child(4){left:58%;animation-delay:-4s;font-size:27px}.adm-coins span:nth-child(5){left:73%;animation-delay:-2.4s}.adm-coins span:nth-child(6){left:88%;animation-delay:-.9s;font-size:24px}.adm-coins span:nth-child(7){left:49%;animation-delay:-3.7s;font-size:22px}
 @keyframes admCoinRise{0%{transform:translateY(0) rotateY(0deg) rotate(0deg);opacity:0}12%{opacity:.95}50%{transform:translateY(-115px) rotateY(540deg) rotate(12deg);opacity:.9}88%{opacity:.75}100%{transform:translateY(-250px) rotateY(1080deg) rotate(-12deg);opacity:0}}
 @media(prefers-reduced-motion:reduce){.adm-coins span{animation:none;opacity:.45;bottom:8px}}
+
+/* Identidade de Saída de Jogadores: vermelho neon e símbolos/cartões subindo. */
+#unifiedEntryPanel.mode-exit{
+  border:2px solid #ff263f!important;
+  background:radial-gradient(ellipse at center,rgba(105,0,14,.38),rgba(24,4,13,.97) 74%)!important;
+  box-shadow:0 0 0 2px rgba(255,38,63,.28),0 0 14px #ff263f,0 0 32px rgba(255,20,50,.58),inset 0 0 28px rgba(255,20,50,.16)!important;
+  animation:exitPanelPulse 1s ease-in-out infinite alternate;
+}
+#unifiedEntryPanel.mode-exit h2{
+  color:#ff3048!important;
+  text-shadow:0 0 5px #fff,0 0 12px #ff1e3c,0 0 24px #ff001f!important;
+  animation:exitTitlePulse .8s steps(2,end) infinite;
+}
+#unifiedEntryPanel.mode-exit #unifiedEntryType,
+#unifiedEntryPanel.mode-exit #unifiedEntryName,
+#unifiedEntryPanel.mode-exit #unifiedExitTarget,
+#unifiedEntryPanel.mode-exit #unifiedEntryPin{
+  border:2px solid #ff4055!important;
+  color:#a9001c!important;
+  background:#fff5f6!important;
+  box-shadow:0 0 9px rgba(255,25,55,.42),inset 0 0 0 1px rgba(255,25,55,.12)!important;
+}
+#unifiedEntryPanel.mode-exit #unifiedEntryBtn{
+  color:#fff!important;
+  border:2px solid #ff9aa5!important;
+  background:linear-gradient(120deg,#65000f,#e60025 35%,#ff4258 55%,#9d001b)!important;
+  box-shadow:0 0 9px #ff263f,0 0 22px rgba(255,20,50,.75)!important;
+  text-shadow:0 0 6px #fff;
+  animation:exitButtonPulse .75s ease-in-out infinite alternate;
+}
+.exit-effects{display:none;position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+#unifiedEntryPanel.mode-exit .exit-effects{display:block}
+.exit-effects span{position:absolute;bottom:-48px;color:#ff1838;font-size:clamp(25px,4.5vw,40px);font-weight:1000;line-height:1;text-shadow:0 0 5px #fff,0 0 12px #ff001f,0 0 22px #ff001f;filter:drop-shadow(0 0 7px rgba(255,0,35,.9));animation:exitSymbolsRise 5.8s ease-in-out infinite}
+.exit-effects span:nth-child(1){left:4%;animation-delay:-.5s}
+.exit-effects span:nth-child(2){left:14%;animation-delay:-3.4s;font-size:34px}
+.exit-effects span:nth-child(3){left:25%;animation-delay:-1.7s}
+.exit-effects span:nth-child(4){left:36%;animation-delay:-4.5s;font-size:29px}
+.exit-effects span:nth-child(5){left:48%;animation-delay:-2.5s}
+.exit-effects span:nth-child(6){left:59%;animation-delay:-5.1s;font-size:36px}
+.exit-effects span:nth-child(7){left:70%;animation-delay:-1.2s}
+.exit-effects span:nth-child(8){left:81%;animation-delay:-3.8s;font-size:30px}
+.exit-effects span:nth-child(9){left:91%;animation-delay:-2.1s}
+.exit-effects span:nth-child(10){left:97%;animation-delay:-4.8s;font-size:27px}
+@keyframes exitSymbolsRise{0%{transform:translateY(0) rotate(-15deg) scale(.65);opacity:0}14%{opacity:.95}52%{transform:translateY(-112px) rotate(16deg) scale(1);opacity:1}86%{opacity:.7}100%{transform:translateY(-245px) rotate(-12deg) scale(.8);opacity:0}}
+@keyframes exitPanelPulse{from{filter:brightness(.9)}to{filter:brightness(1.2)}}
+@keyframes exitTitlePulse{0%,100%{opacity:1;filter:brightness(1)}50%{opacity:.78;filter:brightness(1.7)}}
+@keyframes exitButtonPulse{from{filter:brightness(.85)}to{filter:brightness(1.35)}}
+@media(prefers-reduced-motion:reduce){#unifiedEntryPanel.mode-exit,#unifiedEntryPanel.mode-exit h2,#unifiedEntryPanel.mode-exit #unifiedEntryBtn{animation:none!important}.exit-effects span{animation:none;opacity:.5;bottom:8px}}
+
 </style>
 </head>
 <body><main class="site-shell">
@@ -281,6 +330,7 @@ ABERTURA: segunda-feira às 12:00
   <div class="group-smurfs" aria-hidden="true"><span>🧞‍♂️</span><span>🧞</span><span>🧞‍♂️</span><span>🧞</span><span>🧞‍♂️</span><span>🧞</span><span>🧞‍♂️</span></div>
   <div class="guest-cards" aria-hidden="true"><span>♠</span><span>♥</span><span>♣</span><span>♦</span><span>♠</span><span>♣</span><span>♥</span><span>♦</span></div>
   <div class="guest-chess" aria-hidden="true"><span>♟</span><span>♞</span><span>♜</span><span>♛</span><span>♚</span><span>♝</span><span>♟</span><span>♞</span></div>
+  <div class="exit-effects" aria-hidden="true"><span>✕</span><span>🟥</span><span>✖</span><span>🟥</span><span>✕</span><span>🟥</span><span>✖</span><span>🟥</span><span>✕</span><span>🟥</span></div>
   <h2 id="unifiedEntryHeading" style="justify-content:center;text-align:center;color:#ffd34a">⚽ ENTRADA NA LISTA</h2>
   <form id="unifiedEntryForm" style="display:grid;grid-template-columns:1fr 1fr;gap:11px">
     <select id="unifiedEntryType" aria-label="Tipo de entrada"><option value="player">Grupo</option><option value="guest">Convidado</option><option value="adm">ADM</option><option value="exit">Saída de Jogador</option></select>
