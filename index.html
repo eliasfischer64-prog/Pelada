@@ -634,6 +634,16 @@ window.supabaseReady.then(async () => {
     }
   });
 
+  function isProhibitedNameError(error) {
+    const message = String(error?.message || error || '').toLocaleLowerCase('pt-BR');
+    return message.includes('nome contém palavra de fruta, objeto ou parte do corpo')
+      || message.includes('nome fictício')
+      || message.includes('nome ficticio')
+      || message.includes('nome inapropriado');
+  }
+
+  const prohibitedNameNotice = 'Nome contém termo fictício e inapropriado. Cadastro não permitido. Utilize seu nome verdadeiro.';
+
   async function addPlayerToQueue(name, goalkeeper = false, guest = false) {
     const {data: existing, error: findError} = await db.from('pelada_players')
       .select('id').eq('normalized_name', String(name).trim().replace(/\s+/g, ' ').toLocaleLowerCase('pt-BR')).maybeSingle();
@@ -691,9 +701,10 @@ window.supabaseReady.then(async () => {
       await loadQueue();
     } catch (error) {
       result.className = 'adm-result error';
-      result.textContent = String(error.message || '').includes('Limite de 4 goleiros')
-        ? 'O limite de 4 goleiros já foi atingido.'
-        : (error.message || 'Não foi possível adicionar o ADM. Tente novamente.');
+      result.textContent = isProhibitedNameError(error) ? prohibitedNameNotice
+        : String(error.message || '').includes('Limite de 4 goleiros')
+          ? 'O limite de 4 goleiros já foi atingido.'
+          : (error.message || 'Não foi possível adicionar o ADM. Tente novamente.');
     } finally {
       $('admJoinBtn').disabled = false;
       await loadStatus();
@@ -826,10 +837,11 @@ window.supabaseReady.then(async () => {
       await loadQueue();
     } catch (error) {
       const message = String(error.message || error);
-      alert(message.includes('Limite de 4 goleiros') ? 'O limite de 4 goleiros já foi atingido.'
+      alert(isProhibitedNameError(error) ? prohibitedNameNotice
+        : message.includes('Limite de 4 goleiros') ? 'O limite de 4 goleiros já foi atingido.'
         : message.includes('fechada') ? 'A lista está fechada para manutenção. Abertura automática segunda-feira às 12:00.'
         : message.toLowerCase().includes('duplicate') ? 'Este jogador já está na lista.'
-        : 'Não foi possível adicionar. Verifique a conexão e tente novamente. Detalhe: ' + message);
+        : 'Não foi possível adicionar. Verifique a conexão e tente novamente.');
     } finally {
       await loadStatus();
     }
@@ -873,10 +885,11 @@ window.supabaseReady.then(async () => {
       await loadQueue();
     } catch (error) {
       const message = String(error.message || error);
-      alert(message.includes('Limite de 4 goleiros') ? 'O limite de 4 goleiros já foi atingido.'
+      alert(isProhibitedNameError(error) ? prohibitedNameNotice
+        : message.includes('Limite de 4 goleiros') ? 'O limite de 4 goleiros já foi atingido.'
         : message.includes('Limite de 5 convidados') ? 'O limite de 5 convidados já foi atingido.'
         : message.toLowerCase().includes('duplicate') ? 'Este nome já está na fila.'
-        : 'Não foi possível adicionar o convidado. ' + message);
+        : 'Não foi possível adicionar o convidado. Verifique a conexão e tente novamente.');
     } finally {
       $('guestBtn').disabled = false;
       await loadStatus();
