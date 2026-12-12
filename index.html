@@ -213,7 +213,7 @@ ABERTURA: segunda-feira às 12:00
  <div class="card"><div class="muted">🧤 Goleiros</div><div class="metric" id="keepers">0</div></div>
  <div class="card"><div class="muted">📊 Última lista fechada</div><div class="metric" id="weeklyClosedCount">—</div><div class="muted" id="weeklyClosedLabel">Aguardando fechamento semanal</div></div>
 </section>
-<section class="panel queue-panel"><h2>📋 LISTA ATUAL</h2><div class="notice warn">📢 Para retirar seu nome da lista, solicite ao ADM Lins Fischer.</div><div class="actions" style="margin-bottom:14px"><button class="secondary" id="pdfBtn">Baixar lista em PDF</button><button class="secondary" id="refreshBtn">Atualizar lista</button></div><div id="queue" class="list"><div class="empty">Carregando jogadores...</div></div></section>
+<section class="panel queue-panel"><h2>📋 LISTA ATUAL</h2><div class="notice warn">📢 Para retirar seu nome da lista, solicite ao ADM Lins Fischer.</div><div class="actions" style="margin-bottom:14px"><button class="secondary" id="pdfBtn">Baixar lista em PDF</button><button class="secondary" id="refreshBtn">Atualizar lista</button><button class="secondary" id="pushBtn" type="button">Ativar notificações</button></div><div id="queue" class="list"><div class="empty">Carregando jogadores...</div></div></section>
 <div class="foot">Bora pra Pelada! • Esporte é vida! • Lista compartilhada e sincronizada pelo banco de dados • quantidade de participantes sem limite geral</div>
 </main>
 <script>
@@ -223,6 +223,64 @@ window.supabaseReady.then(async () => {
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   let players = [], isOpen = false;
   const $ = id => document.getElementById(id);
+
+  const PUSH_ENDPOINT = SUPABASE_URL + '/functions/v1/pelada-push';
+  function base64UrlToBytes(base64String) {
+    const padding = '='.repeat((4 - base64String.length % 4) % 4);
+    const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+    const raw = atob(base64);
+    return Uint8Array.from([...raw].map(char => char.charCodeAt(0)));
+  }
+  async function activatePushNotifications() {
+    const button = $('pushBtn');
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+      alert('Este navegador não oferece suporte a notificações push. Atualize o Chrome e tente novamente.');
+      return;
+    }
+    if (!window.isSecureContext) {
+      alert('As notificações exigem que o site seja aberto pelo endereço HTTPS oficial.');
+      return;
+    }
+    button.disabled = true;
+    const originalText = button.textContent;
+    button.textContent = 'Ativando...';
+    try {
+      const permission = await Notification.requestPermission();
+      if (permission !== 'granted') throw new Error('Permissão de notificações não concedida.');
+      const registration = await navigator.serviceWorker.register('/sw.js');
+      await navigator.serviceWorker.ready;
+      const keyResponse = await fetch(PUSH_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'get-public-key' })
+      });
+      const keyData = await keyResponse.json();
+      if (!keyResponse.ok || !keyData.publicKey) throw new Error(keyData.error || 'Chave pública de notificações indisponível.');
+      let subscription = await registration.pushManager.getSubscription();
+      if (!subscription) {
+        subscription = await registration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: base64UrlToBytes(keyData.publicKey)
+        });
+      }
+      const saveResponse = await fetch(PUSH_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'subscribe', subscription: subscription.toJSON() })
+      });
+      const saveData = await saveResponse.json();
+      if (!saveResponse.ok || !saveData.ok) throw new Error(saveData.error || 'Não foi possível salvar este celular.');
+      button.textContent = 'Notificações ativadas';
+      alert('Pronto! Este celular está inscrito para receber avisos de novas inscrições.');
+    } catch (error) {
+      button.textContent = originalText;
+      alert(error?.message || 'Não foi possível ativar as notificações.');
+      console.error('Erro ao ativar push:', error);
+    } finally {
+      button.disabled = false;
+    }
+  }
+  $('pushBtn')?.addEventListener('click', activatePushNotifications);
 
   function updateClock() {
     const now = new Date();
