@@ -720,7 +720,7 @@ window.supabaseReady.then(async () => {
       const count = Number(status.player_count || 0);
       const keepers = Number(status.goalkeeper_count || 0);
       $('count').textContent = String(count);
-      $('keepers').textContent = keepers;
+      $('keepers').textContent = `${keepers}/4`;
       $('statusNotice').className = 'notice status-banner ' + (isOpen ? 'good' : 'closed');
       $('statusNotice').textContent = !isOpen
         ? '🔒 LISTA FECHADA PARA MANUTENÇÃO. Reabre segunda-feira às 12:00.'
