@@ -506,20 +506,22 @@ window.supabaseReady.then(async () => {
     const weekday = new Date(Date.UTC(local.year, local.month - 1, local.day, 12)).getUTCDay();
     const daysSinceMonday = (weekday + 6) % 7;
     let openingMonday = shiftLocalDate(local, -daysSinceMonday);
-    if (!isOpen && weekday === 0) openingMonday = shiftLocalDate(openingMonday, 1);
-    const closingSunday = shiftLocalDate(openingMonday, 6);
-    const cleanupSunday = closingSunday;
-    const openingTarget = fortalezaTarget(openingMonday, 12);
-    const cleanupTarget = fortalezaTarget(cleanupSunday, 12);
-    const closingTarget = fortalezaTarget(closingSunday, 11, 50);
+    if (!isOpen && (weekday === 0 || weekday === 6 || (weekday >= 2 && weekday <= 5))) {
+      openingMonday = shiftLocalDate(openingMonday, 7);
+    }
+    const closingSaturday = shiftLocalDate(openingMonday, 5);
+    const cleanupSunday = shiftLocalDate(openingMonday, 6);
+    const openingTarget = fortalezaTarget(openingMonday, 9);
+    const closingTarget = fortalezaTarget(closingSaturday, 21);
+    const cleanupTarget = fortalezaTarget(cleanupSunday, 0);
     let target;
     let label;
     if (isOpen) {
       target = closingTarget;
-      label = 'TEMPO RESTANTE ATÉ DOMINGO ' + scheduleDateLabel(closingSunday) + ' ÀS 11:50';
+      label = 'TEMPO RESTANTE ATÉ SÁBADO ' + scheduleDateLabel(closingSaturday) + ' ÀS 21:00';
     } else {
       target = openingTarget;
-      label = 'TEMPO ATÉ A ABERTURA AUTOMÁTICA — SEGUNDA-FEIRA ' + scheduleDateLabel(openingMonday) + ' ÀS 12:00';
+      label = 'TEMPO ATÉ A ABERTURA AUTOMÁTICA — SEGUNDA-FEIRA ' + scheduleDateLabel(openingMonday) + ' ÀS 09:00';
     }
     function liveRemaining(eventTarget) {
       const seconds = Math.floor((eventTarget.getTime() - now.getTime()) / 1000);
@@ -535,9 +537,9 @@ window.supabaseReady.then(async () => {
     ['cdDays','cdHours','cdMinutes','cdSeconds'].forEach((id,index) => { $(id).textContent = String(values[index]).padStart(2,'0'); });
     $('countdownLabel').textContent = label;
     $('scheduleMessage').textContent = [
-      'ENCERRAMENTO: domingo ' + scheduleDateLabel(closingSunday) + ' às 23:57 • ' + liveRemaining(closingTarget),
-      'LIMPEZA AUTOMÁTICA: domingo ' + scheduleDateLabel(cleanupSunday) + ' às 12:00 • ' + liveRemaining(cleanupTarget),
-      'ABERTURA: segunda-feira ' + scheduleDateLabel(openingMonday) + ' às 12:00 • ' + liveRemaining(openingTarget)
+      'ENCERRAMENTO: sábado ' + scheduleDateLabel(closingSaturday) + ' às 21:00 • ' + liveRemaining(closingTarget),
+      'LIMPEZA AUTOMÁTICA: domingo ' + scheduleDateLabel(cleanupSunday) + ' às 00:00 • ' + liveRemaining(cleanupTarget),
+      'ABERTURA: segunda-feira ' + scheduleDateLabel(openingMonday) + ' às 09:00 • ' + liveRemaining(openingTarget)
     ].join(String.fromCharCode(10));
   }
   setInterval(updateCountdown, 1000);
@@ -926,7 +928,7 @@ window.supabaseReady.then(async () => {
       $('keepers').textContent = `${keepers}/4`;
       $('statusNotice').className = 'notice status-banner ' + (isOpen ? 'good' : 'closed');
       $('statusNotice').textContent = !isOpen
-        ? '🔒 LISTA FECHADA PARA MANUTENÇÃO. Abertura automática segunda-feira às 12:00.'
+        ? '🔒 LISTA FECHADA PARA MANUTENÇÃO. Abertura automática segunda-feira às 09:00.'
         : '🟢 LISTA ABERTA PARA INSCRIÇÃO.';
       $('headlineStatus').textContent = !isOpen ? 'LISTA FECHADA PARA MANUTENÇÃO' : 'LISTA ABERTA PARA INSCRIÇÃO';
       $('headlineStatus').style.color = !isOpen ? '#ffaaaa' : '#8af0ba';
@@ -1026,7 +1028,7 @@ window.supabaseReady.then(async () => {
       const message = String(error.message || error);
       alert(message === prohibitedNameNotice || isProhibitedNameError(error) ? prohibitedNameNotice
         : message.includes('Limite de 4 goleiros') ? 'O limite de 4 goleiros já foi atingido.'
-        : message.includes('fechada') ? 'A lista está fechada para manutenção. Abertura automática segunda-feira às 12:00.'
+        : message.includes('fechada') ? 'A lista está fechada para manutenção. Abertura automática segunda-feira às 09:00.'
         : message.toLowerCase().includes('duplicate') ? 'Este jogador já está na lista.'
         : 'Não foi possível adicionar. Verifique a conexão e tente novamente.');
     } finally {
@@ -1060,7 +1062,7 @@ window.supabaseReady.then(async () => {
       alert('O limite de 4 goleiros já foi atingido.');
       return;
     }
-    if (!isOpen) { alert('A lista está fechada para manutenção. Reabre segunda-feira às 12:00.'); return; }
+    if (!isOpen) { alert('A lista está fechada para manutenção. Reabre segunda-feira às 09:00.'); return; }
     $('guestBtn').disabled = true;
     try {
       await addPlayerToQueue(name, goalkeeper, true);
