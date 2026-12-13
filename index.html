@@ -1222,12 +1222,20 @@ window.supabaseReady.then(async () => {
       ? submittedAction
       : (pendingUnifiedAction || 'add');
     pendingUnifiedAction = null;
+    const groupQueueSelect = $('unifiedGroupQueueSelect');
     const selectedGroupName = mode === 'player' && requestedAction === 'remove'
-      ? $('unifiedGroupQueueSelect').value
+      ? groupQueueSelect.value
       : '';
-    const name = (mode === 'adm' ? unifiedAdmSelect.value : (selectedGroupName || unifiedName.value)).trim().replace(/\s+/g, ' ');
+    if (mode === 'player' && requestedAction === 'remove' && !selectedGroupName) {
+      unifiedResult.className = 'adm-result error';
+      unifiedResult.textContent = 'Selecione na lista o jogador do Grupo que deseja retirar.';
+      groupQueueSelect.focus();
+      return;
+    }
+    if (selectedGroupName) unifiedName.value = selectedGroupName;
+    const name = (mode === 'adm' ? unifiedAdmSelect.value : unifiedName.value).trim().replace(/\s+/g, ' ');
     const goalkeeper = $('unifiedEntryRole').value === 'true';
-    const activeButton = event.submitter || unifiedButton;
+    const activeButton = requestedAction === 'remove' ? $('unifiedRemoveBtn') : unifiedButton;
     unifiedResult.className = 'adm-result';
     if (!isValidFullName(name)) {
       unifiedResult.classList.add('error');
@@ -1235,7 +1243,10 @@ window.supabaseReady.then(async () => {
       if (mode !== 'adm') unifiedName.focus();
       return;
     }
-    const queuedEntry = players.find(item => normalizePersonName(item.player?.name || '') === normalizePersonName(name));
+    const queuedEntry = players.find(item =>
+      normalizePersonName(item.player?.name || '') === normalizePersonName(name) &&
+      (mode !== 'player' || requestedAction !== 'remove' || (!item.is_guest && !isAdm(item.player?.name || '')))
+    );
     if (!isOpen && !(requestedAction === 'remove' && queuedEntry)) {
       unifiedResult.classList.add('error');
       unifiedResult.textContent = 'A lista está fechada para manutenção. Reabre na segunda-feira às 09:00.';
@@ -1288,6 +1299,7 @@ window.supabaseReady.then(async () => {
       }
       unifiedName.value = '';
       unifiedAdmSelect.value = '';
+      groupQueueSelect.value = '';
       $('unifiedEntryRole').value = 'false';
       await loadQueue();
     } catch (error) {
