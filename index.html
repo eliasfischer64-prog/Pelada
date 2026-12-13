@@ -2,7 +2,10 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pelada Online | Lista automática</title>
+<title>Pelada Online 2027 | Lista automática</title>
+<meta name="theme-color" content="#07182f">
+<link rel="icon" type="image/svg+xml" href="/icon.svg">
+<link rel="manifest" href="/manifest.webmanifest">
 <script>
 /* Carrega a biblioteca UMD do Supabase com alternativas e timeout. */
 window.supabaseReady = new Promise((resolve, reject) => {
@@ -106,10 +109,10 @@ button.secondary:hover:not(:disabled){box-shadow:0 8px 22px rgba(0,0,0,.28);bord
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}.name.adm-name,.adm-crown{animation:none!important}}
 
 /* Layout inspirado no painel de referência: jogador azul, ADM dourado */
-body{background-image:linear-gradient(180deg,rgba(2,8,20,.32),rgba(2,8,18,.68)),linear-gradient(180deg,#0b1b31,#06101e);background-position:center top;background-size:cover;background-attachment:fixed}
+body{background-image:linear-gradient(180deg,rgba(2,8,20,.38),rgba(2,8,18,.72)),url('/fundo_pelada_4k.jpg');background-position:center top;background-size:cover;background-attachment:fixed}
 .site-shell{max-width:1180px;padding-top:28px}
 .hero-head{display:grid;grid-template-columns:1fr 1fr auto;align-items:center;gap:22px;margin-bottom:20px;min-height:160px}
-.brand-lockup{display:flex;align-items:center;gap:16px}.brand-mark{width:88px;height:88px;display:grid;place-items:center;border-radius:50%;font-size:48px;background:radial-gradient(circle,#fff 0 30%,#18283e 32% 58%,#dba92f 60% 64%,#111a2a 66%);border:3px solid #e7b83e;box-shadow:0 0 28px rgba(255,193,50,.35)}
+.brand-lockup{display:flex;align-items:center;gap:16px}.brand-mark{width:104px;height:104px;display:grid;place-items:center;flex:0 0 auto;background:transparent;border:0;box-shadow:0 0 28px rgba(255,193,50,.2);border-radius:22px}.brand-mark img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 4px 12px rgba(0,0,0,.55))}
 .brand-kicker{font-size:11px;letter-spacing:2px;color:#f4c84f;font-weight:900}.hero-head h1{font-size:clamp(30px,4vw,48px);font-weight:1000;line-height:.98;color:#fff;text-shadow:0 3px 0 #172235,0 7px 18px #000;margin:5px 0}.hero-head h1 span{color:#ffc629}.hero-slogan{font-size:clamp(22px,3vw,38px);font-style:italic;font-weight:800;text-align:center;color:white;text-shadow:0 3px 12px #000;transform:rotate(-3deg)}.hero-slogan strong{color:#ffd02e;font-size:1.16em}.clock{min-width:190px;text-align:center;color:#ffcf32;border:1px solid rgba(255,202,54,.65);background:rgba(3,10,22,.82);box-shadow:0 0 22px rgba(255,194,39,.18);border-radius:14px}
 .announcement{background:rgba(8,17,31,.82);border-color:rgba(255,198,64,.55);backdrop-filter:blur(8px)}.status-banner{text-align:center;background:rgba(3,17,30,.84);border:1px solid rgba(74,171,255,.5)}
 .entry-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:stretch;margin:22px 0}.entry-grid .panel{margin:0;min-width:0;padding:22px;background:linear-gradient(145deg,rgba(3,16,33,.94),rgba(4,9,21,.91));backdrop-filter:blur(9px);border-radius:22px;min-height:250px}.player-panel{border:2px solid #12aaff;box-shadow:0 0 0 1px rgba(18,170,255,.25),0 0 28px rgba(0,157,255,.24),inset 0 0 22px rgba(0,150,255,.08)}.adm-panel{border:2px solid #f5c12d;box-shadow:0 0 0 1px rgba(255,199,42,.24),0 0 28px rgba(255,190,20,.22),inset 0 0 22px rgba(255,190,20,.07)}
@@ -127,7 +130,7 @@ body{background-image:linear-gradient(180deg,rgba(2,8,20,.32),rgba(2,8,18,.68)),
 @media(prefers-reduced-motion:reduce){.player-name-wrap.is-typing .player-ball{animation:none;transform:translateY(-50%)}}
 .adm-name-wrap{grid-column:1/-1}.adm-check-form #admJoinCode{grid-column:1/-1}.adm-check-form #admRole{grid-column:1/-1}.adm-roster{display:block;margin-top:12px;text-align:center;color:#f3d98d;line-height:1.5}.adm-result{grid-column:1/-1;text-align:center}.adm-result.success{color:#7aff9d}.adm-result.error{color:#ff9292}
 .metric-strip{margin:14px 0;grid-template-columns:repeat(3,1fr)}.metric-strip .card{background:rgba(4,13,26,.86);border:1px solid rgba(255,195,36,.5);text-align:center;border-radius:16px}.metric-strip .metric{color:#ffcf37;background:none;-webkit-text-fill-color:#ffcf37;text-shadow:0 0 14px rgba(255,194,39,.22)}.queue-panel{background:rgba(4,13,26,.9);border:1px solid rgba(255,196,47,.4);backdrop-filter:blur(10px)}.queue-panel h2{color:#ffd34a}.foot{color:#fff;text-shadow:0 2px 8px #000;font-weight:700}
-@media(max-width:760px){body{background-attachment:scroll}.hero-head{grid-template-columns:1fr auto;gap:12px}.hero-slogan{grid-column:1/-1;grid-row:2;text-align:left}.brand-mark{width:62px;height:62px;font-size:34px}.clock{min-width:0;padding:8px;font-size:12px}.entry-grid{grid-template-columns:1fr;gap:14px}.entry-grid .panel{padding:17px}.form,.adm-check-form{grid-template-columns:1fr}.form button,.adm-check-form button,.adm-name-wrap,.adm-check-form #admJoinCode,.adm-check-form #admRole{grid-column:1}.metric-strip{gap:8px}.metric-strip .card{padding:10px}.metric-strip .metric{font-size:20px}.countdown-grid{gap:6px}.countdown-grid>div{padding:9px 2px}.countdown-grid span{font-size:9px}}
+@media(max-width:760px){body{background-attachment:scroll}.hero-head{grid-template-columns:1fr auto;gap:12px}.hero-slogan{grid-column:1/-1;grid-row:2;text-align:left}.brand-mark{width:68px;height:68px}.clock{min-width:0;padding:8px;font-size:12px}.entry-grid{grid-template-columns:1fr;gap:14px}.entry-grid .panel{padding:17px}.form,.adm-check-form{grid-template-columns:1fr}.form button,.adm-check-form button,.adm-name-wrap,.adm-check-form #admJoinCode,.adm-check-form #admRole{grid-column:1}.metric-strip{gap:8px}.metric-strip .card{padding:10px}.metric-strip .metric{font-size:20px}.countdown-grid{gap:6px}.countdown-grid>div{padding:9px 2px}.countdown-grid span{font-size:9px}}
 
 
 .daily-verse{margin-top:9px;padding:9px 11px;border-top:1px solid rgba(255,207,50,.35);max-width:340px;margin-left:auto;text-align:center;white-space:normal}
@@ -147,7 +150,7 @@ body{background-image:linear-gradient(180deg,rgba(2,8,20,.32),rgba(2,8,18,.68)),
 </head>
 <body><main class="site-shell">
 <header class="hero-head">
-  <div class="brand-lockup"><div class="brand-mark">⚽</div><div><div class="brand-kicker">JUNTOS PELO ESPORTE</div><h1>PELADA <span>ONLINE</span></h1><div class="sub">Lista automática • ordem de chegada</div></div></div>
+  <div class="brand-lockup"><div class="brand-mark"><img src="/icon.svg" alt="Escudo Pelada Online 2027 com bola e coroa"></div><div><div class="brand-kicker">JUNTOS PELO ESPORTE</div><h1>PELADA <span>ONLINE</span></h1><div class="sub">Lista automática • ordem de chegada</div></div></div>
   <div class="hero-slogan">Amizade, Respeito<br><strong>e Futebol!</strong></div>
   <div class="clock"><div id="weekday" style="font-size:18px;text-transform:capitalize">Carregando dia da semana...</div><div id="clock">--/--/---- --:--:--</div><div class="sub">Horário de Natal – RN</div><div class="daily-verse" aria-live="polite"><div class="verse-label">✝ VERSÍCULO DO MOMENTO</div><div id="verseText">“O Senhor é meu pastor e nada me faltará.”</div><div id="verseRef" class="verse-ref">Salmos 23:1</div></div></div>
 </header>
