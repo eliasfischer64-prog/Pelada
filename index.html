@@ -419,7 +419,17 @@ window.supabaseReady.then(async () => {
   const presenceKey = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'visitante-' + Date.now() + '-' + Math.random().toString(36).slice(2);
   const onlineChannel = db.channel('pelada-online-presence', { config: { presence: { key: presenceKey } } });
   let onlineDisplayName = '';
-  try { onlineDisplayName = (sessionStorage.getItem('pelada_online_display_name') || '').trim(); } catch (_) {}
+  // Salva o nome neste navegador para não perguntar novamente em novas visitas.
+  try {
+    onlineDisplayName = (localStorage.getItem('pelada_online_display_name') || '').trim();
+    if (!onlineDisplayName) {
+      const previousName = (sessionStorage.getItem('pelada_online_display_name') || '').trim();
+      if (previousName) {
+        onlineDisplayName = previousName;
+        localStorage.setItem('pelada_online_display_name', onlineDisplayName);
+      }
+    }
+  } catch (_) {}
   function askOnlineDisplayName() {
     const entered = window.prompt('Qual nome você quer mostrar para as pessoas que estão online?', onlineDisplayName || '');
     if (entered === null) {
@@ -427,7 +437,7 @@ window.supabaseReady.then(async () => {
     } else {
       onlineDisplayName = entered.trim().replace(/\\s+/g, ' ').slice(0, 40) || 'Visitante';
     }
-    try { sessionStorage.setItem('pelada_online_display_name', onlineDisplayName); } catch (_) {}
+    try { localStorage.setItem('pelada_online_display_name', onlineDisplayName); } catch (_) {}
     return onlineDisplayName;
   }
   if (!onlineDisplayName) askOnlineDisplayName();
