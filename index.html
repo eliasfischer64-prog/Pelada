@@ -351,8 +351,9 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
   button.addEventListener('click', () => {
     if (localStorage.getItem(storageKey)) return;
     const name = input.value.trim().replace(/\s+/g, ' ');
-    if (!name || name.length > 35) {
-      feedback.textContent = 'Digite seu nome completo (até 35 caracteres).';
+    const nameParts = name.split(/\s+/).filter(Boolean);
+    if (!name || name.length > 35 || nameParts.length < 2 || !/\p{L}/u.test(nameParts[0]) || !/\p{L}/u.test(nameParts[nameParts.length - 1])) {
+      feedback.textContent = 'REGISTRAR NOME exige nome e sobrenome. Digite seu nome completo (até 35 caracteres).';
       input.focus();
       return;
     }
