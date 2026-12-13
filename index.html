@@ -306,10 +306,9 @@ ABERTURA: segunda-feira às 12:00
     <select id="unifiedEntryType" aria-label="Tipo de entrada"><option value="player">Grupo</option><option value="guest">Convidado</option><option value="adm">ADM</option></select>
     <select id="unifiedEntryRole" aria-label="Posição"><option value="false">⚽ Jogador de linha</option><option value="true">🧤 Goleiro</option></select>
     <div class="unified-adm-name-wrap"><select id="unifiedAdmSelect" aria-label="Selecionar ADM" style="display:none;width:100%;grid-column:1/-1;background:#f8fbff;color:#101827"><option value="">Selecione o ADM responsável</option></select><input id="unifiedEntryName" list="unifiedNameSuggestions" maxlength="60" minlength="5" placeholder="Digite o nome e sobrenome da pessoa que deseja adicionar" title="Você pode adicionar seu próprio nome ou o nome de outra pessoa" autocomplete="off" autocapitalize="words" required style="background:#f8fbff;color:#101827"><span id="unifiedAdmNameStatus" class="unified-adm-name-status" aria-live="polite" aria-label="Nome de ADM reconhecido">✓</span><datalist id="unifiedNameSuggestions"></datalist></div>
-    <button id="unifiedEntryBtn" type="submit" style="grid-column:1/-1;min-height:50px">➜ Entrar na Lista</button>
-    <div id="unifiedAdmActions" style="display:none;grid-column:1/-1;grid-template-columns:1fr 1fr;gap:10px">
-      <button id="unifiedAdmAddBtn" type="submit" value="add" style="min-height:50px;background:linear-gradient(135deg,#36d879,#119447);border-color:#36d879;color:#062015">＋ Colocar na fila</button>
-      <button id="unifiedAdmRemoveBtn" type="submit" value="remove" style="min-height:50px;background:linear-gradient(135deg,#ff6b6b,#c92a2a);border-color:#ff6b6b;color:#fff">− Retirar da fila</button>
+    <div id="unifiedEntryActions" style="grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <button id="unifiedEntryBtn" type="submit" value="add" style="min-height:50px;background:linear-gradient(135deg,#36d879,#119447);border-color:#36d879;color:#062015">＋ ENTRAR NA FILA</button>
+      <button id="unifiedRemoveBtn" type="submit" value="remove" style="min-height:50px;background:linear-gradient(135deg,#ff6b6b,#c92a2a);border-color:#ff6b6b;color:#fff">− RETIRAR DA FILA</button>
     </div>
   </form>
   <div class="muted" style="margin-top:9px;text-align:center">Digite o nome completo de quem você deseja colocar na lista. Pode ser o seu nome ou o de outra pessoa. Escolha Grupo ou Convidado acima.</div>
@@ -1141,11 +1140,11 @@ window.supabaseReady.then(async () => {
       crown.setAttribute('aria-label', 'Administrador');
       heading.prepend(crown);
     }
-    const admActions = $('unifiedAdmActions');
+    const entryActions = $('unifiedEntryActions');
     const isAdmMode = mode === 'adm';
-    unifiedButton.style.display = isAdmMode ? 'none' : 'block';
-    admActions.style.display = isAdmMode ? 'grid' : 'none';
-    unifiedButton.textContent = '➜ Entrar na Lista';
+    entryActions.style.display = 'grid';
+    unifiedButton.textContent = '＋ ENTRAR NA FILA';
+    $('unifiedRemoveBtn').textContent = '− RETIRAR DA FILA';
     updateUnifiedAdmNameStatus();
     unifiedName.placeholder = 'Digite seu nome e sobrenome para entrar ou retirar da fila';
     const isAdmSelection = mode === 'adm';
@@ -1198,7 +1197,7 @@ window.supabaseReady.then(async () => {
       return;
     }
     const queuedEntry = players.find(item => normalizePersonName(item.player?.name || '') === normalizePersonName(name));
-    if (!isOpen && !(mode === 'adm' && requestedAction === 'remove' && queuedEntry)) {
+    if (!isOpen && !(requestedAction === 'remove' && queuedEntry)) {
       unifiedResult.classList.add('error');
       unifiedResult.textContent = 'A lista está fechada para manutenção. Reabre na segunda-feira às 09:00.';
       return;
@@ -1230,8 +1229,8 @@ window.supabaseReady.then(async () => {
           : '✓ ' + (payload.name || canonicalName) + ' entrou na fila como ADM.';
       } else {
         if (isAdm(name)) throw new Error('Esse nome pertence a um ADM. Selecione a opção ADM.');
-        const existing = players.find(item => normalizePersonName(item.player?.name || '') === normalizePersonName(name));
-        if (existing) {
+        if (requestedAction === 'remove') {
+          if (!queuedEntry) throw new Error('Esse nome não está na fila.');
           const response = await fetch(SUPABASE_URL + '/functions/v1/pelada-adm-entry', {
             method: 'POST',
             headers: {'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer ' + SUPABASE_KEY},
