@@ -288,6 +288,7 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
     button.textContent = 'NOME REGISTRADO';
     renderWelcome(name);
     feedback.textContent = 'Nome permanente neste aparelho. Você poderá retirar seu nome e os convidados cadastrados por você.';
+    window.dispatchEvent(new CustomEvent('pelada:visitor-registered'));
   };
   try {
     const savedName = (localStorage.getItem(storageKey) || '').trim();
@@ -331,8 +332,13 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
 window.supabaseReady.then(async () => {
   const SUPABASE_URL = "https://hsrzvjwygzoleylunihi.supabase.co";
   const SUPABASE_KEY = "sb_publishable_04GxH8RQgOJXlrROGPugew_GrHcTMy8";
-  const ownerToken = window.PELADA_OWNER_TOKEN || "";
-  const visitorName = window.PELADA_VISITOR_NAME || "";
+  let ownerToken = window.PELADA_OWNER_TOKEN || "";
+  let visitorName = window.PELADA_VISITOR_NAME || "";
+  window.addEventListener('pelada:visitor-registered', () => {
+    ownerToken = window.PELADA_OWNER_TOKEN || "";
+    visitorName = window.PELADA_VISITOR_NAME || "";
+    refreshOwnedEntries().catch(error => console.warn('Não foi possível atualizar os cadastros deste aparelho:', error));
+  });
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   let players = [], isOpen = false;
   const $ = id => document.getElementById(id);
