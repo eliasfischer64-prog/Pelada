@@ -320,7 +320,6 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
     if (label) label.hidden = true;
     feedback.hidden = true;
     welcome.hidden = false;
-    window.dispatchEvent(new CustomEvent('pelada:visitor-registered'));
   };
   try {
     const savedName = (localStorage.getItem(storageKey) || '').trim();
@@ -367,7 +366,7 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
         return;
       }
       if (isRecognizedAdmin) category = 'ADM';
-      registerLocally(name, category, token, category !== 'ADM');
+      registerLocally(name, category, token, true);
     } catch (error) {
       feedback.textContent = 'Não foi possível salvar. Verifique as permissões do navegador.';
     }
@@ -386,6 +385,7 @@ window.supabaseReady.then(async () => {
     refreshOwnedEntries().catch(error => console.warn('Não foi possível atualizar os cadastros deste aparelho:', error));
   });
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  window.PELADA_REGISTRATION_APPROVED = false;
   let players = [], isOpen = false;
   const $ = id => document.getElementById(id);
 
@@ -829,6 +829,10 @@ window.supabaseReady.then(async () => {
     const isAdmEntry = category === 'ADM';
     const isGuestEntry = category === 'Convidado';
     const hasSavedVisitor = Boolean(visitorName && ownerToken);
+    const isApproved = window.PELADA_REGISTRATION_APPROVED === true;
+    $('entryCategory').querySelector('option[value="Grupo"]').disabled = !isApproved;
+    $('entryCategory').querySelector('option[value="ADM"]').disabled = !isApproved;
+    if (!isApproved && !isGuestEntry) $('entryCategory').value = 'Convidado';
     $('admNameSelect').style.display = isAdmEntry ? 'block' : 'none';
     $('savedVisitorSelect').style.display = (!isAdmEntry && !isGuestEntry && hasSavedVisitor) ? 'block' : 'none';
     $('playerNameWrap').style.display = isGuestEntry ? 'block' : 'none';
@@ -846,11 +850,6 @@ window.supabaseReady.then(async () => {
   async function submitNameRegistrationRequest(name, category, token) {
     const status = document.getElementById('registrationApprovalStatus');
     if (category === 'Convidado') { status.textContent = 'Convidados entram diretamente com nome completo, sem cadastro ou aprovação.'; return; }
-    if (category === 'ADM' || isAdm(name)) {
-      localStorage.setItem('pelada_online_visitor_category_v1', 'ADM');
-      status.textContent = '✓ ADM oficial reconhecido. Selecione seu nome na área ADM para entrar na fila.';
-      return;
-    }
     status.textContent = 'Enviando seu pedido de cadastro para análise de um ADM...';
     try {
       const response = await fetch(`${SUPABASE_URL}/functions/v1/pelada-adm-entry`, {
@@ -860,9 +859,15 @@ window.supabaseReady.then(async () => {
       });
       const payload = await response.json().catch(()=>({}));
       if (!response.ok) throw new Error(payload.error || 'Não foi possível solicitar o cadastro.');
-      status.textContent = payload.status === 'approved'
-        ? '✓ Nome já aprovado e salvo na categoria escolhida. Agora selecione o nome e entre na fila.'
-        : '⏳ Pedido de cadastro enviado. Seu nome ficará disponível na entrada da categoria após a aprovação de um ADM.';
+      if (payload.status === 'approved') {
+        window.PELADA_REGISTRATION_APPROVED = true;
+        status.textContent = '✓ Cadastro aprovado! A entrada da categoria ' + (category === 'ADM' ? 'ADM' : 'ZAP') + ' está liberada.';
+        window.dispatchEvent(new CustomEvent('pelada:visitor-registered'));
+      } else {
+        window.PELADA_REGISTRATION_APPROVED = false;
+        status.textContent = '⏳ Pedido enviado. Aguarde a aprovação de um ADM para liberar a entrada ' + (category === 'ADM' ? 'ADM' : 'ZAP') + '.';
+        updateSavedVisitorEntry();
+      }
     } catch (error) {
       status.textContent = 'Não foi possível enviar o pedido: ' + (error.message || 'verifique a conexão.');
     }
@@ -899,6 +904,11 @@ window.supabaseReady.then(async () => {
     const result = $('entryResult');
     if (category === 'ADM') {
       const selectedAdmin = $('admNameSelect').value;
+      if (!window.PELADA_REGISTRATION_APPROVED || !ownerToken || !visitorName || normalizePersonName(visitorName) !== normalizePersonName(selectedAdmin) || localStorage.getItem('pelada_online_visitor_category_v1') !== 'ADM') {
+        result.className = 'adm-result error';
+        result.textContent = 'Registre seu nome completo como ADM e aguarde a aprovação antes de entrar.';
+        return;
+      }
       if (!selectedAdmin || !isAdm(selectedAdmin)) {
         result.className = 'adm-result error';
         result.textContent = 'Selecione seu próprio nome na lista de ADMs.';
@@ -910,7 +920,7 @@ window.supabaseReady.then(async () => {
         const response = await fetch(`${SUPABASE_URL}/functions/v1/pelada-adm-entry`, {
           method: 'POST',
           headers: {'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`},
-          body: JSON.stringify({action:'adm-entry-by-name',server_id:'servidor-01',name:selectedAdmin,is_goalkeeper:goalkeeper})
+          body: JSON.stringify({action:'adm-entry-by-name',server_id:'servidor-01',name:selectedAdmin,is_goalkeeper:goalkeeper,owner_token:ownerToken})
         });
         const payload = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(payload.error || 'Não foi possível adicionar o ADM.');
@@ -1012,7 +1022,7 @@ window.supabaseReady.then(async () => {
       return;
     }
     list.innerHTML = rows.map(row => '<div class="removal-history-item"><strong>' + escapeHtml(row.display_name) +
-      '</strong><span class="muted"> • ' + (row.entry_category === 'Convidado' ? 'CONVIDADOS' : 'ZAP') + '</span>' +
+      '</strong><span class="muted"> • ' + (row.entry_category === 'ADM' ? 'ADM' : row.entry_category === 'Convidado' ? 'CONVIDADOS' : 'ZAP') + '</span>' +
       '<div class="actions" style="margin-top:8px"><button type="button" class="secondary" data-name-decision="approve" data-name="' + escapeHtml(row.display_name) + '">✓ ACEITAR</button>' +
       '<button type="button" class="secondary" data-name-decision="reject" data-name="' + escapeHtml(row.display_name) + '">✖ RECUSAR</button></div>' +
       (row.requested_at ? '<time>' + escapeHtml(new Date(row.requested_at).toLocaleString('pt-BR',{timeZone:'America/Fortaleza',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})) + '</time>' : '') +
