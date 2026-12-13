@@ -963,18 +963,18 @@ window.supabaseReady.then(async () => {
       players.forEach((player, index) => {
         const key = String(player.id || player.player?.id || player.player?.name || index);
         let hash = 0;
-        for (let i = 0; i < key.length; i++) hash = (hash * 31 + key.charCodeAt(i)) >>>       const renderQueueItems = (items, emptyMessage) => items.length ? items.map((player, index) => \`
+        for (let i = 0; i < key.length; i++) hash = (hash * 31 + key.charCodeAt(i)) >>>       const renderQueueItems = (items, emptyMessage) => items.length ? items.map((player, index) => `
         <div class="person">
           <div class="left">
-            <div class="num \${index >= Math.max(0, items.length - 4) ? 'last-four-red' : isAdm(player.player?.name) ? 'adm-diamond' : index === 0 ? 'podium-gold' : index === 1 ? 'podium-silver' : index === 2 ? 'podium-bronze' : ''}">\${index + 1}</div>
+            <div class="num ${index >= Math.max(0, items.length - 4) ? 'last-four-red' : isAdm(player.player?.name) ? 'adm-diamond' : index === 0 ? 'podium-gold' : index === 1 ? 'podium-silver' : index === 2 ? 'podium-bronze' : ''}">${index + 1}</div>
             <div>
-              <span class="name \${isAdm(player.player?.name) ? 'adm-name' : ''}">\${escapeHtml(displayPlayerName(player.player?.name))}</span><span class="initials-tag" style="--initial-color:\${initialsColorById.get(String(player.id || player.player?.id || player.player?.name || index))}" title="Identificação por iniciais">\${escapeHtml((() => { const parts = String(displayPlayerName(player.player?.name) || '').trim().split(/\\s+/).filter(Boolean); return player.is_guest ? (parts.length > 1 ? (parts[0][0] + parts[parts.length - 1][0]).toLocaleUpperCase('pt-BR') : parts[0].slice(0,2).toLocaleUpperCase('pt-BR')) : (parts[0] || '').slice(0,3).toLocaleUpperCase('pt-BR'); })())}</span>
-              \${isAdm(player.player?.name) ? '<span class="adm-crown" title="Administrador" aria-label="Administrador">♛</span><span class="adm-tag">ADM</span>' : (player.is_guest ? '<span class="con-tag" title="Convidado">CON</span>' : '<span class="gru-tag" title="Grupo inscrito">GRU</span>')}
-              <div class="muted">\${new Intl.DateTimeFormat('pt-BR', {timeZone:'America/Fortaleza', day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'}).format(new Date(player.arrived_at))} • entrada na lista</div>
+              <span class="name ${isAdm(player.player?.name) ? 'adm-name' : ''}">${escapeHtml(displayPlayerName(player.player?.name))}</span><span class="initials-tag" style="--initial-color:${initialsColorById.get(String(player.id || player.player?.id || player.player?.name || index))}" title="Identificação por iniciais">${escapeHtml((() => { const parts = String(displayPlayerName(player.player?.name) || '').trim().split(/\s+/).filter(Boolean); return player.is_guest ? (parts.length > 1 ? (parts[0][0] + parts[parts.length - 1][0]).toLocaleUpperCase('pt-BR') : parts[0].slice(0,2).toLocaleUpperCase('pt-BR')) : (parts[0] || '').slice(0,3).toLocaleUpperCase('pt-BR'); })())}</span>
+              ${isAdm(player.player?.name) ? '<span class="adm-crown" title="Administrador" aria-label="Administrador">♛</span><span class="adm-tag">ADM</span>' : (player.is_guest ? '<span class="con-tag" title="Convidado">CON</span>' : '<span class="gru-tag" title="Grupo inscrito">GRU</span>')}
+              <div class="muted">${new Intl.DateTimeFormat('pt-BR', {timeZone:'America/Fortaleza', day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'}).format(new Date(player.arrived_at))} • entrada na lista</div>
             </div>
           </div>
         </div>
-      \`).join('') : '<div class="empty">' + emptyMessage + '</div>';
+      `).join('') : '<div class="empty">' + emptyMessage + '</div>';
       const fieldPlayers = players.filter(player => !player.is_goalkeeper);
       const goalkeepers = players.filter(player => player.is_goalkeeper);
       $('queue').innerHTML = renderQueueItems(fieldPlayers, 'Nenhum jogador de linha na fila ainda.');
