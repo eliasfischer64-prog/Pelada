@@ -435,24 +435,35 @@ window.supabaseReady.then(async () => {
     return onlineDisplayName;
   }
   if (!onlineDisplayName) askOnlineDisplayName();
-  function updateOnlineCount() {
+  function updateOnlinePeople() {
     const sessions = Object.values(onlineChannel.presenceState()).flat();
     const namesEl = document.getElementById('onlineNames');
     if (!namesEl) return;
+    // Uma pessoa aparece uma única vez, mesmo que abra o site em mais de uma aba.
+    const names = [...new Set(sessions
+      .map(session => String(session.display_name || 'Visitante').trim())
+      .filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
     namesEl.replaceChildren();
-    sessions.forEach(session => {
+    names.forEach(displayName => {
       const name = document.createElement('span');
       name.className = 'online-person-chip';
-      name.textContent = String(session.display_name || 'Visitante');
+      name.textContent = displayName;
       namesEl.appendChild(name);
     });
   }
   onlineChannel
-    .on('presence', { event: 'sync' }, updateOnlineCount)
+    .on('presence', { event: 'sync' }, updateOnlinePeople)
+    .on('presence', { event: 'join' }, updateOnlinePeople)
+    .on('presence', { event: 'leave' }, updateOnlinePeople)
     .subscribe(async status => {
       if (status === 'SUBSCRIBED') {
-        await onlineChannel.track({ display_name: onlineDisplayName || 'Visitante', online_at: new Date().toISOString() });
-        updateOnlineCount();
+        await onlineChannel.track({
+          display_name: onlineDisplayName || 'Visitante',
+          online_at: new Date().toISOString()
+        });
+        updateOnlinePeople();
+      } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+        console.warn('A conexão de presença online foi interrompida:', status);
       }
     });
 
