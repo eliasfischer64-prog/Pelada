@@ -305,7 +305,7 @@ ABERTURA: segunda-feira às 12:00
   <form id="unifiedEntryForm" style="display:grid;grid-template-columns:1fr 1fr;gap:11px">
     <select id="unifiedEntryType" aria-label="Tipo de entrada"><option value="player">Grupo</option><option value="guest">Convidado</option><option value="adm">ADM</option></select>
     <select id="unifiedEntryRole" aria-label="Posição"><option value="false">⚽ Jogador de linha</option><option value="true">🧤 Goleiro</option></select>
-    <div class="unified-adm-name-wrap"><select id="unifiedAdmSelect" aria-label="Selecionar ADM" style="display:none;width:100%;grid-column:1/-1;background:#f8fbff;color:#101827"><option value="">Selecione o ADM responsável</option></select><input id="unifiedEntryName" list="unifiedNameSuggestions" maxlength="60" minlength="5" placeholder="Digite o nome e sobrenome da pessoa que deseja adicionar" title="Você pode adicionar seu próprio nome ou o nome de outra pessoa" autocomplete="off" autocapitalize="words" required style="background:#f8fbff;color:#101827"><span id="unifiedAdmNameStatus" class="unified-adm-name-status" aria-live="polite" aria-label="Nome de ADM reconhecido">✓</span><datalist id="unifiedNameSuggestions"></datalist></div>
+    <div class="unified-adm-name-wrap"><select id="unifiedAdmSelect" aria-label="Selecionar ADM" style="display:none;width:100%;grid-column:1/-1;background:#f8fbff;color:#101827"><option value="">Selecione o ADM responsável</option></select><select id="unifiedGroupQueueSelect" aria-label="Selecionar nome do Grupo já na fila" style="display:none;width:100%;grid-column:1/-1;background:#f8fbff;color:#101827"><option value="">Selecione um nome do Grupo que já está na fila</option></select><input id="unifiedEntryName" list="unifiedNameSuggestions" maxlength="60" minlength="5" placeholder="Digite o nome e sobrenome da pessoa que deseja adicionar" title="Você pode adicionar seu próprio nome ou o nome de outra pessoa" autocomplete="off" autocapitalize="words" required style="background:#f8fbff;color:#101827"><span id="unifiedAdmNameStatus" class="unified-adm-name-status" aria-live="polite" aria-label="Nome de ADM reconhecido">✓</span><datalist id="unifiedNameSuggestions"></datalist></div>
     <div id="unifiedEntryActions" style="grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px">
       <button id="unifiedEntryBtn" type="submit" value="add" style="min-height:50px;background:linear-gradient(135deg,#36d879,#119447);border-color:#36d879;color:#062015">＋ ENTRAR NA FILA</button>
       <button id="unifiedRemoveBtn" type="submit" value="remove" style="min-height:50px;background:linear-gradient(135deg,#ff6b6b,#c92a2a);border-color:#ff6b6b;color:#fff">− RETIRAR DA FILA</button>
@@ -1003,6 +1003,7 @@ window.supabaseReady.then(async () => {
         const playerName = item.player?.name;
         if (playerName) playerNameCatalog.set(normalizePersonName(playerName), playerName);
       });
+      updateUnifiedGroupQueueOptions();
       updatePlayerSuggestions();
       const initialsPalette = ['#ff6b6b','#4dabf7','#51cf66','#ffd43b','#cc5de8','#20c997','#ff922b','#f06595','#74c0fc','#a9e34b','#9775fa','#22b8cf','#e599f7','#94d82d','#ffa94d','#339af0','#f783ac','#69db7c','#fcc419','#845ef7','#3bc9db','#e64980','#8ce99a','#748ffc','#fab005'];
       const usedInitialColors = new Set();
@@ -1126,6 +1127,26 @@ window.supabaseReady.then(async () => {
   [...ADM_CANONICAL_NAMES.values()].forEach(admName => { const option=document.createElement('option'); option.value=admName; option.textContent=admName; unifiedAdmSelect.appendChild(option); });
   const unifiedResult = $('unifiedEntryResult');
   const unifiedButton = $('unifiedEntryBtn');
+  function updateUnifiedGroupQueueOptions() {
+    const select = $('unifiedGroupQueueSelect');
+    if (!select) return;
+    const selected = select.value;
+    select.replaceChildren(new Option('Selecione um nome do Grupo que já está na fila', ''));
+    players
+      .filter(item => !item.is_guest && item.player?.name && !isAdm(item.player.name))
+      .forEach(item => {
+        const name = item.player.name;
+        const option = new Option(name, name);
+        select.appendChild(option);
+      });
+    if ([...select.options].some(option => option.value === selected)) select.value = selected;
+  }
+  $('unifiedGroupQueueSelect').addEventListener('change', event => {
+    if (event.target.value) {
+      unifiedName.value = event.target.value;
+      updateUnifiedAdmNameStatus();
+    }
+  });
   function updateUnifiedEntryMode() {
     const mode = unifiedType.value;
     const entryPanel = $('unifiedEntryPanel');
@@ -1148,11 +1169,15 @@ window.supabaseReady.then(async () => {
     updateUnifiedAdmNameStatus();
     unifiedName.placeholder = 'Digite seu nome e sobrenome para entrar ou retirar da fila';
     const isAdmSelection = mode === 'adm';
+    const isGroupSelection = mode === 'player';
     unifiedName.style.display = isAdmSelection ? 'none' : 'block';
     unifiedName.required = !isAdmSelection;
     unifiedAdmSelect.style.display = isAdmSelection ? 'block' : 'none';
     unifiedAdmSelect.required = isAdmSelection;
+    const groupQueueSelect = $('unifiedGroupQueueSelect');
+    groupQueueSelect.style.display = isGroupSelection ? 'block' : 'none';
     if (!isAdmSelection) unifiedAdmSelect.value = '';
+    if (!isGroupSelection) groupQueueSelect.value = '';
     const suggestions = $('unifiedNameSuggestions');
     suggestions.replaceChildren();
     const source = mode === 'adm' ? [...ADM_CANONICAL_NAMES.values()] : [...playerNameCatalog.values()];
@@ -1197,7 +1222,10 @@ window.supabaseReady.then(async () => {
       ? submittedAction
       : (pendingUnifiedAction || 'add');
     pendingUnifiedAction = null;
-    const name = (mode === 'adm' ? unifiedAdmSelect.value : unifiedName.value).trim().replace(/\s+/g, ' ');
+    const selectedGroupName = mode === 'player' && requestedAction === 'remove'
+      ? $('unifiedGroupQueueSelect').value
+      : '';
+    const name = (mode === 'adm' ? unifiedAdmSelect.value : (selectedGroupName || unifiedName.value)).trim().replace(/\s+/g, ' ');
     const goalkeeper = $('unifiedEntryRole').value === 'true';
     const activeButton = event.submitter || unifiedButton;
     unifiedResult.className = 'adm-result';
