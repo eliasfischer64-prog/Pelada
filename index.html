@@ -1182,10 +1182,21 @@ window.supabaseReady.then(async () => {
     });
   });
   updateUnifiedEntryMode();
+
+  // Em navegadores móveis, event.submitter pode vir vazio. Guardamos a ação
+  // do botão pressionado para garantir que RETIRAR nunca seja tratado como ENTRAR.
+  let pendingUnifiedAction = null;
+  unifiedButton.addEventListener('click', () => { pendingUnifiedAction = 'add'; });
+  $('unifiedRemoveBtn').addEventListener('click', () => { pendingUnifiedAction = 'remove'; });
+
   $('unifiedEntryForm').addEventListener('submit', async event => {
     event.preventDefault();
     const mode = unifiedType.value;
-    const requestedAction = event.submitter?.value || 'toggle';
+    const submittedAction = event.submitter?.value;
+    const requestedAction = submittedAction === 'remove' || submittedAction === 'add'
+      ? submittedAction
+      : (pendingUnifiedAction || 'add');
+    pendingUnifiedAction = null;
     const name = (mode === 'adm' ? unifiedAdmSelect.value : unifiedName.value).trim().replace(/\s+/g, ' ');
     const goalkeeper = $('unifiedEntryRole').value === 'true';
     const activeButton = event.submitter || unifiedButton;
@@ -1234,7 +1245,7 @@ window.supabaseReady.then(async () => {
           const response = await fetch(SUPABASE_URL + '/functions/v1/pelada-adm-entry', {
             method: 'POST',
             headers: {'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer ' + SUPABASE_KEY},
-            body: JSON.stringify({action:'public-remove-entry', name: displayPlayerName(name)})
+            body: JSON.stringify({action:'public-remove-entry', name: queuedEntry.player?.name || displayPlayerName(name)})
           });
           const payload = await response.json().catch(() => ({}));
           if (!response.ok) throw new Error(payload.error || 'Não foi possível retirar esse nome da fila.');
