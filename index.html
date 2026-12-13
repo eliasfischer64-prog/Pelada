@@ -254,8 +254,8 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
    <button id="joinBtn" type="submit">➜ Entrar na Fila</button>
   </form>
   <div id="entryResult" class="adm-result" aria-live="polite"></div>
-  <div class="player-register-row"><button id="registerPlayerBtn" class="secondary" type="button">＋ Cadastrar nome no banco</button><span id="playerRegisterResult" class="player-register-result" aria-live="polite"></span></div>
-  <div class="muted" style="margin-top:10px">Digite o nome, escolha ZAP, ADM ou Convidados e toque em Entrar na Fila. A entrada de ADM exige somente o código individual.</div>
+  <div class="player-register-row"><button id="registerPlayerBtn" class="secondary" type="button">♛ Cadastrar nome (somente ADM)</button><span id="playerRegisterResult" class="player-register-result" aria-live="polite"></span></div>
+  <div class="muted" style="margin-top:10px">O cadastro de nomes no banco é exclusivo dos ADMs e exige nome e código individual. Para entrar na fila, escolha ZAP ou Convidados.</div>
  </section>
 </section>
 <section class="cards metric-strip">
@@ -609,28 +609,20 @@ window.supabaseReady.then(async () => {
     else setAdmCodeFeedback('');
   });
 
-  async function registerPlayerName(name) {
-    const cleanName = String(name || '').trim().replace(/\s+/g, ' ');
+  async function registerPlayerName(name, adminName, adminPin) {
+    const cleanName = String(name || '').trim().replace(/\\s+/g, ' ');
     if (!isValidFullName(cleanName)) throw new Error('Digite nome e sobrenome com as iniciais maiúsculas (ex.: João Silva).');
-    if (isAdm(cleanName)) throw new Error('Esse nome pertence a um ADM. Selecione ADMs para entrar.');
-    const dbName = cleanName.toLocaleLowerCase('pt-BR');
-    const {data: existing, error: findError} = await db.from('pelada_players')
-      .select('id,name').eq('normalized_name', dbName).maybeSingle();
-    if (findError) throw findError;
-    if (existing) {
-      playerNameCatalog.set(normalizePersonName(existing.name), existing.name);
-      updatePlayerSuggestions();
-      return {name: existing.name, existed: true};
-    }
-    const {data: created, error: insertError} = await db.from('pelada_players')
-      .insert({name: cleanName}).select('id,name').single();
-    if (insertError) {
-      if (insertError.code === '23505') throw new Error('Esse nome já está cadastrado. Digite as 3 primeiras letras para encontrá-lo.');
-      throw insertError;
-    }
-    playerNameCatalog.set(normalizePersonName(created.name), created.name);
+    if (isAdm(cleanName)) throw new Error('O nome informado já pertence a um ADM cadastrado.');
+    const response = await fetch(`${SUPABASE_URL}/functions/v1/pelada-adm-entry`, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`},
+      body: JSON.stringify({action:'register-player',server_id:'servidor-01',name:cleanName,admin_name:adminName,pin:adminPin})
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(payload.error || 'Somente ADMs podem cadastrar nomes.');
+    playerNameCatalog.set(normalizePersonName(payload.name), payload.name);
     updatePlayerSuggestions();
-    return {name: created.name, existed: false};
+    return {name:payload.name, existed:!!payload.existed, registeredBy:payload.registered_by};
   }
 
   $('registerPlayerBtn').addEventListener('click', async () => {
@@ -644,11 +636,23 @@ window.supabaseReady.then(async () => {
       $('playerName').focus();
       return;
     }
+    const adminName = window.prompt('Nome completo do ADM responsável pelo cadastro:');
+    if (!adminName || !adminName.trim()) {
+      result.classList.add('error');
+      result.textContent = 'Cadastro cancelado. Somente ADMs podem cadastrar nomes.';
+      return;
+    }
+    const adminPin = window.prompt('Código individual de 8 dígitos do ADM:');
+    if (!adminPin) {
+      result.classList.add('error');
+      result.textContent = 'Cadastro cancelado.';
+      return;
+    }
     button.disabled = true;
-    result.textContent = 'Salvando cadastro...';
+    result.textContent = 'Validando ADM e salvando cadastro...';
     try {
-      const saved = await registerPlayerName(name);
-      result.textContent = saved.existed ? `✓ ${saved.name} já estava cadastrado.` : `✓ ${saved.name} cadastrado permanentemente.`;
+      const saved = await registerPlayerName(name, adminName.trim(), adminPin.trim());
+      result.textContent = saved.existed ? `✓ ${saved.name} já estava cadastrado. ADM: ${saved.registeredBy}.` : `✓ ${saved.name} cadastrado por ADM: ${saved.registeredBy}.`;
       $('playerName').value = saved.name;
       $('playerName').dispatchEvent(new Event('input'));
     } catch (error) {
