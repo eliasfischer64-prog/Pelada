@@ -425,9 +425,7 @@ window.supabaseReady.then(async () => {
     const values = [Math.floor(totalSeconds/86400), Math.floor((totalSeconds%86400)/3600), Math.floor((totalSeconds%3600)/60), totalSeconds%60];
     ['cdDays','cdHours','cdMinutes','cdSeconds'].forEach((id,index) => { $(id).textContent = String(values[index]).padStart(2,'0'); });
     $('countdownLabel').textContent = label;
-    $('scheduleMessage').textContent = isOpen
-      ? 'Prazo máximo para entrar na lista: sábado às 21:00. A limpeza automática acontece domingo às 00:00. A lista reabre segunda-feira às 09:00.'
-      : '';
+    $('scheduleMessage').textContent = 'Prazo máximo para entrar na lista: sábado às 21:00. A limpeza automática acontece domingo às 00:00. A lista reabre segunda-feira às 09:00.';
   }
   setInterval(() => { if (!document.hidden) updateCountdown(); }, 1000);
   updateCountdown();
