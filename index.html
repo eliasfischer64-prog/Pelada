@@ -1164,6 +1164,8 @@ window.supabaseReady.then(async () => {
     const entryActions = $('unifiedEntryActions');
     const isAdmMode = mode === 'adm';
     entryActions.style.display = 'grid';
+    $('unifiedRemoveBtn').style.display = mode === 'player' ? 'none' : 'block';
+    entryActions.style.gridTemplateColumns = mode === 'player' ? '1fr' : '1fr 1fr';
     unifiedButton.textContent = '＋ ENTRAR NA FILA';
     $('unifiedRemoveBtn').textContent = '− RETIRAR DA FILA';
     updateUnifiedAdmNameStatus();
@@ -1175,7 +1177,7 @@ window.supabaseReady.then(async () => {
     unifiedAdmSelect.style.display = isAdmSelection ? 'block' : 'none';
     unifiedAdmSelect.required = isAdmSelection;
     const groupQueueSelect = $('unifiedGroupQueueSelect');
-    groupQueueSelect.style.display = isGroupSelection ? 'block' : 'none';
+    groupQueueSelect.style.display = 'none';
     if (!isAdmSelection) unifiedAdmSelect.value = '';
     if (!isGroupSelection) groupQueueSelect.value = '';
     const suggestions = $('unifiedNameSuggestions');
