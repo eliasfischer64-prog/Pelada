@@ -226,6 +226,7 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
   <div class="personal-name-form"><input id="visitorName" type="text" maxlength="35" autocomplete="name" placeholder="Digite seu nome (ex.: Lins)"><select id="visitorCategory" aria-label="Escolha seu grupo"><option value="Grupo">ZAP</option><option value="Convidado">CONVIDADOS</option><option value="ADM">♛ ADM</option></select><button id="saveVisitorName" type="button">REGISTRAR NOME</button></div>
   <div id="visitorNameFeedback" class="muted" role="status" aria-live="polite">Seu nome ficará salvo somente neste aparelho.</div>
   <div id="welcomeMessage" class="welcome-message" aria-live="polite" hidden></div>
+  <div id="registrationApprovalStatus" class="muted" role="status" aria-live="polite"></div>
 </section>
 <section class="panel location-panel" aria-label="Localização da pelada">
  <div class="location-icon" aria-hidden="true">📍</div>
@@ -260,7 +261,7 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
   </form>
   <div id="entryResult" class="adm-result" aria-live="polite"></div>
   <div class="player-register-row"><button id="registerPlayerBtn" class="secondary" type="button">♛ Cadastrar nome (somente ADM)</button><span id="playerRegisterResult" class="player-register-result" aria-live="polite"></span></div>
-  <div class="muted" style="margin-top:10px">Ao solicitar entrada, seu nome ficará pendente até um ADM aceitar. Somente ADMs podem aceitar ou recusar registros. Escolha ZAP, ADMs ou Convidados.</div>
+  <div class="muted" style="margin-top:10px">O pedido de cadastro é enviado ao clicar em REGISTRAR NOME. Após a aprovação do ADM, seu nome ficará salvo na categoria escolhida. Depois selecione o nome aprovado e clique em ENTRAR NA FILA.</div>
  </section>
 </section>
 <section class="cards metric-strip">
@@ -337,11 +338,20 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
   } catch (error) {
     feedback.textContent = 'O navegador não permitiu salvar sua identificação neste aparelho.';
   }
+  const registerLocally = (name, category, token, sendRequest) => {
+    localStorage.setItem(categoryKey, category);
+    localStorage.setItem(storageKey, name);
+    localStorage.setItem(tokenKey, token);
+    window.PELADA_VISITOR_NAME = name;
+    window.PELADA_OWNER_TOKEN = token;
+    lockName(name, category);
+    if (sendRequest) window.dispatchEvent(new CustomEvent('pelada:visitor-registration-requested', {detail:{name,category,token}}));
+  };
   button.addEventListener('click', () => {
     if (localStorage.getItem(storageKey)) return;
     const name = input.value.trim().replace(/\s+/g, ' ');
     if (!name || name.length > 35) {
-      feedback.textContent = 'Digite um nome com até 35 caracteres.';
+      feedback.textContent = 'Digite seu nome completo (até 35 caracteres).';
       input.focus();
       return;
     }
@@ -355,12 +365,7 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
         return;
       }
       if (isRecognizedAdmin) category = 'ADM';
-      localStorage.setItem(categoryKey, category);
-      localStorage.setItem(storageKey, name);
-      localStorage.setItem(tokenKey, token);
-      window.PELADA_VISITOR_NAME = name;
-      window.PELADA_OWNER_TOKEN = token;
-      lockName(name, category);
+      registerLocally(name, category, token, category !== 'ADM');
     } catch (error) {
       feedback.textContent = 'Não foi possível salvar. Verifique as permissões do navegador.';
     }
@@ -868,7 +873,7 @@ window.supabaseReady.then(async () => {
     const hasSavedVisitor = Boolean(visitorName && ownerToken);
     $('admNameSelect').style.display = isAdmEntry ? 'block' : 'none';
     $('savedVisitorSelect').style.display = (!isAdmEntry && hasSavedVisitor) ? 'block' : 'none';
-    $('playerNameWrap').style.display = (!isAdmEntry && isGuestEntry) ? 'block' : 'none';
+    $('playerNameWrap').style.display = 'none';
     $('playerName').required = false;
     $('savedVisitorSelect').required = !isAdmEntry && hasSavedVisitor;
     $('admNameSelect').required = isAdmEntry;
@@ -880,6 +885,36 @@ window.supabaseReady.then(async () => {
     }
     $('playerName').setCustomValidity('');
   }
+  async function submitNameRegistrationRequest(name, category, token) {
+    const status = document.getElementById('registrationApprovalStatus');
+    if (category === 'ADM') {
+      status.textContent = '✓ ADM oficial reconhecido. Selecione seu nome na área ADM para entrar na fila.';
+      return;
+    }
+    status.textContent = 'Enviando seu pedido de cadastro para análise de um ADM...';
+    try {
+      const response = await fetch(`${SUPABASE_URL}/functions/v1/pelada-adm-entry`, {
+        method:'POST',
+        headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`},
+        body:JSON.stringify({action:'request-name-registration',server_id:'servidor-01',name,entry_category:category,owner_token:token})
+      });
+      const payload = await response.json().catch(()=>({}));
+      if (!response.ok) throw new Error(payload.error || 'Não foi possível solicitar o cadastro.');
+      status.textContent = payload.status === 'approved'
+        ? '✓ Nome já aprovado e salvo na categoria escolhida. Agora selecione o nome e entre na fila.'
+        : '⏳ Pedido de cadastro enviado. Seu nome ficará disponível na entrada da categoria após a aprovação de um ADM.';
+    } catch (error) {
+      status.textContent = 'Não foi possível enviar o pedido: ' + (error.message || 'verifique a conexão.');
+    }
+  }
+  window.addEventListener('pelada:visitor-registration-requested', event => {
+    const detail = event.detail || {};
+    submitNameRegistrationRequest(detail.name, detail.category, detail.token);
+  });
+  if (visitorName && ownerToken) {
+    submitNameRegistrationRequest(visitorName, localStorage.getItem('pelada_online_visitor_category_v1') || 'Grupo', ownerToken);
+  }
+
   updateEntryCategoryEffect();
   updateSavedVisitorEntry();
   $('entryCategory').addEventListener('change', () => {
@@ -948,29 +983,11 @@ window.supabaseReady.then(async () => {
       $('savedVisitorSelect').focus();
       return;
     }
-    const extraGuest = category === 'Convidado' ? $('playerName').value.trim().replace(/\\s+/g, ' ') : '';
-    if (extraGuest && (!isValidFullName(extraGuest) || isAdm(extraGuest))) {
-      result.className = 'adm-result error';
-      result.textContent = 'Confira o nome completo do convidado adicional.';
-      $('playerName').focus();
-      return;
-    }
     $('joinBtn').disabled = true;
     try {
-      const mainRequest = await addPlayerToQueue(selectedName, goalkeeper, category);
-      let addedGuest = false;
-      if (extraGuest && normalizePersonName(extraGuest) !== normalizePersonName(selectedName)) {
-        await addPlayerToQueue(extraGuest, false, 'Convidado');
-        addedGuest = true;
-      }
+      await addPlayerToQueue(selectedName, goalkeeper, category);
       result.className = 'adm-result success';
-      result.textContent = mainRequest.already_in_queue
-        ? '✓ Este nome já está na fila.'
-        : mainRequest.already_pending
-          ? '✓ Sua solicitação já está aguardando análise de um ADM.'
-          : (addedGuest
-            ? '✓ Solicitações enviadas para seu nome e o convidado. Aguardando aprovação de ADM.'
-            : '✓ Solicitação enviada. Seu nome ficará na fila após aprovação de um ADM.');
+      result.textContent = '✓ Nome aprovado entrou na fila na categoria selecionada.';
       $('savedVisitorSelect').value = '';
       $('playerName').value = '';
       $('playerNameStatus').textContent = '';
