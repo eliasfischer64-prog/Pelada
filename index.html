@@ -46,24 +46,6 @@ window.supabaseReady = new Promise((resolve, reject) => {
   tryNext();
 });
 </script>
-<script>
-/* Baixa o gerador de PDF somente quando um ADM autorizado solicita a exportação. */
-window.loadJsPdf = function () {
-  if (window.jspdf?.jsPDF) return Promise.resolve();
-  if (window.jsPdfLoadPromise) return window.jsPdfLoadPromise;
-  window.jsPdfLoadPromise = new Promise((resolve, reject) => {
-    const script = document.createElement('script');
-    script.src = 'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js';
-    script.async = true;
-    script.onload = () => window.jspdf?.jsPDF
-      ? resolve()
-      : reject(new Error('Não foi possível iniciar o gerador de PDF.'));
-    script.onerror = () => reject(new Error('Falha ao carregar o gerador de PDF. Verifique a internet e tente novamente.'));
-    document.head.appendChild(script);
-  });
-  return window.jsPdfLoadPromise;
-};
-</script>
 <style>
 :root{--bg:#08111f;--panel:#111f32;--line:#263850;--muted:#9db0c8;--white:#f4f7fb;--green:#39d98a;--red:#ff7070;--gold:#ffc857}
 *{box-sizing:border-box}body{margin:0;background:linear-gradient(90deg,rgba(3,9,18,.52),rgba(3,9,18,.68)),url("fundo_pelada_4k.jpg") center center/cover scroll no-repeat;color:var(--white);font:15px system-ui,Arial,sans-serif;min-height:100vh}
@@ -338,21 +320,8 @@ body{background-image:linear-gradient(180deg,rgba(2,8,20,.32),rgba(2,8,18,.68)),
  <div class="card"><div class="muted">🧤 Goleiros</div><div class="metric" id="keepers">0</div></div>
  <div class="card"><div class="muted">📊 Última lista fechada</div><div class="metric" id="weeklyClosedCount">—</div><div class="muted" id="weeklyClosedLabel">Aguardando fechamento semanal</div></div>
 </section>
-<section class="panel queue-panel"><h2>📋 LISTA ATUAL</h2><div class="notice warn">📢 Qualquer participante pode retirar nomes da fila, inclusive nomes de ADMs.</div><div class="actions" style="margin-bottom:14px"><button class="secondary" id="pdfBtn">Baixar lista em PDF</button><button class="secondary" id="refreshBtn">Atualizar lista</button><button class="secondary" id="pushBtn" type="button">Ativar notificações</button></div>
-<div id="pdfAuthPanel" class="notice" hidden style="margin:0 0 14px;padding:14px;background:#fff;color:#182230;border:2px solid #d6b45c">
-  <form id="pdfAuthForm" style="display:grid;gap:9px">
-    <strong style="color:#8a6410">♛ AUTORIZAÇÃO DE ADM PARA BAIXAR PDF</strong>
-    <label for="pdfAdmName">Nome do ADM</label>
-    <input id="pdfAdmName" maxlength="60" placeholder="Digite seu nome de ADM" autocomplete="off" required>
-    <label for="pdfAdmPin">Código individual de 4 dígitos</label>
-    <input id="pdfAdmPin" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="Código individual" autocomplete="off" required>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <button class="secondary" id="pdfConfirmBtn" type="submit">Confirmar e baixar PDF</button>
-      <button class="secondary" id="pdfCancelBtn" type="button">Cancelar</button>
-    </div>
-    <div id="pdfAuthStatus" aria-live="polite"></div>
-  </form>
-</div><div id="queue" class="list"><div class="empty">Carregando jogadores...</div></div>
+<section class="panel queue-panel"><h2>📋 LISTA ATUAL</h2><div class="notice warn">📢 Qualquer participante pode retirar nomes da fila, inclusive nomes de ADMs.</div><div class="actions" style="margin-bottom:14px"><button class="secondary" id="copyQueueBtn" type="button">📋 COPIAR FILA</button><button class="secondary" id="refreshBtn">Atualizar lista</button><button class="secondary" id="pushBtn" type="button">Ativar notificações</button></div>
+<div id="queue" class="list"><div class="empty">Carregando jogadores...</div></div>
 <div class="goalkeeper-queue-section" style="margin-top:20px;padding-top:16px;border-top:1px solid var(--line)">
   <h2 style="font-size:17px;margin:0 0 14px">🧤 FILA DE GOLEIROS</h2>
   <div id="goalkeeperQueue" class="list"><div class="empty">Carregando goleiros...</div></div>
@@ -1362,77 +1331,52 @@ window.supabaseReady.then(async () => {
       doc.text('PELADA ONLINE', 14, 18);
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(10);
-      doc.text('Lista de jogadores • ' + new Intl.DateTimeFormat('pt-BR', {timeZone:'America/Fortaleza', dateStyle:'short', timeStyle:'short'}).format(new Date()), 14, 26);
-      doc.text(`Total na fila: ${rows.length}    Goleiros: ${rows.filter(player => player.is_goalkeeper).length}`, 14, 33);
-      doc.text(`Exportado por: ${payload.admin || name}`, 14, 39);
-      let y = 49;
-      doc.setFontSize(11);
-      rows.forEach((player, index) => {
-        if (y > 280) { doc.addPage(); y = 20; }
-        const playerName = displayPlayerName(player.player?.name);
-        if (isAdm(playerName)) doc.setTextColor(190, 135, 20);
-        else doc.setTextColor(25, 35, 50);
-        doc.text(`${index + 1}. ${playerName}${isAdm(playerName) ? '  ADM' : (player.is_guest ? '  CON' : '')}${player.is_goalkeeper ? ' - GOLEIRO' : ''}`, 14, y);
-        doc.setTextColor(25, 35, 50);
-        const arrived = player.arrived_at ? new Date(player.arrived_at) : new Date();
-        doc.text(new Intl.DateTimeFormat('pt-BR', {timeZone:'America/Fortaleza', day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'}).format(arrived), 185, y, {align:'right'});
-        y += 8;
-      });
-      if (!rows.some(player => player.is_goalkeeper)) {
-        if (y > 280) { doc.addPage(); y = 20; }
-        doc.setTextColor(180, 40, 40);
-        doc.text('ATENÇÃO: nenhum goleiro cadastrado.', 14, y + 5);
-      }
-      doc.save('lista-pelada-atualizada.pdf');
-      $('pdfAuthPanel').hidden = true;
-      $('pdfAdmPin').value = '';
-      status.textContent = 'PDF gerado com autorização de ' + (payload.admin || name) + '.';
-    } catch (error) {
-      status.textContent = error.message || 'Não foi possível gerar o PDF.';
-      console.error('Erro ao gerar PDF:', error);
-    } finally {
-      confirm.disabled = false;
+      doc.text('Lista de jogadores • ' + new Intl.DateTimeFormat('p  $('copyQueueBtn').addEventListener('click', async () => {
+    const button = $('copyQueueBtn');
+    const originalText = button.textContent;
+    if (!players.length) {
+      alert('A fila está vazia no momento.');
+      return;
     }
-  });
-
-  // Sincronização em tempo real: qualquer entrada/retirada na fila é refletida
-  // automaticamente em todos os aparelhos conectados.
-  let queueRefreshTimer = null;
-  let liveQueueChannel = db.channel('pelada-live-queue');
-  const refreshLiveData = () => {
-    clearTimeout(queueRefreshTimer);
-    queueRefreshTimer = setTimeout(() => {
-      loadQueue(false);
-      loadStatus(false);
-    }, 180);
-  };
-  liveQueueChannel
-    .on('postgres_changes', {event:'*', schema:'public', table:'pelada_queue'}, refreshLiveData)
-    .subscribe((channelStatus) => {
-      if (channelStatus === 'SUBSCRIBED') refreshLiveData();
-      if (channelStatus === 'CHANNEL_ERROR' || channelStatus === 'TIMED_OUT' || channelStatus === 'CLOSED') {
-        console.warn('Canal de atualização ao vivo indisponível:', channelStatus);
-      }
+    const rows = players.map((item, index) => {
+      const name = displayPlayerName(item.player?.name || 'Nome não disponível');
+      const tags = [
+        isAdm(item.player?.name) ? 'ADM' : (item.is_guest ? 'CONVIDADO' : 'GRUPO'),
+        item.is_goalkeeper ? 'GOLEIRO' : ''
+      ].filter(Boolean).join(' • ');
+      return (index + 1) + '. ' + name + ' — ' + tags;
     });
-
-  // Ao voltar para a página ou recuperar a internet, busca a versão mais recente.
-  window.addEventListener('online', refreshLiveData);
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') refreshLiveData();
-  });
-
-  // Prioriza a fila e o status; sugestões de nomes carregam depois, sem atrasar a abertura.
-  await Promise.all([loadQueue(false), loadStatus()]);
-  loadPlayerNameCatalog();
-  // O relógio e a contagem regressiva são atualizados a cada segundo.
-  // Reconsulta apenas o status do banco a cada 10 s para aplicar abertura/fechamento
-  // automático sem esperar até o próximo minuto.
-  setInterval(() => loadStatus(false), 10000);
-}).catch(error => {
-  const notice = document.getElementById('statusNotice');
-  if (notice) {
-    notice.className = 'notice closed';
-    notice.textContent = 'Falha ao iniciar a conexão. Abra este arquivo no Google Chrome com internet ativa. ' + (error?.message || '');
+    const copiedText = [
+      'PELADA ONLINE — FILA ATUAL',
+      'Total: ' + players.length + ' participante(s)',
+      '',
+      ...rows
+    ].join('\n');
+    button.disabled = true;
+    try {
+      if (navigator.clipboard?.writeText && window.isSecureContext) {
+        await navigator.clipboard.writeText(copiedText);
+      } else {
+        const temporary = document.createElement('textarea');
+        temporary.value = copiedText;
+        temporary.setAttribute('readonly', '');
+        temporary.style.position = 'fixed';
+        temporary.style.opacity = '0';
+        document.body.appendChild(temporary);
+        temporary.select();
+        const copied = document.execCommand('copy');
+        temporary.remove();
+        if (!copied) throw new Error('Não foi possível acessar a área de transferência.');
+      }
+      button.textContent = '✓ FILA COPIADA';
+      setTimeout(() => { button.textContent = originalText; }, 2200);
+    } catch (error) {
+      alert('Não foi possível copiar a fila. Tente novamente.');
+      console.error('Erro ao copiar fila:', error);
+    } finally {
+      button.disabled = false;
+    }
+  }); + (error?.message || '');
   }
   const queue = document.getElementById('queue');
   if (queue) queue.innerHTML = '<div class="empty">A conexão não foi iniciada. Abra o HTML no Google Chrome e atualize a página.</div>';
