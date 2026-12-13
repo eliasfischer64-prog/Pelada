@@ -1163,7 +1163,7 @@ window.supabaseReady.then(async () => {
     .subscribe();
 
   await Promise.all([loadQueue(), loadStatus(), loadPlayerNameCatalog(), loadRemovalHistory()]);
-  setInterval(() => { if (!document.hidden) loadStatus(); }, 30000);
+  setInterval(() => { if (!document.hidden) { loadStatus(); loadRemovalHistory(); } }, 30000);
 }).catch(error => {
   const notice = document.getElementById('statusNotice');
   if (notice) {
