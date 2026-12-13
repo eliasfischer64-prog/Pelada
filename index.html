@@ -442,7 +442,7 @@ window.supabaseReady.then(async () => {
       const response = await fetch(`${SUPABASE_URL}/functions/v1/pelada-adm-entry`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` },
-        body: JSON.stringify({ action: 'check-code', name: canonicalName, pin: typedCode })
+        body: JSON.stringify({ action: 'check-code', server_id: 'servidor-01', name: canonicalName, pin: typedCode })
       });
       const payload = await response.json().catch(() => ({}));
       if (sequence !== admCodeCheckSequence) return;
