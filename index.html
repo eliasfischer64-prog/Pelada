@@ -1387,21 +1387,39 @@ window.supabaseReady.then(async () => {
     }
   });
 
+  // Sincronização em tempo real: qualquer entrada/retirada na fila é refletida
+  // automaticamente em todos os aparelhos conectados.
   let queueRefreshTimer = null;
-  db.channel('pelada-live-queue')
-    .on('postgres_changes', {event:'*', schema:'public', table:'pelada_queue'}, () => {
-      clearTimeout(queueRefreshTimer);
-      queueRefreshTimer = setTimeout(() => {
-        loadQueue(false);
-        loadStatus(false);
-      }, 250);
-    })
-    .subscribe();
+  let liveQueueChannel = db.channel('pelada-live-queue');
+  const refreshLiveData = () => {
+    clearTimeout(queueRefreshTimer);
+    queueRefreshTimer = setTimeout(() => {
+      loadQueue(false);
+      loadStatus(false);
+    }, 180);
+  };
+  liveQueueChannel
+    .on('postgres_changes', {event:'*', schema:'public', table:'pelada_queue'}, refreshLiveData)
+    .subscribe((channelStatus) => {
+      if (channelStatus === 'SUBSCRIBED') refreshLiveData();
+      if (channelStatus === 'CHANNEL_ERROR' || channelStatus === 'TIMED_OUT' || channelStatus === 'CLOSED') {
+        console.warn('Canal de atualização ao vivo indisponível:', channelStatus);
+      }
+    });
+
+  // Ao voltar para a página ou recuperar a internet, busca a versão mais recente.
+  window.addEventListener('online', refreshLiveData);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') refreshLiveData();
+  });
 
   // Prioriza a fila e o status; sugestões de nomes carregam depois, sem atrasar a abertura.
   await Promise.all([loadQueue(false), loadStatus()]);
   loadPlayerNameCatalog();
-  setInterval(loadStatus, 30000);
+  // O relógio e a contagem regressiva são atualizados a cada segundo.
+  // Reconsulta apenas o status do banco a cada 10 s para aplicar abertura/fechamento
+  // automático sem esperar até o próximo minuto.
+  setInterval(() => loadStatus(false), 10000);
 }).catch(error => {
   const notice = document.getElementById('statusNotice');
   if (notice) {
