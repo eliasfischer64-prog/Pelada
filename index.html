@@ -215,10 +215,15 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
 </head>
 <body><main class="site-shell">
 <header class="hero-head">
-  <div class="brand-lockup"><div class="brand-mark"><img src="/icon.svg" alt="Escudo Pelada Online 2027 com bola e coroa" width="48" height="48" decoding="async" fetchpriority="high"></div><div><div class="brand-kicker">JUNTOS PELO ESPORTE</div><h1>PELADA <span>ONLINE</span></h1><div class="sub">Lista automática • ordem de chegada</div></div></div>
+  <div class="brand-lockup"><div class="brand-emblem-wrap"><div class="brand-mark"><img src="/icon.svg" alt="Escudo Pelada Online 2027 com bola e coroa" width="48" height="48" decoding="async" fetchpriority="high"></div><div id="welcomeMessage" class="welcome-message" aria-live="polite" hidden></div></div><div><div class="brand-kicker">JUNTOS PELO ESPORTE</div><h1>PELADA <span>ONLINE</span></h1><div class="sub">Lista automática • ordem de chegada</div></div></div>
   <div class="hero-slogan">Amizade, Respeito<br><strong>e Futebol!</strong></div>
   <div class="clock"><div id="weekday" style="font-size:18px;text-transform:capitalize">Carregando dia da semana...</div><div id="clock">--/--/---- --:--:--</div><div class="sub">Horário de Natal – RN</div><div class="daily-verse" aria-live="polite"><div class="verse-label">✝ VERSÍCULO DO MOMENTO</div><div id="verseText">“O Senhor é meu pastor e nada me faltará.”</div><div id="verseRef" class="verse-ref">Salmos 23:1</div></div></div>
 </header>
+<section class="panel personal-name-panel" aria-label="Identificação neste aparelho">
+  <label for="visitorName">SEU NOME</label>
+  <div class="personal-name-form"><input id="visitorName" type="text" maxlength="35" autocomplete="name" placeholder="Digite seu nome (ex.: Lins)"><button id="saveVisitorName" type="button">REGISTRAR NOME</button></div>
+  <div id="visitorNameFeedback" class="muted" role="status" aria-live="polite">Seu nome ficará salvo somente neste aparelho.</div>
+</section>
 <section class="panel location-panel" aria-label="Localização da pelada">
  <div class="location-icon" aria-hidden="true">📍</div>
  <div class="location-info"><div class="location-label">LOCAL DA PELADA</div><h2>Quadra CJ Alvorada</h2><div class="muted">Ponto de encontro dos jogadores</div></div>
@@ -259,6 +264,43 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
 <section class="panel remove-queue-panel"><h2>🔴 RETIRAR DA FILA</h2><div class="muted" style="margin-bottom:10px">Selecione um nome cadastrado para retirar somente essa pessoa da fila.</div><select id="removeQueueSelect" aria-label="Selecione o nome para retirar da fila"><option value="">Carregando nomes...</option></select><button id="removeQueueBtn" type="button" disabled style="margin-top:10px">✖ RETIRAR NOME DA FILA</button><div id="removeQueueResult" class="adm-result" aria-live="polite"></div></section>
 <div class="foot">Bora pra Pelada! • Esporte é vida! • Lista compartilhada e sincronizada pelo banco de dados</div>
 </main>
+<script>
+(() => {
+  const storageKey = 'pelada_online_visitor_name_v1';
+  const input = document.getElementById('visitorName');
+  const button = document.getElementById('saveVisitorName');
+  const welcome = document.getElementById('welcomeMessage');
+  const feedback = document.getElementById('visitorNameFeedback');
+  if (!input || !button || !welcome || !feedback) return;
+  const renderWelcome = name => {
+    welcome.textContent = name ? 'Seja bem-vindo, ' + name : '';
+    welcome.hidden = !name;
+  };
+  try {
+    const savedName = localStorage.getItem(storageKey) || '';
+    input.value = savedName;
+    renderWelcome(savedName);
+    if (savedName) feedback.textContent = 'Nome salvo neste aparelho. Você pode alterá-lo quando quiser.';
+  } catch (error) {
+    feedback.textContent = 'O navegador não permitiu salvar o nome neste aparelho.';
+  }
+  button.addEventListener('click', () => {
+    const name = input.value.trim().replace(/\s+/g, ' ');
+    if (!name || name.length > 35) {
+      feedback.textContent = 'Digite um nome com até 35 caracteres.';
+      input.focus();
+      return;
+    }
+    try {
+      localStorage.setItem(storageKey, name);
+      renderWelcome(name);
+      feedback.textContent = 'Nome registrado e salvo neste aparelho!';
+    } catch (error) {
+      feedback.textContent = 'Não foi possível salvar. Verifique as permissões do navegador.';
+    }
+  });
+})();
+</script>
 <script>
 window.supabaseReady.then(async () => {
   const SUPABASE_URL = "https://hsrzvjwygzoleylunihi.supabase.co";
@@ -926,4 +968,16 @@ window.supabaseReady.then(async () => {
 .queue-category-tag{display:inline-block;margin-left:8px;padding:2px 7px;border-radius:6px;font-size:11px;font-weight:1000;letter-spacing:1px;line-height:1.4;vertical-align:middle;text-shadow:0 0 7px currentColor}
 .queue-category-tag.group-tag{color:#39e879;background:rgba(28,190,91,.13);border:1px solid rgba(57,232,121,.65);box-shadow:0 0 10px rgba(57,232,121,.25)}
 .queue-category-tag.guest-tag{color:#fff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.55);box-shadow:0 0 8px rgba(255,255,255,.18)}
+</style>
+
+<style>
+.brand-emblem-wrap{display:flex;flex-direction:column;align-items:center;gap:6px;flex:0 0 auto}
+.welcome-message{max-width:150px;text-align:center;color:#ffe08a;font-size:12px;font-weight:900;line-height:1.25;text-shadow:0 0 8px rgba(255,199,45,.65);overflow-wrap:anywhere}
+.welcome-message[hidden]{display:none}
+.personal-name-panel{display:grid;gap:9px;margin-bottom:14px}
+.personal-name-panel>label{font-size:12px;font-weight:1000;letter-spacing:1.4px;color:#ffd15b}
+.personal-name-form{display:flex;gap:9px;align-items:stretch}
+.personal-name-form input{flex:1;min-width:0}
+.personal-name-form button{white-space:nowrap}
+@media(max-width:520px){.personal-name-form{flex-direction:column}.personal-name-form button{width:100%}.welcome-message{font-size:10px;max-width:100px}}
 </style>
