@@ -257,7 +257,7 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
  <div class="card"><div class="muted">🧤 Goleiros</div><div class="metric" id="keepers">0</div></div>
  <div class="card"><div class="muted">⚠️ Vagas disponíveis</div><div class="metric" id="vacancies">25</div></div>
 </section>
-<section class="panel queue-panel"><h2>📋 LISTA ATUAL</h2><div class="actions" style="margin-bottom:14px"><button class="secondary" id="pdfBtn">Baixar lista em PDF</button><button class="secondary" id="refreshBtn">Atualizar lista</button></div><div id="queue" class="list"><div class="empty">Carregando jogadores...</div></div></section>
+<section class="panel queue-panel"><h2>📋 LISTA ATUAL</h2><div class="actions" style="margin-bottom:14px"><button class="secondary" id="copyNamesBtn" type="button">COPIAR NOMES</button><span id="copyNamesResult" class="muted" role="status" aria-live="polite"></span><button class="secondary" id="refreshBtn">Atualizar lista</button></div><div id="queue" class="list"><div class="empty">Carregando jogadores...</div></div></section>
 <section class="panel goalkeeper-panel"><h2>🧤 LISTA DE GOLEIROS</h2><div id="goalkeeperQueue" class="list"><div class="empty">Carregando goleiros...</div></div></section>
 <section class="panel remove-queue-panel"><h2>🔴 RETIRAR DA FILA</h2><div class="muted" style="margin-bottom:10px">Selecione um nome cadastrado para retirar somente essa pessoa da fila.</div><select id="removeQueueSelect" aria-label="Selecione o nome para retirar da fila"><option value="">Carregando nomes...</option></select><button id="removeQueueBtn" type="button" disabled style="margin-top:10px">✖ RETIRAR NOME DA FILA</button><div id="removeQueueResult" class="adm-result" aria-live="polite"></div></section>
 <div class="foot">Bora pra Pelada! • Esporte é vida! • Lista compartilhada e sincronizada pelo banco de dados • limite comum de 25 jogadores; ADMs podem acrescentar nomes extras</div>
@@ -827,72 +827,55 @@ window.supabaseReady.then(async () => {
 
   $('refreshBtn').addEventListener('click', loadQueue);
 
-  let pdfLibraryPromise;
-  function loadPdfLibrary() {
-    if (window.jspdf?.jsPDF) return Promise.resolve();
-    if (pdfLibraryPromise) return pdfLibraryPromise;
-    pdfLibraryPromise = new Promise((resolve, reject) => {
-      const sources = [
-        'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js',
-        'https://unpkg.com/jspdf@2.5.1/dist/jspdf.umd.min.js'
-      ];
-      let index = 0;
-      const loadNext = () => {
-        if (window.jspdf?.jsPDF) return resolve();
-        if (index >= sources.length) return reject(new Error('Não foi possível carregar o gerador de PDF.'));
-        const script = document.createElement('script');
-        script.src = sources[index++];
-        script.async = true;
-        script.onload = () => window.jspdf?.jsPDF ? resolve() : loadNext();
-        script.onerror = loadNext;
-        document.head.appendChild(script);
-      };
-      loadNext();
-    }).catch(error => { pdfLibraryPromise = null; throw error; });
-    return pdfLibraryPromise;
+
+
+
+  function buildQueueCopyText() {
+    const linePlayers = players.filter(player => !player.is_goalkeeper);
+    const goalkeeperPlayers = players.filter(player => player.is_goalkeeper);
+    const nameOf = player => displayPlayerName(player.player?.name).trim();
+    const sections = [];
+    if (linePlayers.length) sections.push('JOGADORES\\n' + linePlayers.map((player, index) => (index + 1) + '. ' + nameOf(player)).join('\\n'));
+    if (goalkeeperPlayers.length) sections.push('GOLEIROS\\n' + goalkeeperPlayers.map((player, index) => (index + 1) + '. ' + nameOf(player)).join('\\n'));
+    return sections.join('\\n\\n') || 'Nenhum nome na fila.';
   }
 
-  $('pdfBtn').addEventListener('click', async () => {
-    const button = $('pdfBtn');
+  async function copyQueueNames() {
+    const button = $('copyNamesBtn');
+    const result = $('copyNamesResult');
+    const textToCopy = buildQueueCopyText();
+    if (textToCopy === 'Nenhum nome na fila.') {
+      result.textContent = 'A fila está vazia.';
+      return;
+    }
     button.disabled = true;
-    const originalText = button.textContent;
-    button.textContent = 'Preparando PDF...';
+    result.textContent = 'Copiando nomes...';
     try {
-      await loadPdfLibrary();
-      const {jsPDF} = window.jspdf;
-      const doc = new jsPDF();
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(18);
-      doc.text('PELADA ONLINE', 14, 18);
-      doc.setFont('helvetica', 'normal');
-      doc.setFontSize(10);
-      doc.text('Lista de jogadores • ' + new Intl.DateTimeFormat('pt-BR', {timeZone:'America/Fortaleza', dateStyle:'short', timeStyle:'short'}).format(new Date()), 14, 26);
-      doc.text(`Total: ${players.length}/25    Goleiros: ${players.filter(player => player.is_goalkeeper).length}`, 14, 33);
-      let y = 43;
-      doc.setFontSize(11);
-      players.forEach((player, index) => {
-        if (y > 280) { doc.addPage(); y = 20; }
-        const playerName = displayPlayerName(player.player?.name);
-        if (isAdm(playerName)) doc.setTextColor(190, 135, 20);
-        else doc.setTextColor(25, 35, 50);
-        doc.text(`${index + 1}. ${playerName}${isAdm(playerName) ? '  ADM' : ''}${player.is_goalkeeper ? ' - GOLEIRO' : ''}`, 14, y);
-        doc.setTextColor(25, 35, 50);
-        doc.text(new Intl.DateTimeFormat('pt-BR', {timeZone:'America/Fortaleza', day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'}).format(new Date(player.arrived_at)), 185, y, {align:'right'});
-        y += 8;
-      });
-      if (!players.some(player => player.is_goalkeeper)) {
-        doc.setTextColor(180, 40, 40);
-        doc.text('ATENÇÃO: nenhum goleiro cadastrado.', 14, y + 5);
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(textToCopy);
+      } else {
+        const temporary = document.createElement('textarea');
+        temporary.value = textToCopy;
+        temporary.setAttribute('readonly', '');
+        temporary.style.position = 'fixed';
+        temporary.style.opacity = '0';
+        temporary.style.pointerEvents = 'none';
+        document.body.appendChild(temporary);
+        temporary.select();
+        const copied = document.execCommand('copy');
+        temporary.remove();
+        if (!copied) throw new Error('O navegador não permitiu copiar. Tente novamente.');
       }
-      doc.save('lista-pelada-atualizada.pdf');
+      result.textContent = '✓ Nomes copiados: jogadores primeiro e goleiros por último.';
+      button.textContent = '✓ NOMES COPIADOS';
+      setTimeout(() => { button.textContent = 'COPIAR NOMES'; }, 2200);
     } catch (error) {
-      alert(error.message || 'Não foi possível gerar o PDF neste navegador. Tente novamente.');
-      console.error('Erro ao gerar PDF:', error);
+      result.textContent = error.message || 'Não foi possível copiar os nomes neste navegador.';
     } finally {
       button.disabled = false;
-      button.textContent = originalText;
     }
-  });
+  }
+  $('copyNamesBtn').addEventListener('click', copyQueueNames);
 
   db.channel('pelada-live-queue')
     .on('postgres_changes', {event:'*', schema:'public', table:'pelada_queue'}, loadQueue)
