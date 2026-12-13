@@ -943,7 +943,7 @@ window.supabaseReady.then(async () => {
       const renderQueueItems = (items, emptyMessage) => items.length ? items.map((player, index) => `
         <div class="person">
           <div class="left">
-            <div class="num ${index >= Math.max(0, items.length - 4) ? 'last-four-red' : isAdm(player.player?.name) ? 'adm-diamond' : index === 0 ? 'podium-gold' : index === 1 ? 'podium-silver' : index === 2 ? 'podium-bronze' : ''}">${index + 1}</div>
+            <div class="num ${isAdm(player.player?.name) ? 'adm-diamond' : index >= Math.max(0, items.length - 4) ? 'last-four-red' : index === 0 ? 'podium-gold' : index === 1 ? 'podium-silver' : index === 2 ? 'podium-bronze' : ''}">${index + 1}</div>
             <div>
               <span class="name ${isAdm(player.player?.name) ? 'adm-name' : ''}">${escapeHtml(displayPlayerName(player.player?.name))}</span><span class="initials-tag" style="--initial-color:${initialsColorById.get(String(player.id || player.player?.id || player.player?.name || index))}" title="Identificação por iniciais">${escapeHtml((() => { const parts = String(displayPlayerName(player.player?.name) || '').trim().split(/\s+/).filter(Boolean); return player.is_guest ? (parts.length > 1 ? (parts[0][0] + parts[parts.length - 1][0]).toLocaleUpperCase('pt-BR') : parts[0].slice(0,2).toLocaleUpperCase('pt-BR')) : (parts[0] || '').slice(0,3).toLocaleUpperCase('pt-BR'); })())}</span>
               ${isAdm(player.player?.name) ? '<span class="adm-crown" title="Administrador" aria-label="Administrador">♛</span><span class="adm-tag">ADM</span>' : (player.is_guest ? '<span class="con-tag" title="Convidado">CON</span>' : '<span class="gru-tag" title="Grupo inscrito">GRU</span>')}
