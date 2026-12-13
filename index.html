@@ -223,7 +223,7 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
 </header>
 <section class="panel personal-name-panel" aria-label="Identificação neste aparelho">
   <label for="visitorName">SEU NOME</label>
-  <div class="personal-name-form"><input id="visitorName" type="text" maxlength="35" autocomplete="name" placeholder="Digite seu nome (ex.: Lins)"><select id="visitorCategory" aria-label="Escolha seu grupo"><option value="Grupo">ZAP</option><option value="Convidado">CONVIDADOS</option></select><button id="saveVisitorName" type="button">REGISTRAR NOME</button></div>
+  <div class="personal-name-form"><input id="visitorName" type="text" maxlength="35" autocomplete="name" placeholder="Digite seu nome (ex.: Lins)"><select id="visitorCategory" aria-label="Escolha seu grupo"><option value="Grupo">ZAP</option><option value="Convidado">CONVIDADOS</option><option value="ADM">♛ ADM</option></select><button id="saveVisitorName" type="button">REGISTRAR NOME</button></div>
   <div id="visitorNameFeedback" class="muted" role="status" aria-live="polite">Seu nome ficará salvo somente neste aparelho.</div>
   <div id="welcomeMessage" class="welcome-message" aria-live="polite" hidden></div>
 </section>
@@ -301,7 +301,7 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
     return Array.from(crypto.getRandomValues(new Uint8Array(24)), b => b.toString(16).padStart(2, '0')).join('');
   };
   const lockName = (name, category = 'Grupo') => {
-    if (categoryInput) categoryInput.value = category === 'Convidado' ? 'Convidado' : 'Grupo';
+    if (categoryInput) categoryInput.value = ['ADM','Convidado'].includes(category) ? category : 'Grupo';
     input.value = name;
     input.readOnly = true;
     button.disabled = true;
@@ -342,7 +342,14 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
     }
     try {
       const token = createToken();
-      const category = categoryInput?.value === 'Convidado' ? 'Convidado' : 'Grupo';
+      let category = ['ADM','Convidado'].includes(categoryInput?.value) ? categoryInput.value : 'Grupo';
+      const isRecognizedAdmin = adminNameKeys.has(normalizeName(name));
+      if (category === 'ADM' && !isRecognizedAdmin) {
+        feedback.textContent = 'A opção ADM é exclusiva dos nomes oficiais cadastrados como administradores.';
+        input.focus();
+        return;
+      }
+      if (isRecognizedAdmin) category = 'ADM';
       localStorage.setItem(categoryKey, category);
       localStorage.setItem(storageKey, name);
       localStorage.setItem(tokenKey, token);
@@ -784,18 +791,23 @@ window.supabaseReady.then(async () => {
       updatePlayerSuggestions();
       const linePlayers = players.filter(player => !player.is_goalkeeper);
       const goalkeeperPlayers = players.filter(player => player.is_goalkeeper);
-      const renderPlayer = (player, index, showKeeperTag = false) => `
+      const renderPlayer = (player, index, showKeeperTag = false) => {
+        const category = player.player?.entry_category || (player.is_guest ? 'Convidado' : 'Grupo');
+        const adminPlayer = category === 'ADM' || isAdm(player.player?.name);
+        const nameClass = adminPlayer ? 'adm-name' : category === 'Convidado' ? 'guest-name' : 'zap-name';
+        return `
         <div class="person">
           <div class="left">
-            <div class="num ${player.player?.entry_category === 'ADM' || isAdm(player.player?.name) ? 'adm-position-num' : ''}">${index + 1}</div>
+            <div class="num ${adminPlayer ? 'adm-position-num' : ''}">${index + 1}</div>
             <div>
-              <span class="name ${isAdm(player.player?.name) ? 'adm-name' : ''}">${escapeHtml(displayPlayerName(player.player?.name))}</span>
-              ${player.player?.entry_category === 'ADM' || isAdm(player.player?.name) ? '<span class="adm-crown" title="Administrador" aria-label="Administrador">♛</span><span class="adm-tag">ADM</span>' : player.is_guest || player.player?.entry_category === 'Convidado' ? '<span class="queue-category-tag guest-tag">CON</span>' : '<span class="queue-category-tag group-tag">ZAP</span>'}
+              <span class="name ${nameClass}">${escapeHtml(displayPlayerName(player.player?.name))}</span>
+              ${adminPlayer ? '<span class="adm-crown" title="Administrador" aria-label="Administrador">♛</span><span class="adm-tag">ADM</span>' : category === 'Convidado' ? '<span class="queue-category-tag guest-tag">CON</span>' : '<span class="queue-category-tag group-tag">ZAP</span>'}
               ${showKeeperTag ? '<span class="tag">🧤 GOLEIRO</span>' : ''}
               <div class="muted">${new Intl.DateTimeFormat('pt-BR', {timeZone:'America/Fortaleza', day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'}).format(new Date(player.arrived_at))} • entrada na lista</div>
             </div>
           </div>
         </div>`;
+      };
       $('queue').innerHTML = linePlayers.length ? linePlayers.map((player, index) => renderPlayer(player, index)).join('') : '<div class="empty">Nenhum jogador de linha na fila.</div>';
       $('goalkeeperQueue').innerHTML = goalkeeperPlayers.length ? goalkeeperPlayers.map((player, index) => renderPlayer(player, index, true)).join('') : '<div class="empty">Nenhum goleiro na fila.</div>';
       const removeSelect = $('removeQueueSelect');
