@@ -303,7 +303,7 @@ ABERTURA: segunda-feira às 12:00
   <div class="guest-chess" aria-hidden="true"><span>♟</span><span>♞</span><span>♜</span><span>♛</span><span>♚</span><span>♝</span><span>♟</span><span>♞</span></div>
   <h2 id="unifiedEntryHeading" style="justify-content:center;text-align:center;color:#ffd34a">👥 ENTRADA DE CONVIDADOS</h2>
   <form id="unifiedEntryForm" style="display:grid;grid-template-columns:1fr 1fr;gap:11px">
-    <select id="unifiedEntryType" aria-label="Tipo de entrada" style="display:none" tabindex="-1" aria-hidden="true"><option value="guest" selected>👥 Convidados</option></select>
+    <select id="unifiedEntryType" aria-label="Tipo de entrada"><option value="guest" selected>👥 Convidados</option><option value="player">⚽ Grupo</option><option value="adm">♛ ADM</option></select>
     <select id="unifiedEntryRole" aria-label="Posição"><option value="false">⚽ Jogador de linha</option><option value="true">🧤 Goleiro</option></select>
     <div class="unified-adm-name-wrap"><select id="unifiedAdmSelect" aria-label="Selecionar ADM" style="display:none;width:100%;grid-column:1/-1;background:#f8fbff;color:#101827"><option value="">Selecione o ADM</option></select><select id="unifiedGroupQueueSelect" aria-label="Selecionar nome do Grupo já na fila" style="display:none;width:100%;grid-column:1/-1;background:#f8fbff;color:#101827"><option value="">Selecione um nome do Grupo que já está na fila</option></select><input id="unifiedEntryName" list="unifiedNameSuggestions" maxlength="60" minlength="5" placeholder="Digite o nome e sobrenome da pessoa que deseja adicionar" title="Você pode adicionar seu próprio nome ou o nome de outra pessoa" autocomplete="off" autocapitalize="words" required style="background:#f8fbff;color:#101827"><span id="unifiedAdmNameStatus" class="unified-adm-name-status" aria-live="polite" aria-label="Nome de ADM reconhecido">✓</span><datalist id="unifiedNameSuggestions"></datalist></div>
     <div id="unifiedEntryActions" style="grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px">
@@ -313,7 +313,7 @@ ABERTURA: segunda-feira às 12:00
   </form>
   <div class="muted" style="margin-top:9px;text-align:center">Digite o nome e sobrenome, escolha a posição e use os botões para entrar ou retirar da fila.</div>
   <div id="unifiedEntryResult" class="adm-result" aria-live="polite"></div>
-  <div class="muted" style="margin-top:10px;text-align:center">ENTRADA DE CONVIDADOS: use esta seção para colocar nomes na lista.</div>
+  <div class="muted" style="margin-top:10px;text-align:center">Selecione ADM, Grupo ou Convidados para escolher a categoria de entrada na lista.</div>
   </section>
 <section class="entry-grid" hidden aria-hidden="true">
  <section class="panel player-panel"><h2>♟ ENTRADA <span>DE JOGADORES</span></h2>
@@ -1152,7 +1152,7 @@ window.supabaseReady.then(async () => {
     entryPanel.classList.remove('mode-player','mode-adm','mode-guest');
     entryPanel.classList.add(mode === 'adm' ? 'mode-adm' : mode === 'guest' ? 'mode-guest' : 'mode-player');
     const heading = $('unifiedEntryHeading');
-    heading.textContent = '👥 ENTRADA DE CONVIDADOS';
+    heading.textContent = mode === 'adm' ? '♛ ENTRADA DE ADM' : mode === 'player' ? '⚽ ENTRADA DE GRUPO' : '👥 ENTRADA DE CONVIDADOS';
     if (mode === 'adm') {
       const crown = document.createElement('span');
       crown.className = 'unified-adm-crown';
