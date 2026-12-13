@@ -1141,9 +1141,9 @@ window.supabaseReady.then(async () => {
     }
     unifiedPin.style.display = mode === 'adm' ? 'block' : 'none';
     unifiedPin.required = mode === 'adm';
-    unifiedButton.textContent = '➜ Entrar na Lista';
+    unifiedButton.textContent = mode === 'adm' ? '➜ Entrar na Lista' : '↔ Entrar ou Retirar';
     updateUnifiedAdmNameStatus();
-    unifiedName.placeholder = 'Digite nome e sobrenome de quem deseja adicionar';
+    unifiedName.placeholder = 'Digite seu nome e sobrenome para entrar ou retirar da fila';
     const isAdmSelection = mode === 'adm';
     unifiedName.style.display = isAdmSelection ? 'none' : 'block';
     unifiedName.required = !isAdmSelection;
@@ -1217,10 +1217,23 @@ window.supabaseReady.then(async () => {
         unifiedResult.textContent = `✓ ${payload.name || canonicalName} entrou na lista como ADM.`;
       } else {
         if (isAdm(name)) throw new Error('Esse nome pertence a um ADM. Selecione a opção ADM e informe o código.');
-        const guest = mode === 'guest';
-        await addPlayerToQueue(name, goalkeeper, guest);
-        unifiedResult.classList.add('success');
-        unifiedResult.textContent = guest ? '✓ Convidado adicionado à lista.' : '✓ Grupo adicionado à lista.';
+        const existing = players.find(item => normalizePersonName(item.player?.name || '') === normalizePersonName(name));
+        if (existing) {
+          const response = await fetch(`${SUPABASE_URL}/functions/v1/pelada-adm-entry`, {
+            method: 'POST',
+            headers: {'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`},
+            body: JSON.stringify({action:'public-remove-entry', name: displayPlayerName(name)})
+          });
+          const payload = await response.json().catch(() => ({}));
+          if (!response.ok) throw new Error(payload.error || 'Não foi possível retirar esse nome da fila.');
+          unifiedResult.classList.add('success');
+          unifiedResult.textContent = `✓ ${payload.name || name} foi retirado da fila.`;
+        } else {
+          const guest = mode === 'guest';
+          await addPlayerToQueue(name, goalkeeper, guest);
+          unifiedResult.classList.add('success');
+          unifiedResult.textContent = guest ? '✓ Convidado adicionado à lista.' : '✓ Grupo adicionado à lista.';
+        }
       }
       unifiedName.value = '';
       unifiedAdmSelect.value = '';
