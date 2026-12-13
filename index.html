@@ -825,14 +825,17 @@ window.supabaseReady.then(async () => {
   }
   updateEntryCategoryEffect();
   function updateSavedVisitorEntry() {
-    const category = $('entryCategory').value;
-    const isAdmEntry = category === 'ADM';
-    const isGuestEntry = category === 'Convidado';
+    let category = $('entryCategory').value;
     const hasSavedVisitor = Boolean(visitorName && ownerToken);
     const isApproved = window.PELADA_REGISTRATION_APPROVED === true;
     $('entryCategory').querySelector('option[value="Grupo"]').disabled = !isApproved;
     $('entryCategory').querySelector('option[value="ADM"]').disabled = !isApproved;
-    if (!isApproved && !isGuestEntry) $('entryCategory').value = 'Convidado';
+    if (!isApproved && category !== 'Convidado') {
+      $('entryCategory').value = 'Convidado';
+      category = 'Convidado';
+    }
+    const isAdmEntry = category === 'ADM';
+    const isGuestEntry = category === 'Convidado';
     $('admNameSelect').style.display = isAdmEntry ? 'block' : 'none';
     $('savedVisitorSelect').style.display = (!isAdmEntry && !isGuestEntry && hasSavedVisitor) ? 'block' : 'none';
     $('playerNameWrap').style.display = isGuestEntry ? 'block' : 'none';
