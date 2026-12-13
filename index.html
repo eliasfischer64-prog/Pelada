@@ -238,17 +238,17 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
 <div id="statusNotice" class="notice status-banner">Carregando conexão com o banco de dados...</div>
 <div id="keeperNotice" class="notice warn">⚠️ ATENÇÃO: nenhum goleiro cadastrado na lista!</div>
 <section class="entry-grid">
- <section class="panel player-panel"><h2>⚽ ENTRADA NA FILA <span>SELECIONE O GRUPO</span></h2>
+ <section class="panel player-panel"><h2>⚽ ENTRADA DO ZAP</h2>
   <form id="joinForm" class="form player-form">
    <div id="playerNameWrap" class="player-name-wrap"><input id="playerName" list="playerNameSuggestions" maxlength="60" minlength="2" placeholder="Digite seu nome completo" autocomplete="off" required><span class="player-ball" aria-hidden="true">⚽</span><span id="playerNameStatus" class="player-name-status" aria-live="polite" aria-label="Aguardando nome completo"></span><datalist id="playerNameSuggestions"></datalist></div>
-   <select id="entryCategory" aria-label="Selecione a área de entrada"><option value="Grupo">👥 Grupo</option><option value="ADM">♛ ADM</option><option value="Convidado">⭐ Convidados</option></select>
+   <select id="entryCategory" aria-label="Selecione a área de entrada"><option value="Grupo">👥 ZAP</option><option value="ADM">♛ ADM</option><option value="Convidado">⭐ Convidados</option></select>
    <select id="role" aria-label="Escolha sua posição"><option value="false">Jogador de linha</option><option value="true">🧤 Goleiro</option></select>
    <div id="admCodeWrap" class="adm-code-wrap" style="display:none"><input id="admJoinCode" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="Código individual do ADM (4 dígitos)" autocomplete="off" aria-describedby="admCodeStatus"><span id="admCodeStatus" class="adm-code-status" aria-live="polite" aria-label="Aguardando código"></span></div>
    <button id="joinBtn" type="submit">➜ Entrar na Fila</button>
   </form>
   <div id="entryResult" class="adm-result" aria-live="polite"></div>
   <div class="player-register-row"><button id="registerPlayerBtn" class="secondary" type="button">＋ Cadastrar nome no banco</button><span id="playerRegisterResult" class="player-register-result" aria-live="polite"></span></div>
-  <div class="muted" style="margin-top:10px">Digite o nome, escolha Grupo, ADM ou Convidados e toque em Entrar na Fila. A entrada de ADM exige somente o código individual.</div>
+  <div class="muted" style="margin-top:10px">Digite o nome, escolha ZAP, ADM ou Convidados e toque em Entrar na Fila. A entrada de ADM exige somente o código individual.</div>
  </section>
 </section>
 <section class="cards metric-strip">
