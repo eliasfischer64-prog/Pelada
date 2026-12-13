@@ -269,7 +269,7 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
 </section>
 <section class="panel queue-panel"><h2>📋 LISTA ATUAL</h2><div class="actions" style="margin-bottom:14px"><button class="secondary" id="copyNamesBtn" type="button">COPIAR NOMES</button><span id="copyNamesResult" class="muted" role="status" aria-live="polite"></span><button class="secondary" id="refreshBtn">Atualizar lista</button></div><div id="queue" class="list"><div class="empty">Carregando jogadores...</div></div></section>
 <section class="panel goalkeeper-panel"><h2>🧤 LISTA DE GOLEIROS</h2><div id="goalkeeperQueue" class="list"><div class="empty">Carregando goleiros...</div></div></section>
-<section class="panel remove-queue-panel"><h2>🔴 RETIRAR DA FILA</h2><div class="muted" style="margin-bottom:10px">Qualquer pessoa pode retirar qualquer nome da fila. A retirada fica registrada na MOVIMENTAÇÃO DA FILA.</div><select id="removeQueueSelect" aria-label="Selecione o nome para retirar da fila"><option value="">Carregando nomes...</option></select><button id="removeQueueBtn" type="button" disabled style="margin-top:10px">✖ RETIRAR NOME DA FILA</button><div id="removeQueueResult" class="adm-result" aria-live="polite"></div><div class="pending-approval" style="margin-top:22px;padding-top:16px;border-top:1px solid var(--line)"><h3>♛ APROVAR REGISTROS — SOMENTE ADM</h3><div class="muted">Selecione seu nome de ADM para visualizar e analisar os registros pendentes.</div><select id="approvalAdminSelect" aria-label="Selecione seu nome de ADM" style="margin-top:10px"><option value="">Selecione seu nome de ADM</option><option>Marcos Vinicius</option><option>Lins Fischer</option><option>Carlos Daniel</option><option>Anderson Silva</option><option>Artur Vitor</option><option>Elieser Henrique</option><option>João Tenório</option></select><button id="manageNameRequestsBtn" class="secondary" type="button" style="margin-top:10px">♛ VER REGISTROS PENDENTES</button><div id="pendingApprovalResult" class="adm-result" aria-live="polite"></div><div id="pendingApprovalList" class="removal-history-list"></div></div><div class="removal-history"><h3>📋 MOVIMENTAÇÃO DA FILA</h3><div class="muted">Registros enviados, decisões dos ADMs e retiradas da fila, com data e hora.</div><div id="removalHistoryList" class="removal-history-list"><div class="empty">Carregando movimentações...</div></div></div></section>
+<section class="panel remove-queue-panel"><h2>🔴 RETIRAR DA FILA</h2><div class="muted" style="margin-bottom:10px">Qualquer pessoa pode retirar qualquer nome da fila. A retirada fica registrada na MOVIMENTAÇÃO DA FILA.</div><select id="removeQueueSelect" aria-label="Selecione o nome para retirar da fila"><option value="">Carregando nomes...</option></select><button id="removeQueueBtn" type="button" disabled style="margin-top:10px">✖ RETIRAR NOME DA FILA</button><div id="removeQueueResult" class="adm-result" aria-live="polite"></div><div class="pending-approval" style="margin-top:22px;padding-top:16px;border-top:1px solid var(--line)"><h3>♛ APROVAR REGISTROS — SOMENTE ADM</h3><div class="muted">Selecione seu nome de ADM e informe o código para visualizar e analisar os registros pendentes.</div><select id="approvalAdminSelect" aria-label="Selecione seu nome de ADM" style="margin-top:10px"><option value="">Selecione seu nome de ADM</option><option>Marcos Vinicius</option><option>Lins Fischer</option><option>Carlos Daniel</option><option>Anderson Silva</option><option>Artur Vitor</option><option>Elieser Henrique</option><option>João Tenório</option></select><input id="approvalAdminPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Código ADM (4 dígitos)" aria-label="Código ADM" style="margin-top:8px;width:100%"><button id="manageNameRequestsBtn" class="secondary" type="button" style="margin-top:10px">♛ VER REGISTROS PENDENTES</button><div id="pendingApprovalResult" class="adm-result" aria-live="polite"></div><div id="pendingApprovalList" class="removal-history-list"></div></div><div class="removal-history"><h3>📋 MOVIMENTAÇÃO DA FILA</h3><div class="muted">Registros enviados, decisões dos ADMs e retiradas da fila, com data e hora.</div><div id="removalHistoryList" class="removal-history-list"><div class="empty">Carregando movimentações...</div></div></div></section>
 <div class="foot">Bora pra Pelada! • Esporte é vida! • Lista compartilhada e sincronizada pelo banco de dados</div>
 </main>
 <script>
@@ -1008,11 +1008,11 @@ window.supabaseReady.then(async () => {
 
 
   let activeApprovalAdminName = '';
-  async function callApprovalAction(action, adminName, targetName = '') {
+  async function callApprovalAction(action, adminName, targetName = '', adminPin = '') {
     const response = await fetch(SUPABASE_URL + '/functions/v1/pelada-adm-entry', {
       method:'POST',
       headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer ' + SUPABASE_KEY},
-      body:JSON.stringify({action,server_id:'servidor-01',name:adminName,target_name:targetName})
+      body:JSON.stringify({action,server_id:'servidor-01',name:adminName,target_name:targetName,pin:adminPin})
     });
     const payload = await response.json().catch(()=>({}));
     if (!response.ok) throw new Error(payload.error || 'Ação administrativa não autorizada.');
@@ -1034,16 +1034,17 @@ window.supabaseReady.then(async () => {
   $('manageNameRequestsBtn').addEventListener('click', async () => {
     const result = $('pendingApprovalResult');
     const adminName = $('approvalAdminSelect').value.trim();
-    if (!adminName) {
+    const adminPin = $('approvalAdminPin').value.trim();
+    if (!adminName || !/^\d{4}$/.test(adminPin)) {
       result.className = 'adm-result error';
-      result.textContent = 'Selecione seu nome de ADM para continuar.';
+      result.textContent = 'Selecione seu nome de ADM e informe o código de 4 dígitos.';
       return;
     }
     result.className = 'adm-result';
     result.textContent = 'Consultando registros pendentes...';
     $('manageNameRequestsBtn').disabled = true;
     try {
-      const payload = await callApprovalAction('list-pending',adminName);
+      const payload = await callApprovalAction('list-pending',adminName,'',adminPin);
       activeApprovalAdminName = payload.admin || adminName;
       renderPendingApprovals(payload.pending || []);
       result.className = 'adm-result success';
@@ -1069,12 +1070,12 @@ window.supabaseReady.then(async () => {
     const decision = button.dataset.nameDecision;
     button.disabled = true;
     try {
-      const payload = await callApprovalAction(decision === 'approve' ? 'approve-name' : 'reject-name',activeApprovalAdminName,targetName);
+      const payload = await callApprovalAction(decision === 'approve' ? 'approve-name' : 'reject-name',activeApprovalAdminName,targetName,$('approvalAdminPin').value.trim());
       $('pendingApprovalResult').className = 'adm-result success';
       $('pendingApprovalResult').textContent = decision === 'approve'
         ? '✓ ' + payload.name + ' aceito por ' + payload.admin + ' e adicionado à fila.'
         : '✓ ' + payload.name + ' recusado por ' + payload.admin + '.';
-      const refreshed = await callApprovalAction('list-pending',activeApprovalAdminName);
+      const refreshed = await callApprovalAction('list-pending',activeApprovalAdminName,'',$('approvalAdminPin').value.trim());
       renderPendingApprovals(refreshed.pending || []);
       await Promise.all([loadQueue(),loadStatus(),loadRemovalHistory()]);
     } catch(error) {
