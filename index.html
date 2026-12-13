@@ -62,7 +62,7 @@ h1{font-size:24px;margin:0}.sub{color:var(--muted);font-size:13px}.clock{text-al
 .player-register-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}.player-register-row button{background:#1a2c43;color:#e8f1fc;border-color:#36506e}.player-register-result{font-size:13px;font-weight:700;color:#8af0ba}.player-register-result.error{color:#ffaaaa}
 input,select,button{font:inherit;border-radius:10px;padding:12px;border:1px solid var(--line)}input,select{background:#0a1727;color:white;min-width:0}button{cursor:pointer;font-weight:700;background:var(--green);border-color:var(--green);color:#062015}button:disabled{opacity:.45;cursor:not-allowed}
 .notice{padding:12px 14px;border-radius:12px;margin:12px 0;font-weight:650}.warn{background:#392b12;color:#ffda83;border:1px solid #72551d}.good{background:#103526;color:#8af0ba;border:1px solid #246344}.closed{background:#3b2027;color:#ffaaaa;border:1px solid #713843}
-.countdown-panel{margin:0 0 18px;padding:18px;text-align:center;border:1px solid rgba(255,200,87,.4);background:linear-gradient(145deg,rgba(8,24,43,.95),rgba(5,14,27,.94))}.countdown-headline{font-size:clamp(20px,4vw,28px);font-weight:1000;letter-spacing:.5px;color:#8af0ba;text-shadow:0 0 16px rgba(57,217,138,.18)}.countdown-label{margin-top:10px;color:#d8e4f2;font-size:12px;font-weight:900;letter-spacing:1px}.countdown-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:12px}.countdown-grid>div{padding:11px 4px;border-radius:12px;background:rgba(3,12,24,.82);border:1px solid rgba(132,165,204,.28)}.countdown-grid strong{display:block;font-size:clamp(23px,5vw,34px);font-variant-numeric:tabular-nums;color:#ffd34a}.countdown-grid span{display:block;margin-top:3px;font-size:10px;letter-spacing:.8px;color:#aebfd2;font-weight:900}.countdown-foot{margin-top:11px;color:#b9c8da;font-size:12px}.full-lock{display:inline-block;margin-left:7px;color:#ffcf70;font-size:16px;vertical-align:middle;text-shadow:0 0 9px rgba(255,207,112,.4)}
+.countdown-panel{margin:0 0 18px;padding:18px;text-align:center;border:1px solid rgba(255,200,87,.4);background:linear-gradient(145deg,rgba(8,24,43,.95),rgba(5,14,27,.94))}.countdown-headline{font-size:clamp(20px,4vw,28px);font-weight:1000;letter-spacing:.5px;color:#8af0ba;text-shadow:0 0 16px rgba(57,217,138,.18)}.countdown-label{margin-top:10px;color:#d8e4f2;font-size:12px;font-weight:900;letter-spacing:1px}.countdown-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:12px}.countdown-grid>div{padding:11px 4px;border-radius:12px;background:rgba(3,12,24,.82);border:1px solid rgba(132,165,204,.28)}.countdown-grid strong{display:block;font-size:clamp(23px,5vw,34px);font-variant-numeric:tabular-nums;color:#ffd34a}.countdown-grid span{display:block;margin-top:3px;font-size:10px;letter-spacing:.8px;color:#aebfd2;font-weight:900}.countdown-foot{margin-top:11px;color:#b9c8da;font-size:12px}
 
 .list{display:flex;flex-direction:column;gap:8px}.person{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#0b192a}.left{display:flex;align-items:center;gap:12px;min-width:0}.num{width:30px;height:30px;border-radius:9px;background:#1b3049;display:grid;place-items:center;color:#c4d5e8;font-weight:800}.name{font-weight:700;overflow-wrap:anywhere}.name.adm-name{background:linear-gradient(110deg,#7b8794 0%,#f8fbff 16%,#aeb8c5 30%,#ffffff 43%,#7d8794 58%,#f4f7fb 72%,#9da8b5 88%,#ffffff 100%);background-size:220% 100%;background-position:0% 50%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:0 0 9px rgba(225,235,248,.22);animation:admChromeShine 3.2s linear infinite}.adm-tag{display:inline-block;font-size:11px;font-weight:900;letter-spacing:.5px;padding:4px 8px;border-radius:99px;background:rgba(255,200,87,.14);border:1px solid rgba(255,200,87,.65);color:var(--gold);margin-left:7px}.tag{font-size:11px;padding:4px 8px;border-radius:99px;background:#164b3a;color:#9bf2c6;margin-left:7px}.remove{background:#39212a;border-color:#6b3543;color:#ffb1b1;padding:8px 10px;font-size:12px}logitem{padding:10px 12px;border-bottom:1px solid var(--line);font-size:13px}.logitem:last-child{border-bottom:0}.empty{text-align:center;padding:28px;color:var(--muted)}.actions{display:flex;gap:10px;flex-wrap:wrap}.secondary{background:#1a2c43;color:#e8f1fc;border-color:#36506e}.foot{color:var(--muted);font-size:12px;text-align:center;margin-top:22px}
 @media(max-width:650px){body{background-attachment:scroll}.cards{grid-template-columns:repeat(3,1fr)}.card{padding:12px}.metric{font-size:22px}.form{grid-template-columns:1fr}.clock{text-align:left}}
@@ -133,8 +133,8 @@ body{background-image:linear-gradient(180deg,rgba(2,8,20,.38),rgba(2,8,18,.72)),
 @media(prefers-reduced-motion:reduce){.player-name-wrap.is-typing .player-ball{animation:none;transform:translateY(-50%)}}
 .adm-code-wrap{grid-column:1/-1}.adm-result{grid-column:1/-1;text-align:center}.adm-result.success{color:#7aff9d}.adm-result.error{color:#ff9292}
 .entry-grid{grid-template-columns:minmax(0,1fr)}
-.metric-strip{margin:14px 0;grid-template-columns:repeat(3,1fr)}.metric-strip .card{background:rgba(4,13,26,.86);border:1px solid rgba(255,195,36,.5);text-align:center;border-radius:16px}.metric-strip .metric{color:#ffcf37;background:none;-webkit-text-fill-color:#ffcf37;text-shadow:0 0 14px rgba(255,194,39,.22)}.queue-panel{background:rgba(4,13,26,.9);border:1px solid rgba(255,196,47,.4);backdrop-filter:blur(10px)}.queue-panel h2{color:#ffd34a}.foot{color:#fff;text-shadow:0 2px 8px #000;font-weight:700}
-@media(max-width:760px){body{background-attachment:scroll}.hero-head{grid-template-columns:1fr auto;gap:12px}.hero-slogan{grid-column:1/-1;grid-row:2;text-align:left}.brand-mark{width:68px;height:68px}.clock{min-width:0;padding:8px;font-size:12px}.entry-grid{grid-template-columns:1fr;gap:14px}.entry-grid .panel{padding:17px}.form,.adm-check-form{grid-template-columns:1fr}.form button,.form .adm-code-wrap{grid-column:1}.metric-strip{gap:8px}.metric-strip .card{padding:10px}.metric-strip .metric{font-size:20px}.countdown-grid{gap:6px}.countdown-grid>div{padding:9px 2px}.countdown-grid span{font-size:9px}}
+.metric-strip{margin:14px 0;grid-template-columns:repeat(2,minmax(0,1fr))}}.metric-strip .card{background:rgba(4,13,26,.86);border:1px solid rgba(255,195,36,.5);text-align:center;border-radius:16px}.metric-strip .metric{color:#ffcf37;background:none;-webkit-text-fill-color:#ffcf37;text-shadow:0 0 14px rgba(255,194,39,.22)}.queue-panel{background:rgba(4,13,26,.9);border:1px solid rgba(255,196,47,.4);backdrop-filter:blur(10px)}.queue-panel h2{color:#ffd34a}.foot{color:#fff;text-shadow:0 2px 8px #000;font-weight:700}
+@media(max-width:760px){body{background-attachment:scroll}.hero-head{grid-template-columns:1fr auto;gap:12px}.hero-slogan{grid-column:1/-1;grid-row:2;text-align:left}.brand-mark{width:68px;height:68px}.clock{min-width:0;padding:8px;font-size:12px}.entry-grid{grid-template-columns:1fr;gap:14px}.entry-grid .panel{padding:17px}.form,.adm-check-form{grid-template-columns:1fr}.form button,.form .adm-code-wrap{grid-column:1}.metric-strip{gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}.metric-strip .card{padding:10px}.metric-strip .metric{font-size:20px}.countdown-grid{gap:6px}.countdown-grid>div{padding:9px 2px}.countdown-grid span{font-size:9px}}
 
 
 .daily-verse{margin-top:9px;padding:9px 11px;border-top:1px solid rgba(255,207,50,.35);max-width:340px;margin-left:auto;text-align:center;white-space:normal}
@@ -236,7 +236,6 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
  <div id="scheduleMessage" class="countdown-foot">A lista encerra domingo às 10:00. A limpeza automática acontece às 11:00 e reabre segunda-feira às 12:00.</div>
 </section>
 <div id="statusNotice" class="notice status-banner">Carregando conexão com o banco de dados...</div>
-<div id="capacityNotice" class="notice closed" style="display:none">🔒 LISTA CHEIA. Os jogadores não podem acrescentar novos nomes. ADMs podem acrescentar mais nomes acima da quantidade de 25 pessoas.</div>
 <div id="keeperNotice" class="notice warn">⚠️ ATENÇÃO: nenhum goleiro cadastrado na lista!</div>
 <section class="entry-grid">
  <section class="panel player-panel"><h2>⚽ ENTRADA NA FILA <span>SELECIONE O GRUPO</span></h2>
@@ -253,21 +252,20 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
  </section>
 </section>
 <section class="cards metric-strip">
- <div class="card"><div class="muted">👥 Lista atual</div><div class="metric" id="count">0/25</div></div>
+ <div class="card"><div class="muted">👥 Lista atual</div><div class="metric" id="count">0</div></div>
  <div class="card"><div class="muted">🧤 Goleiros</div><div class="metric" id="keepers">0</div></div>
- <div class="card"><div class="muted">⚠️ Vagas disponíveis</div><div class="metric" id="vacancies">25</div></div>
 </section>
 <section class="panel queue-panel"><h2>📋 LISTA ATUAL</h2><div class="actions" style="margin-bottom:14px"><button class="secondary" id="copyNamesBtn" type="button">COPIAR NOMES</button><span id="copyNamesResult" class="muted" role="status" aria-live="polite"></span><button class="secondary" id="refreshBtn">Atualizar lista</button></div><div id="queue" class="list"><div class="empty">Carregando jogadores...</div></div></section>
 <section class="panel goalkeeper-panel"><h2>🧤 LISTA DE GOLEIROS</h2><div id="goalkeeperQueue" class="list"><div class="empty">Carregando goleiros...</div></div></section>
 <section class="panel remove-queue-panel"><h2>🔴 RETIRAR DA FILA</h2><div class="muted" style="margin-bottom:10px">Selecione um nome cadastrado para retirar somente essa pessoa da fila.</div><select id="removeQueueSelect" aria-label="Selecione o nome para retirar da fila"><option value="">Carregando nomes...</option></select><button id="removeQueueBtn" type="button" disabled style="margin-top:10px">✖ RETIRAR NOME DA FILA</button><div id="removeQueueResult" class="adm-result" aria-live="polite"></div></section>
-<div class="foot">Bora pra Pelada! • Esporte é vida! • Lista compartilhada e sincronizada pelo banco de dados • limite comum de 25 jogadores; ADMs podem acrescentar nomes extras</div>
+<div class="foot">Bora pra Pelada! • Esporte é vida! • Lista compartilhada e sincronizada pelo banco de dados</div>
 </main>
 <script>
 window.supabaseReady.then(async () => {
   const SUPABASE_URL = "https://hsrzvjwygzoleylunihi.supabase.co";
   const SUPABASE_KEY = "sb_publishable_04GxH8RQgOJXlrROGPugew_GrHcTMy8";
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  let players = [], isOpen = false, isFull = false;
+  let players = [], isOpen = false;
   const $ = id => document.getElementById(id);
 
   function updateClock() {
@@ -587,21 +585,16 @@ window.supabaseReady.then(async () => {
       isOpen = !!status.is_open;
       const count = Number(status.player_count || 0);
       const keepers = Number(status.goalkeeper_count || 0);
-      isFull = count >= 25;
-      $('count').textContent = `${count}/25`;
+      $('count').textContent = String(count);
       $('keepers').textContent = keepers;
-      $('vacancies').textContent = Math.max(0, 25 - count);
-      $('statusNotice').className = 'notice status-banner ' + (isOpen && !isFull ? 'good' : 'closed');
+      $('statusNotice').className = 'notice status-banner ' + (isOpen ? 'good' : 'closed');
       $('statusNotice').textContent = !isOpen
         ? '🔒 LISTA FECHADA PARA MANUTENÇÃO. Reabre segunda-feira às 12:00.'
-        : isFull
-          ? '🔒 LISTA CHEIA. Jogadores bloqueados; somente ADMs podem acrescentar mais nomes acima de 25 pessoas.'
-          : '🟢 LISTA ABERTA PARA INSCRIÇÃO.';
-      $('headlineStatus').textContent = !isOpen ? 'LISTA FECHADA PARA MANUTENÇÃO' : (isFull ? 'LISTA CHEIA — ACESSO EXTRA PARA ADMS' : 'LISTA ABERTA PARA INSCRIÇÃO');
-      $('headlineStatus').style.color = !isOpen ? '#ffaaaa' : (isFull ? '#ffd34a' : '#8af0ba');
-      $('capacityNotice').style.display = isFull ? 'block' : 'none';
+        : '🟢 LISTA ABERTA PARA INSCRIÇÃO.';
+      $('headlineStatus').textContent = !isOpen ? 'LISTA FECHADA PARA MANUTENÇÃO' : 'LISTA ABERTA PARA INSCRIÇÃO';
+      $('headlineStatus').style.color = !isOpen ? '#ffaaaa' : '#8af0ba';
       $('keeperNotice').style.display = keepers === 0 ? 'block' : 'none';
-      $('joinBtn').disabled = !isOpen || isFull;
+      $('joinBtn').disabled = !isOpen;
       updateCountdown();
     } catch (error) {
       showConnectionError('Não foi possível consultar o status da lista. Toque em “Atualizar lista” e confira sua conexão.');
@@ -618,17 +611,24 @@ window.supabaseReady.then(async () => {
 
   async function fetchQueue() {
     try {
-      const {data, error} = await db.from('pelada_queue')
-        .select('id,is_goalkeeper,is_guest,arrived_at,player:pelada_players(name,entry_category)')
-        .order('arrived_at', {ascending:true});
-      if (error) throw error;
-      players = data || [];
+      const pageSize = 1000;
+      const allPlayers = [];
+      for (let from = 0; ; from += pageSize) {
+        const {data, error} = await db.from('pelada_queue')
+          .select('id,is_goalkeeper,is_guest,arrived_at,player:pelada_players(name,entry_category)')
+          .order('arrived_at', {ascending:true})
+          .range(from, from + pageSize - 1);
+        if (error) throw error;
+        const page = data || [];
+        allPlayers.push(...page);
+        if (page.length < pageSize) break;
+      }
+      players = allPlayers;
       players.forEach(item => {
         const playerName = item.player?.name;
         if (playerName) playerNameCatalog.set(normalizePersonName(playerName), playerName);
       });
       updatePlayerSuggestions();
-      isFull = players.length >= 25;
       const linePlayers = players.filter(player => !player.is_goalkeeper);
       const goalkeeperPlayers = players.filter(player => player.is_goalkeeper);
       const renderPlayer = (player, index, showKeeperTag = false) => `
@@ -638,7 +638,6 @@ window.supabaseReady.then(async () => {
             <div>
               <span class="name ${isAdm(player.player?.name) ? 'adm-name' : ''}">${escapeHtml(displayPlayerName(player.player?.name))}</span>
               ${player.player?.entry_category === 'ADM' || isAdm(player.player?.name) ? '<span class="adm-crown" title="Administrador" aria-label="Administrador">♛</span><span class="adm-tag">ADM</span>' : player.is_guest || player.player?.entry_category === 'Convidado' ? '<span class="adm-tag guest-tag">CONVIDADO</span>' : `<span class="player-initials" style="color:hsl(${Math.round(index * 360 / Math.max(players.length, 1))} 92% 70%)" title="Identificação do jogador">${escapeHtml((displayPlayerName(player.player?.name).trim().split(/\s+/)[0] || '').replace(/[^\p{L}]/gu,'').slice(0,3))}</span>`}
-              ${isFull ? '<span class="full-lock" title="Lista cheia — inscrições comuns bloqueadas" aria-label="Lista cheia">🔒</span>' : ''}
               ${showKeeperTag ? '<span class="tag">🧤 GOLEIRO</span>' : ''}
               <div class="muted">${new Intl.DateTimeFormat('pt-BR', {timeZone:'America/Fortaleza', day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'}).format(new Date(player.arrived_at))} • entrada na lista</div>
             </div>
@@ -776,8 +775,7 @@ window.supabaseReady.then(async () => {
     } catch (error) {
       const message = String(error.message || error);
       result.className = 'adm-result error';
-      result.textContent = message.includes('Limite de 25') ? 'A lista já atingiu o limite de 25 jogadores.'
-        : message.includes('fechada') ? 'A lista está fechada para manutenção.'
+      result.textContent = message.includes('fechada') ? 'A lista está fechada para manutenção.'
         : message.toLowerCase().includes('duplicate') ? 'Este nome já está na fila.'
         : message;
     } finally {
@@ -835,9 +833,9 @@ window.supabaseReady.then(async () => {
     const goalkeeperPlayers = players.filter(player => player.is_goalkeeper);
     const nameOf = player => displayPlayerName(player.player?.name).trim();
     const sections = [];
-    if (linePlayers.length) sections.push('JOGADORES\\n' + linePlayers.map((player, index) => (index + 1) + '. ' + nameOf(player)).join('\\n'));
-    if (goalkeeperPlayers.length) sections.push('GOLEIROS\\n' + goalkeeperPlayers.map((player, index) => (index + 1) + '. ' + nameOf(player)).join('\\n'));
-    return sections.join('\\n\\n') || 'Nenhum nome na fila.';
+    if (linePlayers.length) sections.push('JOGADORES\n' + linePlayers.map((player, index) => (index + 1) + '. ' + nameOf(player)).join('\n'));
+    if (goalkeeperPlayers.length) sections.push('GOLEIROS\n' + goalkeeperPlayers.map((player, index) => (index + 1) + '. ' + nameOf(player)).join('\n'));
+    return sections.join('\n\n') || 'Nenhum nome na fila.';
   }
 
   async function copyQueueNames() {
