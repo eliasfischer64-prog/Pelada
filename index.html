@@ -306,12 +306,14 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
     return Array.from(crypto.getRandomValues(new Uint8Array(24)), b => b.toString(16).padStart(2, '0')).join('');
   };
   const lockName = (name, category = 'Grupo') => {
-    if (categoryInput) categoryInput.value = ['ADM','Convidado'].includes(category) ? category : 'Grupo';
+    const effectiveCategory = adminNameKeys.has(normalizeName(name)) ? 'ADM' : (['ADM','Convidado'].includes(category) ? category : 'Grupo');
+    if (categoryInput) categoryInput.value = effectiveCategory;
+    localStorage.setItem(categoryKey, effectiveCategory);
     input.value = name;
     input.readOnly = true;
     button.disabled = true;
     button.textContent = 'NOME REGISTRADO';
-    renderWelcome(name, category);
+    renderWelcome(name, effectiveCategory);
     const form = input.closest('.personal-name-form');
     const label = document.querySelector('label[for="visitorName"]');
     if (form) form.hidden = true;
@@ -830,7 +832,8 @@ window.supabaseReady.then(async () => {
   }
   async function submitNameRegistrationRequest(name, category, token) {
     const status = document.getElementById('registrationApprovalStatus');
-    if (category === 'ADM') {
+    if (category === 'ADM' || isAdm(name)) {
+      localStorage.setItem('pelada_online_visitor_category_v1', 'ADM');
       status.textContent = '✓ ADM oficial reconhecido. Selecione seu nome na área ADM para entrar na fila.';
       return;
     }
