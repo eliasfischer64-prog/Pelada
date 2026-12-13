@@ -222,7 +222,7 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
 <section class="panel location-panel" aria-label="Localização da pelada">
  <div class="location-icon" aria-hidden="true">📍</div>
  <div class="location-info"><div class="location-label">LOCAL DA PELADA</div><h2>Quadra CJ Alvorada</h2><div class="muted">Ponto de encontro dos jogadores</div></div>
- <a class="location-link" href="https://www.google.com/maps/search/?api=1&query=Quadra%20QJ%20Alvorada" target="_blank" rel="noopener noreferrer">📍 Ver no Google Maps</a>
+ <a class="location-link" href="https://www.google.com/maps/search/?api=1&query=Quadra%20CJ%20Alvorada" target="_blank" rel="noopener noreferrer">📍 Ver no Google Maps</a>
 </section>
 <section class="card countdown-panel" aria-live="polite">
  <div id="headlineStatus" class="countdown-headline">LISTA ABERTA PARA INSCRIÇÃO</div>
@@ -577,7 +577,7 @@ window.supabaseReady.then(async () => {
 
   async function fetchStatus() {
     try {
-      const {data, error} = await db.rpc('pelada_queue_status');
+      const {data, error} = await db.rpc('pelada_queue_status', {p_server_id:'servidor-01'});
       if (error) throw error;
       const status = Array.isArray(data) ? data[0] : data;
       if (!status) throw new Error('O servidor não retornou o status da lista.');
@@ -648,8 +648,8 @@ window.supabaseReady.then(async () => {
       removeSelect.innerHTML = '<option value="">Selecione um nome cadastrado...</option>' + players.map(player => {
         const playerName = displayPlayerName(player.player?.name);
         const isAdminPlayer = player.player?.entry_category === 'ADM' || isAdm(playerName);
-        const suffix = player.is_goalkeeper ? ' — GOLEIRO' : isAdminPlayer ? ' — ADM (retirada pelo próprio ADM)' : player.is_guest || player.player?.entry_category === 'Convidado' ? ' — CONVIDADO' : '';
-        return `<option value="${escapeHtml(player.id)}" data-name="${escapeHtml(playerName)}" ${isAdminPlayer ? 'disabled' : ''}>${escapeHtml(playerName + suffix)}</option>`;
+        const suffix = isAdminPlayer ? ' — ADM' : player.is_goalkeeper ? ' — GOLEIRO' : player.is_guest || player.player?.entry_category === 'Convidado' ? ' — CONVIDADO' : '';
+        return `<option value="${escapeHtml(player.id)}" data-name="${escapeHtml(playerName)}" >${escapeHtml(playerName + suffix)}</option>`;
       }).join('');
       if (players.some(player => String(player.id) === selectedRemoveId)) removeSelect.value = selectedRemoveId;
       $('removeQueueBtn').disabled = !removeSelect.value;
