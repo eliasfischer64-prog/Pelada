@@ -216,7 +216,7 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
 </head>
 <body><main class="site-shell">
 <header class="hero-head">
-  <div class="brand-lockup"><div class="brand-emblem-wrap"><div class="brand-mark"><img src="/icon.svg" alt="Escudo Pelada Online 2027 com bola e coroa" width="48" height="48" decoding="async" fetchpriority="high"></div><div id="welcomeMessage" class="welcome-message" aria-live="polite" hidden></div></div><div><div class="brand-kicker">JUNTOS PELO ESPORTE</div><h1>PELADA <span>ONLINE</span></h1><div class="sub">Lista automática • ordem de chegada</div></div></div>
+  <div class="brand-lockup"><div class="brand-emblem-wrap"><div class="brand-mark"><img src="/icon.svg" alt="Escudo Pelada Online 2027 com bola e coroa" width="48" height="48" decoding="async" fetchpriority="high"></div></div><div><div class="brand-kicker">JUNTOS PELO ESPORTE</div><h1>PELADA <span>ONLINE</span></h1><div class="sub">Lista automática • ordem de chegada</div></div></div>
   <div class="hero-slogan">Amizade, Respeito<br><strong>e Futebol!</strong></div>
   <div class="clock"><div id="weekday" style="font-size:18px;text-transform:capitalize">Carregando dia da semana...</div><div id="clock">--/--/---- --:--:--</div><div class="sub">Horário de Natal – RN</div><div class="daily-verse" aria-live="polite"><div class="verse-label">✝ VERSÍCULO DO MOMENTO</div><div id="verseText">“O Senhor é meu pastor e nada me faltará.”</div><div id="verseRef" class="verse-ref">Salmos 23:1</div></div></div>
 </header>
@@ -224,6 +224,7 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
   <label for="visitorName">SEU NOME</label>
   <div class="personal-name-form"><input id="visitorName" type="text" maxlength="35" autocomplete="name" placeholder="Digite seu nome (ex.: Lins)"><button id="saveVisitorName" type="button">REGISTRAR NOME</button></div>
   <div id="visitorNameFeedback" class="muted" role="status" aria-live="polite">Seu nome ficará salvo somente neste aparelho.</div>
+  <div id="welcomeMessage" class="welcome-message" aria-live="polite" hidden></div>
 </section>
 <section class="panel location-panel" aria-label="Localização da pelada">
  <div class="location-icon" aria-hidden="true">📍</div>
@@ -292,7 +293,12 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
     button.disabled = true;
     button.textContent = 'NOME REGISTRADO';
     renderWelcome(name);
-    feedback.textContent = 'Nome permanente neste aparelho. Você poderá retirar seu nome e os convidados cadastrados por você.';
+    const form = input.closest('.personal-name-form');
+    const label = document.querySelector('label[for="visitorName"]');
+    if (form) form.hidden = true;
+    if (label) label.hidden = true;
+    feedback.hidden = true;
+    welcome.hidden = false;
     window.dispatchEvent(new CustomEvent('pelada:visitor-registered'));
   };
   try {
@@ -1078,5 +1084,5 @@ window.supabaseReady.then(async () => {
 .personal-name-form{display:flex;gap:9px;align-items:stretch}
 .personal-name-form input{flex:1;min-width:0}.personal-name-form input[readonly]{border-color:rgba(255,207,50,.55);opacity:.9}.personal-name-form button:disabled{opacity:.8;background:#263a50;color:#ffe08a;border-color:#52677f}
 .personal-name-form button{white-space:nowrap}
-@media(max-width:520px){.personal-name-form{flex-direction:column}.personal-name-form button{width:100%}.welcome-message{font-size:15px;max-width:180px;padding:6px 10px}}
+.personal-name-panel .welcome-message{display:block;width:100%;max-width:none;padding:14px 12px;font-size:22px;line-height:1.3;border-radius:14px}.personal-name-panel .welcome-message[hidden]{display:none}@media(max-width:520px){.personal-name-form{flex-direction:column}.personal-name-form button{width:100%}.welcome-message{font-size:15px;max-width:180px;padding:6px 10px}.personal-name-panel .welcome-message{max-width:none;font-size:19px;padding:12px 9px}}
 </style>
