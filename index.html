@@ -428,7 +428,7 @@ window.supabaseReady.then(async () => {
     $('countdownLabel').textContent = label;
     $('scheduleMessage').textContent = isOpen
       ? 'A lista encerra domingo às 10:00. A limpeza automática acontece às 11:00 e a reabertura será segunda-feira às 12:00.'
-      : 'Lista fechada para manutenção. Reabertura automática segunda-feira às 12:00.';
+      : '';
   }
   setInterval(() => { if (!document.hidden) updateCountdown(); }, 1000);
   updateCountdown();
