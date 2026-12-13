@@ -832,10 +832,10 @@ window.supabaseReady.then(async () => {
     const linePlayers = players.filter(player => !player.is_goalkeeper);
     const goalkeeperPlayers = players.filter(player => player.is_goalkeeper);
     const nameOf = player => displayPlayerName(player.player?.name).trim();
-    const sections = [];
-    if (linePlayers.length) sections.push('JOGADORES\n' + linePlayers.map((player, index) => (index + 1) + '. ' + nameOf(player)).join('\n'));
-    if (goalkeeperPlayers.length) sections.push('GOLEIROS\n' + goalkeeperPlayers.map((player, index) => (index + 1) + '. ' + nameOf(player)).join('\n'));
-    return sections.join('\n\n') || 'Nenhum nome na fila.';
+    return [...linePlayers, ...goalkeeperPlayers]
+      .map(nameOf)
+      .filter(Boolean)
+      .join('\n');
   }
 
   async function copyQueueNames() {
