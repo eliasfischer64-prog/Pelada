@@ -354,7 +354,13 @@ ABERTURA: segunda-feira às 12:00
     </div>
     <div id="pdfAuthStatus" aria-live="polite"></div>
   </form>
-</div><div id="queue" class="list"><div class="empty">Carregando jogadores...</div></div></section>
+</div><div id="queue" class="list"><div class="empty">Carregando jogadores...</div></div>
+<div class="queue-remove-panel" style="margin-top:16px;padding:14px;border:1px solid #8b343b;border-radius:14px;background:rgba(120,25,35,.14)">
+  <label for="queueRemoveSelect" style="display:block;font-weight:800;margin-bottom:8px;color:#ff8b8b">− RETIRAR NOME DA FILA</label>
+  <select id="queueRemoveSelect" style="width:100%;min-height:48px;margin-bottom:10px"><option value="">Selecione um nome da fila</option></select>
+  <button id="queueRemoveBtn" type="button" style="width:100%;min-height:48px;background:linear-gradient(135deg,#ff6b6b,#c92a2a);border-color:#ff6b6b;color:#fff;font-weight:800">− RETIRAR NOME</button>
+  <div id="queueRemoveStatus" class="adm-result" aria-live="polite"></div>
+</div></section>
 <div class="foot">Bora pra Pelada! • Esporte é vida! • Lista compartilhada e sincronizada pelo banco de dados • quantidade de participantes sem limite geral</div>
 </main>
 <script>
@@ -971,6 +977,16 @@ window.supabaseReady.then(async () => {
             </div>
           </div>
         </div>`).join('') : '<div class="empty">Nenhum grupo na fila ainda.</div>';
+      const removeSelect = $('queueRemoveSelect');
+      if (removeSelect) {
+        const selectedName = removeSelect.value;
+        removeSelect.replaceChildren(new Option('Selecione um nome da fila', ''));
+        players.forEach(item => {
+          const name = item.player?.name;
+          if (name) removeSelect.appendChild(new Option(displayPlayerName(name), name));
+        });
+        if ([...removeSelect.options].some(option => option.value === selectedName)) removeSelect.value = selectedName;
+      }
     } catch (error) {
       players = [];
       $('queue').innerHTML = '<div class="empty">Não foi possível carregar os jogadores. Verifique a conexão e toque em “Atualizar lista”.</div>';
@@ -1256,6 +1272,47 @@ window.supabaseReady.then(async () => {
   });
 
   $('refreshBtn').addEventListener('click', loadQueue);
+
+  $('queueRemoveBtn').addEventListener('click', async () => {
+    const select = $('queueRemoveSelect');
+    const status = $('queueRemoveStatus');
+    const button = $('queueRemoveBtn');
+    const name = select.value;
+    status.className = 'adm-result';
+    if (!name) {
+      status.classList.add('error');
+      status.textContent = 'Selecione o nome que deseja retirar da fila.';
+      select.focus();
+      return;
+    }
+    const queuedEntry = players.find(item => normalizePersonName(item.player?.name || '') === normalizePersonName(name));
+    if (!queuedEntry) {
+      status.classList.add('error');
+      status.textContent = 'Esse nome não está mais na fila. Atualize a lista.';
+      await loadQueue();
+      return;
+    }
+    button.disabled = true;
+    status.textContent = 'Retirando nome...';
+    try {
+      const response = await fetch(SUPABASE_URL + '/functions/v1/pelada-adm-entry', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer ' + SUPABASE_KEY},
+        body: JSON.stringify({action:'public-remove-entry', name: queuedEntry.player?.name || name})
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload.error || 'Não foi possível retirar esse nome da fila.');
+      status.classList.add('success');
+      status.textContent = '✓ ' + (payload.name || name) + ' foi retirado da fila.';
+      select.value = '';
+      await loadQueue();
+    } catch (error) {
+      status.classList.add('error');
+      status.textContent = error.message || 'Não foi possível retirar esse nome.';
+    } finally {
+      button.disabled = false;
+    }
+  });
 
   $('pdfBtn').addEventListener('click', () => {
     $('pdfAuthPanel').hidden = false;
