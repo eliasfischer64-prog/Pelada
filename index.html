@@ -223,7 +223,7 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
 </header>
 <section class="panel personal-name-panel" aria-label="Identificação neste aparelho">
   <label for="visitorName">SEU NOME</label>
-  <div class="personal-name-form"><input id="visitorName" type="text" maxlength="35" autocomplete="name" placeholder="Digite seu nome (ex.: Lins)"><select id="visitorCategory" aria-label="Escolha seu grupo"><option value="Grupo">ZAP</option><option value="Convidado">CONVIDADOS</option><option value="ADM">♛ ADM</option></select><button id="saveVisitorName" type="button">REGISTRAR NOME</button></div>
+  <div class="personal-name-form"><input id="visitorName" type="text" maxlength="35" autocomplete="name" placeholder="Digite seu nome completo"><select id="visitorCategory" aria-label="Escolha seu grupo"><option value="Grupo">ZAP</option><option value="ADM">♛ ADM</option></select><button id="saveVisitorName" type="button">REGISTRAR NOME</button></div>
   <div id="visitorNameFeedback" class="muted" role="status" aria-live="polite">Seu nome ficará salvo somente neste aparelho.</div>
   <div id="welcomeMessage" class="welcome-message" aria-live="polite" hidden></div>
   <div id="registrationApprovalStatus" class="muted" role="status" aria-live="polite"></div>
@@ -260,7 +260,7 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
    <button id="joinBtn" type="submit">➜ Entrar na Fila</button>
   </form>
   <div id="entryResult" class="adm-result" aria-live="polite"></div>
-  <div class="muted" style="margin-top:10px">Para cadastrar um nome novo, use somente o campo REGISTRAR NOME no topo. Depois da aprovação de um ADM, selecione o nome salvo e clique em ENTRAR NA FILA.</div>
+  <div class="muted" style="margin-top:10px">ZAP: registre seu nome e aguarde aprovação. CONVIDADOS: informe nome e sobrenome diretamente aqui, sem cadastro prévio.</div>
  </section>
 </section>
 <section class="cards metric-strip">
@@ -604,6 +604,17 @@ window.supabaseReady.then(async () => {
     }
   });
 
+  function getGuestOwnerToken() {
+    let token = localStorage.getItem('pelada_guest_owner_token_v1') || '';
+    if (!/^[a-f0-9-]{32,64}$/i.test(token)) {
+      token = crypto.randomUUID ? crypto.randomUUID().replace(/-/g, '') :
+        Array.from(crypto.getRandomValues(new Uint8Array(24)), b => b.toString(16).padStart(2, '0')).join('');
+      localStorage.setItem('pelada_guest_owner_token_v1', token);
+    }
+    ownerToken = token;
+    return token;
+  }
+
   async function addPlayerToQueue(name, goalkeeper = false, category = 'Grupo') {
     const response = await fetch(`${SUPABASE_URL}/functions/v1/pelada-adm-entry`, {
       method: 'POST',
@@ -818,12 +829,12 @@ window.supabaseReady.then(async () => {
     const isGuestEntry = category === 'Convidado';
     const hasSavedVisitor = Boolean(visitorName && ownerToken);
     $('admNameSelect').style.display = isAdmEntry ? 'block' : 'none';
-    $('savedVisitorSelect').style.display = (!isAdmEntry && hasSavedVisitor) ? 'block' : 'none';
-    $('playerNameWrap').style.display = 'none';
-    $('playerName').required = false;
-    $('savedVisitorSelect').required = !isAdmEntry && hasSavedVisitor;
+    $('savedVisitorSelect').style.display = (!isAdmEntry && !isGuestEntry && hasSavedVisitor) ? 'block' : 'none';
+    $('playerNameWrap').style.display = isGuestEntry ? 'block' : 'none';
+    $('playerName').required = isGuestEntry;
+    $('savedVisitorSelect').required = !isAdmEntry && !isGuestEntry && hasSavedVisitor;
     $('admNameSelect').required = isAdmEntry;
-    $('playerName').placeholder = 'Nome do convidado adicional (opcional)';
+    $('playerName').placeholder = isGuestEntry ? 'Nome completo do convidado (nome e sobrenome)' : 'Nome do convidado adicional (opcional)';
     if (hasSavedVisitor) {
       $('savedVisitorSelect').innerHTML = '<option value="">Selecione seu nome registrado</option>' +
         '<option value="' + visitorName.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;') + '">' +
@@ -833,7 +844,7 @@ window.supabaseReady.then(async () => {
   }
   async function submitNameRegistrationRequest(name, category, token) {
     const status = document.getElementById('registrationApprovalStatus');
-    if (category === 'ADM' || isAdm(name)) {
+    if (category === 'Convidado') { status.textContent = 'Convidados entram diretamente com nome completo, sem cadastro ou aprovação.'; return; }\n    if (category === 'ADM' || isAdm(name)) {
       localStorage.setItem('pelada_online_visitor_category_v1', 'ADM');
       status.textContent = '✓ ADM oficial reconhecido. Selecione seu nome na área ADM para entrar na fila.';
       return;
@@ -912,6 +923,33 @@ window.supabaseReady.then(async () => {
       } catch (error) {
         result.className = 'adm-result error';
         result.textContent = error.message || 'Não foi possível adicionar o ADM.';
+      } finally {
+        $('joinBtn').disabled = false;
+        await loadStatus();
+      }
+      return;
+    }
+    if (category === 'Convidado') {
+      const guestName = $('playerName').value.trim().replace(/\\s+/g, ' ');
+      const nameParts = guestName.split(/\\s+/).filter(Boolean);
+      if (nameParts.length < 2 || !/\\p{L}/u.test(nameParts[0]) || !/\\p{L}/u.test(nameParts[nameParts.length - 1])) {
+        result.className = 'adm-result error';
+        result.textContent = 'Para entrar como convidado, informe nome e sobrenome completos.';
+        $('playerName').focus();
+        return;
+      }
+      $('joinBtn').disabled = true;
+      try {
+        getGuestOwnerToken();
+        await addPlayerToQueue(guestName, goalkeeper, 'Convidado');
+        result.className = 'adm-result success';
+        result.textContent = `✓ ${guestName} entrou diretamente na lista de CONVIDADOS, sem aprovação.`;
+        $('playerName').value = '';
+        $('role').value = 'false';
+        await Promise.all([loadQueue(), loadRemovalHistory()]);
+      } catch (error) {
+        result.className = 'adm-result error';
+        result.textContent = error.message || 'Não foi possível adicionar o convidado.';
       } finally {
         $('joinBtn').disabled = false;
         await loadStatus();
