@@ -288,7 +288,7 @@ body{background-image:linear-gradient(180deg,rgba(2,8,20,.32),rgba(2,8,18,.68)),
   <div><strong id="cdMinutes">00</strong><span>MINUTOS</span></div>
   <div><strong id="cdSeconds">00</strong><span>SEGUNDOS</span></div>
  </div>
- <div id="scheduleMessage" class="countdown-foot">ENCERRAMENTO: domingo às 23:58 • LIMPEZA AUTOMÁTICA: segunda-feira às 00:00 • ABERTURA: segunda-feira às 12:00
+ <div id="scheduleMessage" class="countdown-foot">ENCERRAMENTO: domingo às 11:50 • LIMPEZA AUTOMÁTICA: segunda-feira às 00:00 • ABERTURA: segunda-feira às 12:00
 </div>
 </section>
 <div id="statusNotice" class="notice status-banner">Carregando conexão com o banco de dados...</div>
@@ -509,13 +509,13 @@ window.supabaseReady.then(async () => {
     const closingSunday = shiftLocalDate(openingMonday, 6);
     const cleanupMonday = shiftLocalDate(openingMonday, 7);
     const openingTarget = fortalezaTarget(openingMonday, 12);
-    const closingTarget = fortalezaTarget(closingSunday, 23, 58);
+    const closingTarget = fortalezaTarget(closingSunday, 11, 50);
     const cleanupTarget = fortalezaTarget(cleanupMonday, 0);
     let target;
     let label;
     if (isOpen) {
       target = closingTarget;
-      label = 'TEMPO RESTANTE ATÉ DOMINGO ' + scheduleDateLabel(closingSunday) + ' ÀS 23:58';
+      label = 'TEMPO RESTANTE ATÉ DOMINGO ' + scheduleDateLabel(closingSunday) + ' ÀS 11:50';
     } else {
       target = openingTarget;
       label = 'TEMPO ATÉ A ABERTURA AUTOMÁTICA — SEGUNDA-FEIRA ' + scheduleDateLabel(openingMonday) + ' ÀS 12:00';
@@ -534,7 +534,7 @@ window.supabaseReady.then(async () => {
     ['cdDays','cdHours','cdMinutes','cdSeconds'].forEach((id,index) => { $(id).textContent = String(values[index]).padStart(2,'0'); });
     $('countdownLabel').textContent = label;
     $('scheduleMessage').textContent = [
-      'ENCERRAMENTO: domingo ' + scheduleDateLabel(closingSunday) + ' às 23:58 • ' + liveRemaining(closingTarget),
+      'ENCERRAMENTO: domingo ' + scheduleDateLabel(closingSunday) + ' às 11:50 • ' + liveRemaining(closingTarget),
       'LIMPEZA AUTOMÁTICA: segunda-feira ' + scheduleDateLabel(cleanupMonday) + ' às 00:00 • ' + liveRemaining(cleanupTarget),
       'ABERTURA: segunda-feira ' + scheduleDateLabel(openingMonday) + ' às 12:00 • ' + liveRemaining(openingTarget)
     ].join(String.fromCharCode(10));
