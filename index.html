@@ -273,8 +273,12 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
   const welcome = document.getElementById('welcomeMessage');
   const feedback = document.getElementById('visitorNameFeedback');
   if (!input || !button || !welcome || !feedback) return;
+  const adminNames = ['Marcos Vinicius','Lins Fischer','Carlos Daniel','Anderson Silva','Artur Vitor','Elieser Henrique','João Tenório'];
+  const normalizeName = value => String(value || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().replace(/\\s+/g, ' ').trim();
+  const adminNameKeys = new Set(adminNames.map(normalizeName));
   const renderWelcome = name => {
     welcome.textContent = name ? 'Seja bem-vindo, ' + name : '';
+    welcome.classList.toggle('adm-welcome', !!name && adminNameKeys.has(normalizeName(name)));
     welcome.hidden = !name;
   };
   const createToken = () => {
@@ -1042,7 +1046,9 @@ window.supabaseReady.then(async () => {
 
 <style>
 .brand-emblem-wrap{display:flex;flex-direction:column;align-items:center;gap:6px;flex:0 0 auto}
-.welcome-message{max-width:150px;text-align:center;color:#ffe08a;font-size:12px;font-weight:900;line-height:1.25;text-shadow:0 0 8px rgba(255,199,45,.65);overflow-wrap:anywhere}
+.welcome-message{max-width:180px;text-align:center;color:#ffe08a;font-size:12px;font-weight:900;line-height:1.25;text-shadow:0 0 8px rgba(255,199,45,.65);overflow-wrap:anywhere}
+.welcome-message.adm-welcome{color:#ffd700;text-shadow:0 0 4px #fff2a8,0 0 10px #ffc400,0 0 18px rgba(255,184,0,.95);}
+.welcome-message.adm-welcome::before{content:'♛';display:inline-block;margin-right:5px;color:#ffd700;font-size:17px;vertical-align:-1px;text-shadow:0 0 5px #fff0a0,0 0 12px #ffbf00}
 .welcome-message[hidden]{display:none}
 .personal-name-panel{display:grid;gap:9px;margin-bottom:14px}
 .personal-name-panel>label{font-size:12px;font-weight:1000;letter-spacing:1.4px;color:#ffd15b}
