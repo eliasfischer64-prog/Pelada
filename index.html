@@ -44,7 +44,26 @@ window.supabaseReady = new Promise((resolve, reject) => {
   tryNext();
 });
 </script>
-<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://unpkg.com" crossorigin>
+<script>
+/* Baixa o gerador de PDF somente quando um ADM autorizado solicita a exportação. */
+window.loadJsPdf = function () {
+  if (window.jspdf?.jsPDF) return Promise.resolve();
+  if (window.jsPdfLoadPromise) return window.jsPdfLoadPromise;
+  window.jsPdfLoadPromise = new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = 'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js';
+    script.async = true;
+    script.onload = () => window.jspdf?.jsPDF
+      ? resolve()
+      : reject(new Error('Não foi possível iniciar o gerador de PDF.'));
+    script.onerror = () => reject(new Error('Falha ao carregar o gerador de PDF. Verifique a internet e tente novamente.'));
+    document.head.appendChild(script);
+  });
+  return window.jsPdfLoadPromise;
+};
+</script>
 <style>
 :root{--bg:#08111f;--panel:#111f32;--line:#263850;--muted:#9db0c8;--white:#f4f7fb;--green:#39d98a;--red:#ff7070;--gold:#ffc857}
 *{box-sizing:border-box}body{margin:0;background:linear-gradient(90deg,rgba(3,9,18,.52),rgba(3,9,18,.68)),url("campo_futebol_noturno.png") center center/cover fixed no-repeat;color:var(--white);font:15px system-ui,Arial,sans-serif;min-height:100vh}
@@ -1268,7 +1287,8 @@ window.supabaseReady.then(async () => {
       });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok || !payload.ok) throw new Error(payload.error || 'Autorização não confirmada.');
-      if (!window.jspdf?.jsPDF) throw new Error('O gerador de PDF não carregou. Abra o site no Google Chrome com internet ativa.');
+      await window.loadJsPdf();
+      if (!window.jspdf?.jsPDF) throw new Error('O gerador de PDF não ficou disponível. Tente novamente.');
       const {jsPDF} = window.jspdf;
       const rows = Array.isArray(payload.players) ? payload.players : [];
       const doc = new jsPDF();
