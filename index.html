@@ -307,12 +307,11 @@ body{background-image:linear-gradient(180deg,rgba(2,8,20,.32),rgba(2,8,18,.68)),
 
 .online-people-panel{margin:10px 0 18px;padding:14px 16px;border:1px solid rgba(57,217,138,.28);border-radius:14px;background:rgba(5,17,30,.88);box-shadow:0 8px 22px rgba(0,0,0,.18)}
 .online-people-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#dfffee;font-size:14px}
-.online-people-heading button{padding:7px 10px;font-size:11px}
 .online-people-list{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}
 .online-person-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid rgba(57,217,138,.3);border-radius:99px;background:rgba(22,75,58,.55);color:#baffd3;font-size:12px;font-weight:750}
 .online-person-chip::before{content:"";width:7px;height:7px;border-radius:50%;background:#39d98a;box-shadow:0 0 8px #39d98a}
 .online-people-note{margin-top:9px;color:#9db0c8;font-size:11px}
-@media(max-width:650px){.online-people-heading{align-items:flex-start;flex-direction:column}.online-people-heading button{width:100%}}
+
 
 </style>
 </head>
@@ -344,7 +343,7 @@ ABERTURA: segunda-feira às 12:00
 <div id="statusNotice" class="notice status-banner">Carregando conexão com o banco de dados...</div>
 <div class="online-presence" role="status" aria-live="polite"><span class="online-dot" aria-hidden="true"></span><span><strong id="onlineCount" class="online-count">1</strong> <span id="onlineLabel">pessoa online</span></span></div>
 <section class="online-people-panel" aria-live="polite">
-  <div class="online-people-heading"><strong>👥 Quem está online</strong><button id="changeOnlineName" class="secondary" type="button">Alterar meu nome</button></div>
+  <div class="online-people-heading"><strong>👥 Quem está online</strong></div>
   <div id="onlineNames" class="online-people-list"><span class="online-person-chip">Conectando...</span></div>
   <div class="online-people-note">O nome de exibição fica visível enquanto você estiver com o site aberto.</div>
 </section>
@@ -466,13 +465,7 @@ window.supabaseReady.then(async () => {
         updateOnlineCount();
       }
     });
-  document.getElementById('changeOnlineName')?.addEventListener('click', async () => {
-    askOnlineDisplayName();
-    if (onlineChannel) {
-      await onlineChannel.track({ display_name: onlineDisplayName, online_at: new Date().toISOString() });
-      updateOnlineCount();
-    }
-  });
+
   let players = [], isOpen = false;
   const $ = id => document.getElementById(id);
 
