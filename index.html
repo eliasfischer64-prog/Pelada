@@ -576,7 +576,7 @@ window.supabaseReady.then(async () => {
     $('statusNotice').textContent = message;
   }
 
-  async function loadStatus() {
+  async function fetchStatus() {
     try {
       const {data, error} = await db.rpc('pelada_queue_status');
       if (error) throw error;
@@ -607,8 +607,14 @@ window.supabaseReady.then(async () => {
     }
   }
 
-  async function loadQueue() {
-    $('queue').innerHTML = '<div class="empty">Atualizando jogadores...</div>';
+  let statusLoadPromise = null;
+  function loadStatus() {
+    if (statusLoadPromise) return statusLoadPromise;
+    statusLoadPromise = fetchStatus().finally(() => { statusLoadPromise = null; });
+    return statusLoadPromise;
+  }
+
+  async function fetchQueue() {
     try {
       const {data, error} = await db.from('pelada_queue')
         .select('id,is_goalkeeper,arrived_at,player:pelada_players(name)')
@@ -639,7 +645,26 @@ window.supabaseReady.then(async () => {
       $('queue').innerHTML = '<div class="empty">Não foi possível carregar os jogadores. Verifique a conexão e toque em “Atualizar lista”.</div>';
       console.error('Erro ao carregar fila Supabase:', error);
     }
-    await loadStatus();
+  }
+
+  let queueLoadPromise = null;
+  let queueReloadPending = false;
+  async function loadQueue() {
+    if (queueLoadPromise) {
+      queueReloadPending = true;
+      return queueLoadPromise;
+    }
+    queueLoadPromise = (async () => {
+      do {
+        queueReloadPending = false;
+        await fetchQueue();
+      } while (queueReloadPending);
+    })();
+    try {
+      await queueLoadPromise;
+    } finally {
+      queueLoadPromise = null;
+    }
   }
 
   $('joinForm').addEventListener('submit', async event => {
