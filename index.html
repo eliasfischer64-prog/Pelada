@@ -246,22 +246,6 @@ body{background-image:linear-gradient(180deg,rgba(2,8,20,.32),rgba(2,8,18,.68)),
 @keyframes admCoinRise{0%{transform:translateY(0) rotateY(0deg) rotate(0deg);opacity:0}12%{opacity:.95}50%{transform:translateY(-115px) rotateY(540deg) rotate(12deg);opacity:.9}88%{opacity:.75}100%{transform:translateY(-250px) rotateY(1080deg) rotate(-12deg);opacity:0}}
 @media(prefers-reduced-motion:reduce){.adm-coins span{animation:none;opacity:.45;bottom:8px}}
 
-/* Indicador de pessoas online */
-.online-presence{display:flex;align-items:center;justify-content:center;gap:9px;margin:12px auto 16px;padding:10px 16px;width:max-content;max-width:100%;border:1px solid rgba(57,217,138,.35);border-radius:999px;background:rgba(8,30,27,.88);color:#eafff3;font-weight:800;box-shadow:0 0 18px rgba(57,217,138,.12)}
-.online-dot{width:11px;height:11px;flex:0 0 11px;border-radius:50%;background:#39e879;box-shadow:0 0 7px #39e879,0 0 15px rgba(57,232,121,.8);animation:onlinePulse 1.5s ease-in-out infinite}
-@keyframes onlinePulse{0%,100%{opacity:1;box-shadow:0 0 5px #39e879,0 0 12px rgba(57,232,121,.65)}50%{opacity:.55;box-shadow:0 0 10px #39e879,0 0 20px rgba(57,232,121,.95)}}
-.online-count{font-variant-numeric:tabular-nums;color:#69f5a0}
-@media(prefers-reduced-motion:reduce){.online-dot{animation:none}}
-
-/* Indicador dourado de ADMs online */
-.online-adm-presence{display:flex;align-items:center;justify-content:center;gap:9px;margin:0 auto 16px;padding:9px 16px;width:max-content;max-width:100%;border:1px solid rgba(255,202,65,.55);border-radius:999px;background:rgba(42,30,5,.9);color:#fff5d5;font-weight:800;box-shadow:0 0 18px rgba(255,190,35,.16)}
-
-
-.online-people-panel{margin:10px 0 18px;padding:12px 14px;min-height:42px;border:1px solid rgba(57,217,138,.38);border-radius:12px;background:rgba(5,17,30,.88);box-shadow:0 6px 18px rgba(0,0,0,.16)}
-.online-people-list{display:flex;flex-wrap:wrap;gap:9px 16px;align-items:center;min-height:18px}
-.online-person-chip{display:inline-block;padding:0;border:0;border-radius:0;background:transparent;color:#baffd3;font-size:14px;font-weight:750}
-
-
 </style>
 </head>
 <body><main class="site-shell">
@@ -290,9 +274,7 @@ ABERTURA: segunda-feira às 12:00
 </div>
 </section>
 <div id="statusNotice" class="notice status-banner">Carregando conexão com o banco de dados...</div>
-<section class="online-people-panel" aria-label="Pessoas online" aria-live="polite">
-  <div id="onlineNames" class="online-people-list"></div>
-</section>
+
 
 
 <div id="keeperNotice" class="notice warn">⚠️ ATENÇÃO: nenhum goleiro cadastrado na lista!</div>
@@ -360,64 +342,6 @@ window.supabaseReady.then(async () => {
   const SUPABASE_URL = "https://hsrzvjwygzoleylunihi.supabase.co";
   const SUPABASE_KEY = "sb_publishable_04GxH8RQgOJXlrROGPugew_GrHcTMy8";
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  // Presença em tempo real: cada aba aberta aparece com seu nome de exibição.
-  const presenceKey = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'visitante-' + Date.now() + '-' + Math.random().toString(36).slice(2);
-  const onlineChannel = db.channel('pelada-online-presence', { config: { presence: { key: presenceKey } } });
-  let onlineDisplayName = '';
-  // Salva o nome neste navegador para não perguntar novamente em novas visitas.
-  try {
-    onlineDisplayName = (localStorage.getItem('pelada_online_display_name') || '').trim();
-    if (!onlineDisplayName) {
-      const previousName = (sessionStorage.getItem('pelada_online_display_name') || '').trim();
-      if (previousName) {
-        onlineDisplayName = previousName;
-        localStorage.setItem('pelada_online_display_name', onlineDisplayName);
-      }
-    }
-  } catch (_) {}
-  function askOnlineDisplayName() {
-    const entered = window.prompt('Qual nome você quer mostrar para as pessoas que estão online?', onlineDisplayName || '');
-    if (entered === null) {
-      onlineDisplayName = onlineDisplayName || 'Visitante';
-    } else {
-      onlineDisplayName = entered.trim().replace(/\\s+/g, ' ').slice(0, 40) || 'Visitante';
-    }
-    try { localStorage.setItem('pelada_online_display_name', onlineDisplayName); } catch (_) {}
-    return onlineDisplayName;
-  }
-  if (!onlineDisplayName) askOnlineDisplayName();
-  function updateOnlinePeople() {
-    const sessions = Object.values(onlineChannel.presenceState()).flat();
-    const namesEl = document.getElementById('onlineNames');
-    if (!namesEl) return;
-    // Uma pessoa aparece uma única vez, mesmo que abra o site em mais de uma aba.
-    const names = [...new Set(sessions
-      .map(session => String(session.display_name || 'Visitante').trim())
-      .filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
-    namesEl.replaceChildren();
-    names.forEach(displayName => {
-      const name = document.createElement('span');
-      name.className = 'online-person-chip';
-      name.textContent = displayName;
-      namesEl.appendChild(name);
-    });
-  }
-  onlineChannel
-    .on('presence', { event: 'sync' }, updateOnlinePeople)
-    .on('presence', { event: 'join' }, updateOnlinePeople)
-    .on('presence', { event: 'leave' }, updateOnlinePeople)
-    .subscribe(async status => {
-      if (status === 'SUBSCRIBED') {
-        await onlineChannel.track({
-          display_name: onlineDisplayName || 'Visitante',
-          online_at: new Date().toISOString()
-        });
-        updateOnlinePeople();
-      } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
-        console.warn('A conexão de presença online foi interrompida:', status);
-      }
-    });
-
   let players = [], isOpen = false;
   const $ = id => document.getElementById(id);
 
