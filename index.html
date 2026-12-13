@@ -284,7 +284,7 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
   const feedback = document.getElementById('visitorNameFeedback');
   if (!input || !button || !welcome || !feedback) return;
   const adminNames = ['Marcos Vinicius','Lins Fischer','Carlos Daniel','Anderson Silva','Artur Vitor','Elieser Henrique','João Tenório'];
-  const normalizeName = value => String(value || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().replace(/\\s+/g, ' ').trim();
+  const normalizeName = value => String(value || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
   const adminNameKeys = new Set(adminNames.map(normalizeName));
   const renderWelcome = (name, category = 'Grupo') => {
     welcome.replaceChildren();
@@ -844,7 +844,8 @@ window.supabaseReady.then(async () => {
   }
   async function submitNameRegistrationRequest(name, category, token) {
     const status = document.getElementById('registrationApprovalStatus');
-    if (category === 'Convidado') { status.textContent = 'Convidados entram diretamente com nome completo, sem cadastro ou aprovação.'; return; }\n    if (category === 'ADM' || isAdm(name)) {
+    if (category === 'Convidado') { status.textContent = 'Convidados entram diretamente com nome completo, sem cadastro ou aprovação.'; return; }
+    if (category === 'ADM' || isAdm(name)) {
       localStorage.setItem('pelada_online_visitor_category_v1', 'ADM');
       status.textContent = '✓ ADM oficial reconhecido. Selecione seu nome na área ADM para entrar na fila.';
       return;
@@ -930,9 +931,9 @@ window.supabaseReady.then(async () => {
       return;
     }
     if (category === 'Convidado') {
-      const guestName = $('playerName').value.trim().replace(/\\s+/g, ' ');
-      const nameParts = guestName.split(/\\s+/).filter(Boolean);
-      if (nameParts.length < 2 || !/\\p{L}/u.test(nameParts[0]) || !/\\p{L}/u.test(nameParts[nameParts.length - 1])) {
+      const guestName = $('playerName').value.trim().replace(/\s+/g, ' ');
+      const nameParts = guestName.split(/\s+/).filter(Boolean);
+      if (nameParts.length < 2 || !/\p{L}/u.test(nameParts[0]) || !/\p{L}/u.test(nameParts[nameParts.length - 1])) {
         result.className = 'adm-result error';
         result.textContent = 'Para entrar como convidado, informe nome e sobrenome completos.';
         $('playerName').focus();
