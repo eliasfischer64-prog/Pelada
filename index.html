@@ -271,7 +271,7 @@ body{background-image:linear-gradient(180deg,rgba(2,8,20,.32),rgba(2,8,18,.68)),
   <div><strong id="cdMinutes">00</strong><span>MINUTOS</span></div>
   <div><strong id="cdSeconds">00</strong><span>SEGUNDOS</span></div>
  </div>
- <div id="scheduleMessage" class="countdown-foot">ENCERRAMENTO: domingo às 11:50 • LIMPEZA AUTOMÁTICA: segunda-feira às 00:00 • ABERTURA: segunda-feira às 12:00
+ <div id="scheduleMessage" class="countdown-foot">ENCERRAMENTO: domingo às 11:50 • LIMPEZA AUTOMÁTICA: domingo às 12:00 • ABERTURA: segunda-feira às 12:00
 </div>
 </section>
 <div id="statusNotice" class="notice status-banner">Carregando conexão com o banco de dados...</div>
@@ -480,7 +480,8 @@ window.supabaseReady.then(async () => {
     const cleanupMonday = shiftLocalDate(openingMonday, 7);
     const openingTarget = fortalezaTarget(openingMonday, 12);
     const closingTarget = fortalezaTarget(closingSunday, 11, 50);
-    const cleanupTarget = fortalezaTarget(cleanupMonday, 0);
+    const cleanupSunday = closingSunday;
+    const cleanupTarget = fortalezaTarget(cleanupSunday, 12, 0);
     let target;
     let label;
     if (isOpen) {
@@ -505,7 +506,7 @@ window.supabaseReady.then(async () => {
     $('countdownLabel').textContent = label;
     $('scheduleMessage').textContent = [
       'ENCERRAMENTO: domingo ' + scheduleDateLabel(closingSunday) + ' às 11:50 • ' + liveRemaining(closingTarget),
-      'LIMPEZA AUTOMÁTICA: segunda-feira ' + scheduleDateLabel(cleanupMonday) + ' às 00:00 • ' + liveRemaining(cleanupTarget),
+      'LIMPEZA AUTOMÁTICA: domingo ' + scheduleDateLabel(cleanupSunday) + ' às 12:00 • ' + liveRemaining(cleanupTarget),
       'ABERTURA: segunda-feira ' + scheduleDateLabel(openingMonday) + ' às 12:00 • ' + liveRemaining(openingTarget)
     ].join(String.fromCharCode(10));
   }
