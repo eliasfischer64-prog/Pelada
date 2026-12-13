@@ -908,7 +908,6 @@ window.supabaseReady.then(async () => {
       $('playerNameStatus').classList.remove('valid', 'invalid');
       $('role').value = 'false';
       await loadQueue();
-  loadRemovalHistory();
     } catch (error) {
       const message = String(error.message || error);
       result.className = 'adm-result error';
@@ -1017,7 +1016,7 @@ window.supabaseReady.then(async () => {
     .on('postgres_changes', {event:'*', schema:'public', table:'pelada_queue'}, loadQueue)
     .subscribe();
 
-  await Promise.all([loadQueue(), loadStatus(), loadPlayerNameCatalog()]);
+  await Promise.all([loadQueue(), loadStatus(), loadPlayerNameCatalog(), loadRemovalHistory()]);
   setInterval(() => { if (!document.hidden) loadStatus(); }, 30000);
 }).catch(error => {
   const notice = document.getElementById('statusNotice');
