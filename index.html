@@ -431,26 +431,12 @@ window.supabaseReady.then(async () => {
     setAdmCodeFeedback('');
   });
 
-  $('admJoinCode').addEventListener('input', async () => {
-    const sequence = ++admCodeCheckSequence;
-    const typedCode = $('admJoinCode').value;
-    const canonicalName = ADM_CANONICAL_NAMES.get(normalizePersonName($('playerName').value.trim()));
-    if (!typedCode) { setAdmCodeFeedback(''); return; }
-    if (!canonicalName) { setAdmCodeFeedback('invalid', 'Selecione um nome de ADM válido'); return; }
-    if (!/^\d{4}$/.test(typedCode)) { setAdmCodeFeedback(''); return; }
-    setAdmCodeFeedback('checking');
-    try {
-      const response = await fetch(`${SUPABASE_URL}/functions/v1/pelada-adm-entry`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` },
-        body: JSON.stringify({ action: 'check-code', server_id: 'servidor-01', name: canonicalName, pin: typedCode })
-      });
-      const payload = await response.json().catch(() => ({}));
-      if (sequence !== admCodeCheckSequence) return;
-      setAdmCodeFeedback(response.ok && payload.valid ? 'valid' : 'invalid', response.ok && payload.valid ? 'Código correto' : (payload.error || 'Código incorreto'));
-    } catch (_) {
-      if (sequence === admCodeCheckSequence) setAdmCodeFeedback('invalid', 'Não foi possível verificar agora');
-    }
+  $('admJoinCode').addEventListener('input', () => {
+    admCodeCheckSequence++;
+    const value = $('admJoinCode').value;
+    if (!value) setAdmCodeFeedback('');
+    else if (/^\d{4}$/.test(value)) setAdmCodeFeedback('checking', 'Código pronto para validação');
+    else setAdmCodeFeedback('');
   });
 
   async function registerPlayerName(name) {
@@ -616,6 +602,8 @@ window.supabaseReady.then(async () => {
   $('entryCategory').addEventListener('change', () => {
     const isAdmEntry = $('entryCategory').value === 'ADM';
     $('admCodeWrap').style.display = isAdmEntry ? 'block' : 'none';
+    $('playerNameWrap').style.display = isAdmEntry ? 'none' : 'block';
+    $('playerName').required = !isAdmEntry;
     $('admJoinCode').required = isAdmEntry;
     $('admJoinCode').value = '';
     setAdmCodeFeedback('');
@@ -629,18 +617,18 @@ window.supabaseReady.then(async () => {
     const category = $('entryCategory').value;
     const goalkeeper = $('role').value === 'true';
     const result = $('entryResult');
-    if (!isValidFullName(name)) {
+    if (category !== 'ADM' && !isValidFullName(name)) {
       result.className = 'adm-result error';
       result.textContent = 'Digite nome e sobrenome com as iniciais maiúsculas.';
       $('playerName').focus();
       return;
     }
     if (category === 'ADM') {
-      const canonicalName = ADM_CANONICAL_NAMES.get(normalizePersonName(name));
       const pin = $('admJoinCode').value;
-      if (!canonicalName || !/^\d{4}$/.test(pin)) {
+      if (!/^\d{4}$/.test(pin)) {
         result.className = 'adm-result error';
-        result.textContent = 'Selecione um ADM cadastrado e informe o código individual de 4 dígitos.';
+        result.textContent = 'Informe o código individual do ADM com 4 dígitos.';
+        $('admJoinCode').focus();
         return;
       }
       $('joinBtn').disabled = true;
@@ -648,13 +636,15 @@ window.supabaseReady.then(async () => {
         const response = await fetch(`${SUPABASE_URL}/functions/v1/pelada-adm-entry`, {
           method: 'POST',
           headers: {'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`},
-          body: JSON.stringify({action:'adm-entry',server_id:'servidor-01',name:canonicalName,pin,is_goalkeeper:goalkeeper})
+          body: JSON.stringify({action:'adm-entry-by-code',server_id:'servidor-01',pin,is_goalkeeper:goalkeeper})
         });
         const payload = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(payload.error || 'Não foi possível validar o código do ADM.');
         result.className = 'adm-result success';
-        result.textContent = `✓ ${payload.name || canonicalName} entrou na fila como ADM.`;
+        result.textContent = `✓ ${payload.name} entrou na fila como ADM.`;
         $('playerName').value = '';
+        $('playerNameWrap').style.display = 'block';
+        $('playerName').required = true;
         $('admJoinCode').value = '';
         $('role').value = 'false';
         $('entryCategory').value = 'Grupo';
