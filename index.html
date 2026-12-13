@@ -246,54 +246,6 @@ body{background-image:linear-gradient(180deg,rgba(2,8,20,.32),rgba(2,8,18,.68)),
 @keyframes admCoinRise{0%{transform:translateY(0) rotateY(0deg) rotate(0deg);opacity:0}12%{opacity:.95}50%{transform:translateY(-115px) rotateY(540deg) rotate(12deg);opacity:.9}88%{opacity:.75}100%{transform:translateY(-250px) rotateY(1080deg) rotate(-12deg);opacity:0}}
 @media(prefers-reduced-motion:reduce){.adm-coins span{animation:none;opacity:.45;bottom:8px}}
 
-/* Identidade de Saída de Jogadores: vermelho neon e símbolos/cartões subindo. */
-#unifiedEntryPanel.mode-exit{
-  border:2px solid #ff263f!important;
-  background:radial-gradient(ellipse at center,rgba(105,0,14,.38),rgba(24,4,13,.97) 74%)!important;
-  box-shadow:0 0 0 2px rgba(255,38,63,.28),0 0 14px #ff263f,0 0 32px rgba(255,20,50,.58),inset 0 0 28px rgba(255,20,50,.16)!important;
-  animation:exitPanelPulse 1s ease-in-out infinite alternate;
-}
-#unifiedEntryPanel.mode-exit h2{
-  color:#ff3048!important;
-  text-shadow:0 0 5px #fff,0 0 12px #ff1e3c,0 0 24px #ff001f!important;
-  animation:exitTitlePulse .8s steps(2,end) infinite;
-}
-#unifiedEntryPanel.mode-exit #unifiedEntryType,
-#unifiedEntryPanel.mode-exit #unifiedEntryName,
-#unifiedEntryPanel.mode-exit #unifiedExitTarget,
-#unifiedEntryPanel.mode-exit #unifiedEntryPin{
-  border:2px solid #ff4055!important;
-  color:#a9001c!important;
-  background:#fff5f6!important;
-  box-shadow:0 0 9px rgba(255,25,55,.42),inset 0 0 0 1px rgba(255,25,55,.12)!important;
-}
-#unifiedEntryPanel.mode-exit #unifiedEntryBtn{
-  color:#fff!important;
-  border:2px solid #ff9aa5!important;
-  background:linear-gradient(120deg,#65000f,#e60025 35%,#ff4258 55%,#9d001b)!important;
-  box-shadow:0 0 9px #ff263f,0 0 22px rgba(255,20,50,.75)!important;
-  text-shadow:0 0 6px #fff;
-  animation:exitButtonPulse .75s ease-in-out infinite alternate;
-}
-.exit-effects{display:none;position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
-#unifiedEntryPanel.mode-exit .exit-effects{display:block}
-.exit-effects span{position:absolute;bottom:-48px;color:#ff1838;font-size:clamp(25px,4.5vw,40px);font-weight:1000;line-height:1;text-shadow:0 0 5px #fff,0 0 12px #ff001f,0 0 22px #ff001f;filter:drop-shadow(0 0 7px rgba(255,0,35,.9));animation:exitSymbolsRise 5.8s ease-in-out infinite}
-.exit-effects span:nth-child(1){left:4%;animation-delay:-.5s}
-.exit-effects span:nth-child(2){left:14%;animation-delay:-3.4s;font-size:34px}
-.exit-effects span:nth-child(3){left:25%;animation-delay:-1.7s}
-.exit-effects span:nth-child(4){left:36%;animation-delay:-4.5s;font-size:29px}
-.exit-effects span:nth-child(5){left:48%;animation-delay:-2.5s}
-.exit-effects span:nth-child(6){left:59%;animation-delay:-5.1s;font-size:36px}
-.exit-effects span:nth-child(7){left:70%;animation-delay:-1.2s}
-.exit-effects span:nth-child(8){left:81%;animation-delay:-3.8s;font-size:30px}
-.exit-effects span:nth-child(9){left:91%;animation-delay:-2.1s}
-.exit-effects span:nth-child(10){left:97%;animation-delay:-4.8s;font-size:27px}
-@keyframes exitSymbolsRise{0%{transform:translateY(0) rotate(-15deg) scale(.65);opacity:0}14%{opacity:.95}52%{transform:translateY(-112px) rotate(16deg) scale(1);opacity:1}86%{opacity:.7}100%{transform:translateY(-245px) rotate(-12deg) scale(.8);opacity:0}}
-@keyframes exitPanelPulse{from{filter:brightness(.9)}to{filter:brightness(1.2)}}
-@keyframes exitTitlePulse{0%,100%{opacity:1;filter:brightness(1)}50%{opacity:.78;filter:brightness(1.7)}}
-@keyframes exitButtonPulse{from{filter:brightness(.85)}to{filter:brightness(1.35)}}
-@media(prefers-reduced-motion:reduce){#unifiedEntryPanel.mode-exit,#unifiedEntryPanel.mode-exit h2,#unifiedEntryPanel.mode-exit #unifiedEntryBtn{animation:none!important}.exit-effects span{animation:none;opacity:.5;bottom:8px}}
-
 /* Indicador de pessoas online */
 .online-presence{display:flex;align-items:center;justify-content:center;gap:9px;margin:12px auto 16px;padding:10px 16px;width:max-content;max-width:100%;border:1px solid rgba(57,217,138,.35);border-radius:999px;background:rgba(8,30,27,.88);color:#eafff3;font-weight:800;box-shadow:0 0 18px rgba(57,217,138,.12)}
 .online-dot{width:11px;height:11px;flex:0 0 11px;border-radius:50%;background:#39e879;box-shadow:0 0 7px #39e879,0 0 15px rgba(57,232,121,.8);animation:onlinePulse 1.5s ease-in-out infinite}
@@ -349,13 +301,11 @@ ABERTURA: segunda-feira às 12:00
   <div class="group-smurfs" aria-hidden="true"><span>🧞‍♂️</span><span>🧞</span><span>🧞‍♂️</span><span>🧞</span><span>🧞‍♂️</span><span>🧞</span><span>🧞‍♂️</span></div>
   <div class="guest-cards" aria-hidden="true"><span>♠</span><span>♥</span><span>♣</span><span>♦</span><span>♠</span><span>♣</span><span>♥</span><span>♦</span></div>
   <div class="guest-chess" aria-hidden="true"><span>♟</span><span>♞</span><span>♜</span><span>♛</span><span>♚</span><span>♝</span><span>♟</span><span>♞</span></div>
-  <div class="exit-effects" aria-hidden="true"><span>✕</span><span>🟥</span><span>✖</span><span>🟥</span><span>✕</span><span>🟥</span><span>✖</span><span>🟥</span><span>✕</span><span>🟥</span></div>
   <h2 id="unifiedEntryHeading" style="justify-content:center;text-align:center;color:#ffd34a">⚽ ENTRADA NA LISTA</h2>
   <form id="unifiedEntryForm" style="display:grid;grid-template-columns:1fr 1fr;gap:11px">
-    <select id="unifiedEntryType" aria-label="Tipo de entrada"><option value="player">Grupo</option><option value="guest">Convidado</option><option value="adm">ADM</option><option value="exit">Saída de Jogador</option></select>
+    <select id="unifiedEntryType" aria-label="Tipo de entrada"><option value="player">Grupo</option><option value="guest">Convidado</option><option value="adm">ADM</option></select>
     <select id="unifiedEntryRole" aria-label="Posição"><option value="false">⚽ Jogador de linha</option><option value="true">🧤 Goleiro</option></select>
     <div class="unified-adm-name-wrap"><select id="unifiedAdmSelect" aria-label="Selecionar ADM" style="display:none;width:100%;grid-column:1/-1;background:#f8fbff;color:#101827"><option value="">Selecione o ADM responsável</option></select><input id="unifiedEntryName" list="unifiedNameSuggestions" maxlength="60" minlength="5" placeholder="Digite o nome e sobrenome da pessoa que deseja adicionar" title="Você pode adicionar seu próprio nome ou o nome de outra pessoa" autocomplete="off" autocapitalize="words" required style="background:#f8fbff;color:#101827"><span id="unifiedAdmNameStatus" class="unified-adm-name-status" aria-live="polite" aria-label="Nome de ADM reconhecido">✓</span><datalist id="unifiedNameSuggestions"></datalist></div>
-    <select id="unifiedExitTarget" aria-label="Jogador que sairá da fila" style="display:none;grid-column:1/-1;background:#f8fbff;color:#101827"><option value="">Selecione o jogador e a data de entrada</option></select>
     <input id="unifiedEntryPin" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="Código individual do ADM (4 dígitos)" autocomplete="off" style="display:none;grid-column:1/-1;background:#f8fbff;color:#101827">
     <button id="unifiedEntryBtn" type="submit" style="grid-column:1/-1;min-height:50px">➜ Entrar na Lista</button>
   </form>
@@ -1052,7 +1002,6 @@ window.supabaseReady.then(async () => {
         if (playerName) playerNameCatalog.set(normalizePersonName(playerName), playerName);
       });
       updatePlayerSuggestions();
-      if (typeof updateExitTargetOptions === 'function') updateExitTargetOptions();
       const initialsPalette = ['#ff6b6b','#4dabf7','#51cf66','#ffd43b','#cc5de8','#20c997','#ff922b','#f06595','#74c0fc','#a9e34b','#9775fa','#22b8cf','#e599f7','#94d82d','#ffa94d','#339af0','#f783ac','#69db7c','#fcc419','#845ef7','#3bc9db','#e64980','#8ce99a','#748ffc','#fab005'];
       const usedInitialColors = new Set();
       const initialsColorById = new Map();
@@ -1179,10 +1128,10 @@ window.supabaseReady.then(async () => {
   function updateUnifiedEntryMode() {
     const mode = unifiedType.value;
     const entryPanel = $('unifiedEntryPanel');
-    entryPanel.classList.remove('mode-player','mode-adm','mode-guest','mode-exit');
-    entryPanel.classList.add(mode === 'adm' ? 'mode-adm' : mode === 'guest' ? 'mode-guest' : mode === 'exit' ? 'mode-exit' : 'mode-player');
+    entryPanel.classList.remove('mode-player','mode-adm','mode-guest');
+    entryPanel.classList.add(mode === 'adm' ? 'mode-adm' : mode === 'guest' ? 'mode-guest' : 'mode-player');
     const heading = $('unifiedEntryHeading');
-    heading.textContent = mode === 'exit' ? 'SAÍDA DE JOGADORES' : mode === 'guest' ? '⚽ ENTRADA NA LISTA' : 'ENTRADA NA LISTA';
+    heading.textContent = mode === 'guest' ? '⚽ ENTRADA NA LISTA' : 'ENTRADA NA LISTA';
     if (mode === 'adm') {
       const crown = document.createElement('span');
       crown.className = 'unified-adm-crown';
@@ -1190,15 +1139,12 @@ window.supabaseReady.then(async () => {
       crown.setAttribute('aria-label', 'Administrador');
       heading.prepend(crown);
     }
-    $('unifiedEntryRole').style.display = mode === 'exit' ? 'none' : '';
-    $('unifiedExitTarget').style.display = mode === 'exit' ? 'block' : 'none';
-    $('unifiedExitTarget').required = mode === 'exit';
-    unifiedPin.style.display = mode === 'adm' || mode === 'exit' ? 'block' : 'none';
-    unifiedPin.required = mode === 'adm' || mode === 'exit';
-    unifiedButton.textContent = mode === 'exit' ? '↩ Confirmar Saída' : '➜ Entrar na Lista';
+    unifiedPin.style.display = mode === 'adm' ? 'block' : 'none';
+    unifiedPin.required = mode === 'adm';
+    unifiedButton.textContent = '➜ Entrar na Lista';
     updateUnifiedAdmNameStatus();
     unifiedName.placeholder = 'Digite nome e sobrenome de quem deseja adicionar';
-    const isAdmSelection = mode === 'adm' || mode === 'exit';
+    const isAdmSelection = mode === 'adm';
     unifiedName.style.display = isAdmSelection ? 'none' : 'block';
     unifiedName.required = !isAdmSelection;
     unifiedAdmSelect.style.display = isAdmSelection ? 'block' : 'none';
@@ -1206,14 +1152,14 @@ window.supabaseReady.then(async () => {
     if (!isAdmSelection) unifiedAdmSelect.value = '';
     const suggestions = $('unifiedNameSuggestions');
     suggestions.replaceChildren();
-    const source = mode === 'adm' || mode === 'exit' ? [...ADM_CANONICAL_NAMES.values()] : [...playerNameCatalog.values()];
+    const source = mode === 'adm' ? [...ADM_CANONICAL_NAMES.values()] : [...playerNameCatalog.values()];
     source.filter(name => firstThreeLetters(name) === firstThreeLetters(unifiedName.value) && firstThreeLetters(unifiedName.value).length === 3)
       .slice(0,12).forEach(name => { const option=document.createElement('option'); option.value=name; suggestions.appendChild(option); });
   }
   unifiedType.addEventListener('change', updateUnifiedEntryMode);
   function updateUnifiedAdmNameStatus() {
     const status = $('unifiedAdmNameStatus');
-    const isAdmMode = unifiedType.value === 'adm' || unifiedType.value === 'exit';
+    const isAdmMode = unifiedType.value === 'adm';
     const recognized = isAdmMode && ADM_CANONICAL_NAMES.has(normalizePersonName(unifiedAdmSelect.value.trim()));
     status.classList.toggle('show', recognized);
     status.textContent = recognized ? '✓' : '';
@@ -1225,81 +1171,20 @@ window.supabaseReady.then(async () => {
     if (unifiedName.value !== formatted) unifiedName.value = formatted;
     updateUnifiedAdmNameStatus();
     const prefix = firstThreeLetters(unifiedName.value);
-    const source = unifiedType.value === 'adm' || unifiedType.value === 'exit' ? [...ADM_CANONICAL_NAMES.values()] : [...playerNameCatalog.values()];
+    const source = unifiedType.value === 'adm' ? [...ADM_CANONICAL_NAMES.values()] : [...playerNameCatalog.values()];
     const suggestions = $('unifiedNameSuggestions');
     suggestions.replaceChildren();
     if (prefix.length === 3) source.filter(name => firstThreeLetters(name) === prefix).slice(0,12).forEach(name => {
       const option = document.createElement('option'); option.value = name; suggestions.appendChild(option);
     });
   });
-  function updateExitTargetOptions() {
-    const target = $('unifiedExitTarget');
-    if (!target) return;
-    const selected = target.value;
-    target.replaceChildren();
-    const placeholder = document.createElement('option');
-    placeholder.value = '';
-    placeholder.textContent = 'Selecione o jogador e a data de entrada';
-    target.appendChild(placeholder);
-    const dateFormat = new Intl.DateTimeFormat('pt-BR', {timeZone:'America/Fortaleza', day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'});
-    players.forEach(item => {
-      const playerName = item.player?.name;
-      if (!playerName) return;
-      const option = document.createElement('option');
-      option.value = playerName;
-      option.textContent = playerName + ' — entrou em ' + dateFormat.format(new Date(item.arrived_at));
-      target.appendChild(option);
-    });
-    if ([...target.options].some(option => option.value === selected)) target.value = selected;
-  }
   updateUnifiedEntryMode();
-  updateExitTargetOptions();
   $('unifiedEntryForm').addEventListener('submit', async event => {
     event.preventDefault();
     const mode = unifiedType.value;
-    const name = (mode === 'adm' || mode === 'exit' ? unifiedAdmSelect.value : unifiedName.value).trim().replace(/\\s+/g, ' ');
+    const name = (mode === 'adm' ? unifiedAdmSelect.value : unifiedName.value).trim().replace(/\\s+/g, ' ');
     const goalkeeper = $('unifiedEntryRole').value === 'true';
     unifiedResult.className = 'adm-result';
-    if (mode === 'exit') {
-      const targetName = $('unifiedExitTarget').value;
-      const canonicalAdmin = ADM_CANONICAL_NAMES.get(normalizePersonName(name));
-      const pin = unifiedPin.value;
-      if (!canonicalAdmin || !/^\\d{4}$/.test(pin)) {
-        unifiedResult.classList.add('error');
-        unifiedResult.textContent = 'Informe o nome do ADM e seu código individual de 4 dígitos.';
-        return;
-      }
-      if (!targetName) {
-        unifiedResult.classList.add('error');
-        unifiedResult.textContent = 'Selecione o jogador que deseja retirar da fila.';
-        return;
-      }
-      unifiedButton.disabled = true;
-      unifiedResult.textContent = 'Validando ADM e registrando a saída...';
-      try {
-        const response = await fetch(`${SUPABASE_URL}/functions/v1/pelada-adm-entry`, {
-          method:'POST',
-          headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`},
-          body:JSON.stringify({action:'remove-queue-player-by-name',name:canonicalAdmin,pin,target_name:targetName})
-        });
-        const payload = await response.json().catch(() => ({}));
-        if (!response.ok || !payload.ok) throw new Error(payload.error || 'Não foi possível registrar a saída.');
-        unifiedResult.classList.add('success');
-        unifiedResult.textContent = `✓ ${payload.name} saiu da fila. Remoção autorizada por ${payload.admin}.`;
-        unifiedName.value = '';
-        unifiedAdmSelect.value = '';
-        unifiedPin.value = '';
-        $('unifiedExitTarget').value = '';
-        await loadQueue();
-      } catch (error) {
-        unifiedResult.classList.add('error');
-        unifiedResult.textContent = error.message || 'Não foi possível registrar a saída.';
-      } finally {
-        unifiedButton.disabled = false;
-        await loadStatus();
-      }
-      return;
-    }
     if (!isValidFullName(name)) {
       unifiedResult.classList.add('error');
       unifiedResult.textContent = 'Digite nome e sobrenome com as iniciais maiúsculas.';
