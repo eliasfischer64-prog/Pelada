@@ -301,22 +301,22 @@ ABERTURA: segunda-feira às 12:00
   <div class="group-smurfs" aria-hidden="true"><span>🧞‍♂️</span><span>🧞</span><span>🧞‍♂️</span><span>🧞</span><span>🧞‍♂️</span><span>🧞</span><span>🧞‍♂️</span></div>
   <div class="guest-cards" aria-hidden="true"><span>♠</span><span>♥</span><span>♣</span><span>♦</span><span>♠</span><span>♣</span><span>♥</span><span>♦</span></div>
   <div class="guest-chess" aria-hidden="true"><span>♟</span><span>♞</span><span>♜</span><span>♛</span><span>♚</span><span>♝</span><span>♟</span><span>♞</span></div>
-  <h2 id="unifiedEntryHeading" style="justify-content:center;text-align:center;color:#ffd34a">⚽ ENTRADA NA LISTA</h2>
+  <h2 id="unifiedEntryHeading" style="justify-content:center;text-align:center;color:#ffd34a">⚽ ENTRADA UNIVERSAL</h2>
   <form id="unifiedEntryForm" style="display:grid;grid-template-columns:1fr 1fr;gap:11px">
-    <select id="unifiedEntryType" aria-label="Tipo de entrada"><option value="player">Grupo</option><option value="guest">Convidado</option><option value="adm">ADM</option></select>
+    <select id="unifiedEntryType" aria-label="Tipo de entrada"><option value="adm">♛ ADM</option><option value="player">⚽ Grupo</option><option value="guest">👥 Convidados</option></select>
     <select id="unifiedEntryRole" aria-label="Posição"><option value="false">⚽ Jogador de linha</option><option value="true">🧤 Goleiro</option></select>
-    <div class="unified-adm-name-wrap"><select id="unifiedAdmSelect" aria-label="Selecionar ADM" style="display:none;width:100%;grid-column:1/-1;background:#f8fbff;color:#101827"><option value="">Selecione o ADM responsável</option></select><select id="unifiedGroupQueueSelect" aria-label="Selecionar nome do Grupo já na fila" style="display:none;width:100%;grid-column:1/-1;background:#f8fbff;color:#101827"><option value="">Selecione um nome do Grupo que já está na fila</option></select><input id="unifiedEntryName" list="unifiedNameSuggestions" maxlength="60" minlength="5" placeholder="Digite o nome e sobrenome da pessoa que deseja adicionar" title="Você pode adicionar seu próprio nome ou o nome de outra pessoa" autocomplete="off" autocapitalize="words" required style="background:#f8fbff;color:#101827"><span id="unifiedAdmNameStatus" class="unified-adm-name-status" aria-live="polite" aria-label="Nome de ADM reconhecido">✓</span><datalist id="unifiedNameSuggestions"></datalist></div>
+    <div class="unified-adm-name-wrap"><select id="unifiedAdmSelect" aria-label="Selecionar ADM" style="display:none;width:100%;grid-column:1/-1;background:#f8fbff;color:#101827"><option value="">Selecione o ADM</option></select><select id="unifiedGroupQueueSelect" aria-label="Selecionar nome do Grupo já na fila" style="display:none;width:100%;grid-column:1/-1;background:#f8fbff;color:#101827"><option value="">Selecione um nome do Grupo que já está na fila</option></select><input id="unifiedEntryName" list="unifiedNameSuggestions" maxlength="60" minlength="5" placeholder="Digite o nome e sobrenome da pessoa que deseja adicionar" title="Você pode adicionar seu próprio nome ou o nome de outra pessoa" autocomplete="off" autocapitalize="words" required style="background:#f8fbff;color:#101827"><span id="unifiedAdmNameStatus" class="unified-adm-name-status" aria-live="polite" aria-label="Nome de ADM reconhecido">✓</span><datalist id="unifiedNameSuggestions"></datalist></div>
     <div id="unifiedEntryActions" style="grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px">
       <button id="unifiedEntryBtn" type="submit" value="add" style="min-height:50px;background:linear-gradient(135deg,#36d879,#119447);border-color:#36d879;color:#062015">＋ ENTRAR NA FILA</button>
       <button id="unifiedRemoveBtn" type="submit" value="remove" style="min-height:50px;background:linear-gradient(135deg,#ff6b6b,#c92a2a);border-color:#ff6b6b;color:#fff">− RETIRAR DA FILA</button>
     </div>
   </form>
-  <div class="muted" style="margin-top:9px;text-align:center">Digite o nome completo de quem você deseja colocar na lista. Pode ser o seu nome ou o de outra pessoa. Escolha Grupo ou Convidado acima.</div>
+  <div class="muted" style="margin-top:9px;text-align:center">Escolha a categoria ADM, Grupo ou Convidados, selecione ou informe o nome e escolha a posição. Use os botões para entrar ou retirar da fila.</div>
   <div id="unifiedEntryResult" class="adm-result" aria-live="polite"></div>
-  <div class="muted" style="margin-top:10px;text-align:center">Use o mesmo campo para jogadores, convidados e ADMs. Os ADMs precisam informar seu código individual.</div>
+  <div class="muted" style="margin-top:10px;text-align:center">ENTRADA UNIVERSAL: todas as categorias são gerenciadas nesta única seção.</div>
   <div class="muted adm-roster">ADMs: Marcos Vinicius • Lins Fischer • Carlos Daniel • Anderson Silva • Artur Vitor • Elieser Henrique • João Tenório</div>
 </section>
-<section class="entry-grid">
+<section class="entry-grid" hidden aria-hidden="true">
  <section class="panel player-panel"><h2>♟ ENTRADA <span>DE JOGADORES</span></h2>
   <form id="joinForm" class="form player-form"><div id="playerNameWrap" class="player-name-wrap"><input id="playerName" list="playerNameSuggestions" maxlength="60" minlength="5" placeholder="Digite seu nome e sobrenome (ex.: João Silva)" title="Informe nome e sobrenome para entrar na lista" autocomplete="off" required><span class="player-ball" aria-hidden="true">⚽</span><span id="playerNameStatus" class="player-name-status" aria-live="polite" aria-label="Aguardando nome completo"></span><datalist id="playerNameSuggestions"></datalist></div><select id="role"><option value="false">Jogador de linha</option><option value="true">🧤 Goleiro</option></select><button id="joinBtn" type="submit">➜ Entrar na Lista</button></form>
   <div class="player-register-row"><button id="registerPlayerBtn" class="secondary" type="button">＋ Cadastrar nome no banco</button><span id="playerRegisterResult" class="player-register-result" aria-live="polite"></span></div>
@@ -1153,7 +1153,7 @@ window.supabaseReady.then(async () => {
     entryPanel.classList.remove('mode-player','mode-adm','mode-guest');
     entryPanel.classList.add(mode === 'adm' ? 'mode-adm' : mode === 'guest' ? 'mode-guest' : 'mode-player');
     const heading = $('unifiedEntryHeading');
-    heading.textContent = mode === 'guest' ? '⚽ ENTRADA NA LISTA' : 'ENTRADA NA LISTA';
+    heading.textContent = '⚽ ENTRADA UNIVERSAL';
     if (mode === 'adm') {
       const crown = document.createElement('span');
       crown.className = 'unified-adm-crown';
@@ -1169,7 +1169,7 @@ window.supabaseReady.then(async () => {
     unifiedButton.textContent = '＋ ENTRAR NA FILA';
     $('unifiedRemoveBtn').textContent = '− RETIRAR DA FILA';
     updateUnifiedAdmNameStatus();
-    unifiedName.placeholder = 'Digite seu nome e sobrenome para entrar ou retirar da fila';
+    unifiedName.placeholder = 'Digite o nome e sobrenome para entrada ou retirada';
     const isAdmSelection = mode === 'adm';
     const isGroupSelection = mode === 'player';
     unifiedName.style.display = isAdmSelection ? 'none' : 'block';
