@@ -1046,7 +1046,7 @@ window.supabaseReady.then(async () => {
       alert('O limite de 4 goleiros já foi atingido.');
       return;
     }
-    if (!isValidFullName(name)) {
+    if (requestedAction !== 'remove' && !isValidFullName(name)) {
       alert('Digite nome e sobrenome com a primeira letra maiúscula (ex.: João Silva).');
       $('playerName').focus();
       return;
@@ -1211,8 +1211,8 @@ window.supabaseReady.then(async () => {
   // Em navegadores móveis, event.submitter pode vir vazio. Guardamos a ação
   // do botão pressionado para garantir que RETIRAR nunca seja tratado como ENTRAR.
   let pendingUnifiedAction = null;
-  unifiedButton.addEventListener('click', () => { pendingUnifiedAction = 'add'; });
-  $('unifiedRemoveBtn').addEventListener('click', () => { pendingUnifiedAction = 'remove'; });
+  unifiedButton.addEventListener('click', () => { pendingUnifiedAction = 'add'; unifiedName.minLength = 5; });
+  $('unifiedRemoveBtn').addEventListener('click', () => { pendingUnifiedAction = 'remove'; unifiedName.minLength = 1; });
 
   $('unifiedEntryForm').addEventListener('submit', async event => {
     event.preventDefault();
