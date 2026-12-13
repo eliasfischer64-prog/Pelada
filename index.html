@@ -313,7 +313,7 @@ ABERTURA: segunda-feira às 12:00
       <button id="unifiedRemoveBtn" type="submit" value="remove" style="min-height:50px;background:linear-gradient(135deg,#ff6b6b,#c92a2a);border-color:#ff6b6b;color:#fff">− RETIRAR DA FILA</button>
     </div>
   </form>
-  <div class="muted" style="margin-top:9px;text-align:center">Digite o nome e sobrenome, escolha a posição e use os botões para entrar ou retirar da fila.</div>
+  <div class="muted" style="margin-top:9px;text-align:center">Preencha os dados e use ENTRAR NA FILA. Para retirar nomes, utilize o campo próprio abaixo da lista.</div>
   <div id="unifiedEntryResult" class="adm-result" aria-live="polite"></div>
   <div class="muted" style="margin-top:10px;text-align:center">Selecione ADM, Grupo ou Convidados para escolher a categoria de entrada na lista.</div>
   </section>
@@ -1122,12 +1122,12 @@ window.supabaseReady.then(async () => {
     const entryActions = $('unifiedEntryActions');
     const isAdmMode = mode === 'adm';
     entryActions.style.display = 'grid';
-    $('unifiedRemoveBtn').style.display = mode === 'player' ? 'none' : 'block';
-    entryActions.style.gridTemplateColumns = mode === 'player' ? '1fr' : '1fr 1fr';
+    $('unifiedRemoveBtn').style.display = 'none';
+    entryActions.style.gridTemplateColumns = '1fr';
     unifiedButton.textContent = '＋ ENTRAR NA FILA';
     $('unifiedRemoveBtn').textContent = '− RETIRAR DA FILA';
     updateUnifiedAdmNameStatus();
-    unifiedName.placeholder = 'Digite o nome e sobrenome para entrada ou retirada';
+    unifiedName.placeholder = 'Digite o nome e sobrenome para entrada';
     const isAdmSelection = mode === 'adm';
     const isGroupSelection = mode === 'player';
     unifiedName.style.display = isAdmSelection ? 'none' : 'block';
@@ -1178,9 +1178,9 @@ window.supabaseReady.then(async () => {
     event.preventDefault();
     const mode = unifiedType.value;
     const submittedAction = event.submitter?.value;
-    const requestedAction = submittedAction === 'remove' || submittedAction === 'add'
-      ? submittedAction
-      : (pendingUnifiedAction || 'add');
+    const requestedAction = mode === 'player'
+      ? (submittedAction === 'remove' || pendingUnifiedAction === 'remove' ? 'remove' : 'add')
+      : 'add';
     pendingUnifiedAction = null;
     const groupQueueSelect = $('unifiedGroupQueueSelect');
     const selectedGroupName = mode === 'player' && requestedAction === 'remove'
