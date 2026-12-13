@@ -503,24 +503,17 @@ window.supabaseReady.then(async () => {
   });
 
   async function addPlayerToQueue(name, goalkeeper = false, category = 'Grupo') {
-    const normalized = String(name).trim().replace(/\s+/g, ' ').toLocaleLowerCase('pt-BR');
-    const {data: existing, error: findError} = await db.from('pelada_players')
-      .select('id,entry_category').eq('normalized_name', normalized).maybeSingle();
-    if (findError) throw findError;
-    if (existing && existing.entry_category && existing.entry_category !== category) {
-      throw new Error('Este nome já está cadastrado em outra área. Selecione a área original.');
-    }
-    let playerId = existing?.id;
-    if (!playerId) {
-      const {data: newPlayer, error: insertError} = await db.from('pelada_players')
-        .insert({name: displayPlayerName(name), entry_category:category}).select('id').single();
-      if (insertError) throw insertError;
-      playerId = newPlayer.id;
-    }
-    const {error} = await db.from('pelada_queue').insert({
-      player_id:playerId, is_goalkeeper:goalkeeper, is_guest:category === 'Convidado'
+    const response = await fetch(`${SUPABASE_URL}/functions/v1/pelada-adm-entry`, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`},
+      body: JSON.stringify({
+        action:'public-entry', server_id:'servidor-01', name,
+        is_goalkeeper:goalkeeper, entry_category:category
+      })
     });
-    if (error) throw error;
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(payload.error || 'Não foi possível adicionar à fila.');
+    return payload;
   }
 
   function showConnectionError(message) {
