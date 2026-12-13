@@ -261,12 +261,13 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
 </section>
 <section class="panel queue-panel"><h2>📋 LISTA ATUAL</h2><div class="actions" style="margin-bottom:14px"><button class="secondary" id="copyNamesBtn" type="button">COPIAR NOMES</button><span id="copyNamesResult" class="muted" role="status" aria-live="polite"></span><button class="secondary" id="refreshBtn">Atualizar lista</button></div><div id="queue" class="list"><div class="empty">Carregando jogadores...</div></div></section>
 <section class="panel goalkeeper-panel"><h2>🧤 LISTA DE GOLEIROS</h2><div id="goalkeeperQueue" class="list"><div class="empty">Carregando goleiros...</div></div></section>
-<section class="panel remove-queue-panel"><h2>🔴 RETIRAR DA FILA</h2><div class="muted" style="margin-bottom:10px">Selecione um nome cadastrado para retirar somente essa pessoa da fila.</div><select id="removeQueueSelect" aria-label="Selecione o nome para retirar da fila"><option value="">Carregando nomes...</option></select><button id="removeQueueBtn" type="button" disabled style="margin-top:10px">✖ RETIRAR NOME DA FILA</button><div id="removeQueueResult" class="adm-result" aria-live="polite"></div></section>
+<section class="panel remove-queue-panel"><h2>🔴 RETIRAR DA FILA</h2><div class="muted" style="margin-bottom:10px">Aqui aparecem somente seu próprio nome e os convidados que você adicionou neste aparelho.</div><select id="removeQueueSelect" aria-label="Selecione o nome para retirar da fila"><option value="">Carregando nomes...</option></select><button id="removeQueueBtn" type="button" disabled style="margin-top:10px">✖ RETIRAR NOME DA FILA</button><div id="removeQueueResult" class="adm-result" aria-live="polite"></div></section>
 <div class="foot">Bora pra Pelada! • Esporte é vida! • Lista compartilhada e sincronizada pelo banco de dados</div>
 </main>
 <script>
 (() => {
   const storageKey = 'pelada_online_visitor_name_v1';
+  const tokenKey = 'pelada_online_owner_token_v1';
   const input = document.getElementById('visitorName');
   const button = document.getElementById('saveVisitorName');
   const welcome = document.getElementById('welcomeMessage');
@@ -276,15 +277,37 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
     welcome.textContent = name ? 'Seja bem-vindo, ' + name : '';
     welcome.hidden = !name;
   };
+  const createToken = () => {
+    if (crypto.randomUUID) return crypto.randomUUID().replace(/-/g, '');
+    return Array.from(crypto.getRandomValues(new Uint8Array(24)), b => b.toString(16).padStart(2, '0')).join('');
+  };
+  const lockName = name => {
+    input.value = name;
+    input.readOnly = true;
+    button.disabled = true;
+    button.textContent = 'NOME REGISTRADO';
+    renderWelcome(name);
+    feedback.textContent = 'Nome permanente neste aparelho. Você poderá retirar seu nome e os convidados cadastrados por você.';
+  };
   try {
-    const savedName = localStorage.getItem(storageKey) || '';
-    input.value = savedName;
-    renderWelcome(savedName);
-    if (savedName) feedback.textContent = 'Nome salvo neste aparelho. Você pode alterá-lo quando quiser.';
+    const savedName = (localStorage.getItem(storageKey) || '').trim();
+    let token = localStorage.getItem(tokenKey) || '';
+    if (savedName) {
+      if (!/^[a-f0-9]{32,64}$/i.test(token)) {
+        token = createToken();
+        localStorage.setItem(tokenKey, token);
+      }
+      window.PELADA_VISITOR_NAME = savedName;
+      window.PELADA_OWNER_TOKEN = token;
+      lockName(savedName);
+    } else {
+      feedback.textContent = 'Registre seu nome uma única vez neste aparelho. Depois ele ficará permanente.';
+    }
   } catch (error) {
-    feedback.textContent = 'O navegador não permitiu salvar o nome neste aparelho.';
+    feedback.textContent = 'O navegador não permitiu salvar sua identificação neste aparelho.';
   }
   button.addEventListener('click', () => {
+    if (localStorage.getItem(storageKey)) return;
     const name = input.value.trim().replace(/\s+/g, ' ');
     if (!name || name.length > 35) {
       feedback.textContent = 'Digite um nome com até 35 caracteres.';
@@ -292,9 +315,12 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
       return;
     }
     try {
+      const token = createToken();
       localStorage.setItem(storageKey, name);
-      renderWelcome(name);
-      feedback.textContent = 'Nome registrado e salvo neste aparelho!';
+      localStorage.setItem(tokenKey, token);
+      window.PELADA_VISITOR_NAME = name;
+      window.PELADA_OWNER_TOKEN = token;
+      lockName(name);
     } catch (error) {
       feedback.textContent = 'Não foi possível salvar. Verifique as permissões do navegador.';
     }
@@ -305,6 +331,8 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
 window.supabaseReady.then(async () => {
   const SUPABASE_URL = "https://hsrzvjwygzoleylunihi.supabase.co";
   const SUPABASE_KEY = "sb_publishable_04GxH8RQgOJXlrROGPugew_GrHcTMy8";
+  const ownerToken = window.PELADA_OWNER_TOKEN || "";
+  const visitorName = window.PELADA_VISITOR_NAME || "";
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   let players = [], isOpen = false;
   const $ = id => document.getElementById(id);
@@ -604,12 +632,38 @@ window.supabaseReady.then(async () => {
       headers: {'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`},
       body: JSON.stringify({
         action:'public-entry', server_id:'servidor-01', name,
-        is_goalkeeper:goalkeeper, entry_category:category
+        is_goalkeeper:goalkeeper, entry_category:category, owner_token:ownerToken
       })
     });
     const payload = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(payload.error || 'Não foi possível adicionar à fila.');
     return payload;
+  }
+
+  async function refreshOwnedEntries() {
+    const select = $('removeQueueSelect');
+    if (!ownerToken) {
+      select.innerHTML = '<option value="">Registre seu nome neste aparelho primeiro</option>';
+      $('removeQueueBtn').disabled = true;
+      return;
+    }
+    const response = await fetch(`${SUPABASE_URL}/functions/v1/pelada-adm-entry`, {
+      method:'POST',
+      headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`},
+      body:JSON.stringify({action:'public-owned-entries',server_id:'servidor-01',owner_token:ownerToken})
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(payload.error || 'Não foi possível consultar seus nomes.');
+    const selected = select.value;
+    const entries = payload.entries || [];
+    select.innerHTML = '<option value="">Selecione seu nome ou um convidado...</option>' + entries.map(row => {
+      const personName = row.player?.name || 'Participante';
+      const suffix = row.is_guest ? ' — CONVIDADO' : row.is_goalkeeper ? ' — GOLEIRO' : '';
+      return `<option value="${escapeHtml(row.id)}" data-name="${escapeHtml(personName)}">${escapeHtml(personName + suffix)}</option>`;
+    }).join('');
+    if (entries.some(row => String(row.id) === selected)) select.value = selected;
+    $('removeQueueBtn').disabled = !select.value;
+    if (!entries.length) select.innerHTML = '<option value="">Nenhum nome seu ou convidado adicionado por você</option>';
   }
 
   function showConnectionError(message) {
@@ -693,8 +747,7 @@ window.supabaseReady.then(async () => {
         const suffix = isAdminPlayer ? ' — ADM' : player.is_goalkeeper ? ' — GOLEIRO' : player.is_guest || player.player?.entry_category === 'Convidado' ? ' — CONVIDADO' : '';
         return `<option value="${escapeHtml(player.id)}" data-name="${escapeHtml(playerName)}" >${escapeHtml(playerName + suffix)}</option>`;
       }).join('');
-      if (players.some(player => String(player.id) === selectedRemoveId)) removeSelect.value = selectedRemoveId;
-      $('removeQueueBtn').disabled = !removeSelect.value;
+      await refreshOwnedEntries();
     } catch (error) {
       players = [];
       $('queue').innerHTML = '<div class="empty">Não foi possível carregar os jogadores. Verifique a conexão e toque em “Atualizar lista”.</div>';
@@ -753,6 +806,16 @@ window.supabaseReady.then(async () => {
     const category = $('entryCategory').value;
     const goalkeeper = $('role').value === 'true';
     const result = $('entryResult');
+    if (category !== 'ADM' && !ownerToken) {
+      result.className = 'adm-result error';
+      result.textContent = 'Registre seu nome no campo SEU NOME, acima do local da pelada, antes de entrar na fila.';
+      return;
+    }
+    if (category === 'Grupo' && normalizePersonName(name) !== normalizePersonName(visitorName)) {
+      result.className = 'adm-result error';
+      result.textContent = 'Na opção ZAP, informe somente o nome permanente registrado neste aparelho. Para outros nomes, selecione Convidados.';
+      return;
+    }
     if (category !== 'ADM' && !isValidFullName(name)) {
       result.className = 'adm-result error';
       result.textContent = 'Digite nome e sobrenome com as iniciais maiúsculas.';
@@ -841,13 +904,14 @@ window.supabaseReady.then(async () => {
     $('removeQueueResult').className = 'adm-result';
     $('removeQueueResult').textContent = 'Retirando nome da fila...';
     try {
+      if (!ownerToken) throw new Error('Registre seu nome neste aparelho para retirar seus cadastros.');
       const selectedOption = $('removeQueueSelect').selectedOptions[0];
       const targetName = selectedOption?.dataset.name || '';
-      if (!targetName) throw new Error('Selecione um jogador válido.');
+      if (!targetName) throw new Error('Selecione um nome seu ou um convidado adicionado por você.');
       const response = await fetch(`${SUPABASE_URL}/functions/v1/pelada-adm-entry`, {
         method: 'POST',
         headers: {'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`},
-        body: JSON.stringify({action:'public-remove-entry',server_id:'servidor-01',name:targetName})
+        body: JSON.stringify({action:'public-remove-owned-entry',server_id:'servidor-01',queue_id:selectedId,owner_token:ownerToken})
       });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(payload.error || 'Não foi possível retirar o nome da fila.');
@@ -977,7 +1041,7 @@ window.supabaseReady.then(async () => {
 .personal-name-panel{display:grid;gap:9px;margin-bottom:14px}
 .personal-name-panel>label{font-size:12px;font-weight:1000;letter-spacing:1.4px;color:#ffd15b}
 .personal-name-form{display:flex;gap:9px;align-items:stretch}
-.personal-name-form input{flex:1;min-width:0}
+.personal-name-form input{flex:1;min-width:0}.personal-name-form input[readonly]{border-color:rgba(255,207,50,.55);opacity:.9}.personal-name-form button:disabled{opacity:.8;background:#263a50;color:#ffe08a;border-color:#52677f}
 .personal-name-form button{white-space:nowrap}
 @media(max-width:520px){.personal-name-form{flex-direction:column}.personal-name-form button{width:100%}.welcome-message{font-size:10px;max-width:100px}}
 </style>
