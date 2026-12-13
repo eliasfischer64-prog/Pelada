@@ -1069,7 +1069,7 @@ window.supabaseReady.then(async () => {
 
 <style>
 .brand-emblem-wrap{display:flex;flex-direction:column;align-items:center;gap:6px;flex:0 0 auto}
-.welcome-message{max-width:180px;text-align:center;color:#ffe08a;font-size:12px;font-weight:900;line-height:1.25;text-shadow:0 0 8px rgba(255,199,45,.65);overflow-wrap:anywhere}
+.welcome-message{width:max-content;max-width:240px;padding:7px 12px;text-align:center;color:#ffe08a;font-size:18px;font-weight:1000;line-height:1.25;letter-spacing:.25px;text-shadow:0 0 8px rgba(255,199,45,.75),0 0 16px rgba(255,199,45,.35);overflow-wrap:anywhere;background:linear-gradient(135deg,rgba(255,204,70,.14),rgba(255,255,255,.05));border:1px solid rgba(255,210,95,.45);border-radius:12px;box-shadow:0 0 14px rgba(255,190,45,.2)}
 .welcome-message.adm-welcome{color:#ffd700;text-shadow:0 0 4px #fff2a8,0 0 10px #ffc400,0 0 18px rgba(255,184,0,.95);}
 .welcome-message.adm-welcome::before{content:'♛';display:inline-block;margin-right:5px;color:#ffd700;font-size:17px;vertical-align:-1px;text-shadow:0 0 5px #fff0a0,0 0 12px #ffbf00}
 .welcome-message[hidden]{display:none}
@@ -1078,5 +1078,5 @@ window.supabaseReady.then(async () => {
 .personal-name-form{display:flex;gap:9px;align-items:stretch}
 .personal-name-form input{flex:1;min-width:0}.personal-name-form input[readonly]{border-color:rgba(255,207,50,.55);opacity:.9}.personal-name-form button:disabled{opacity:.8;background:#263a50;color:#ffe08a;border-color:#52677f}
 .personal-name-form button{white-space:nowrap}
-@media(max-width:520px){.personal-name-form{flex-direction:column}.personal-name-form button{width:100%}.welcome-message{font-size:10px;max-width:100px}}
+@media(max-width:520px){.personal-name-form{flex-direction:column}.personal-name-form button{width:100%}.welcome-message{font-size:15px;max-width:180px;padding:6px 10px}}
 </style>
