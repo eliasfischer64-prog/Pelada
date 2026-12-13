@@ -281,8 +281,18 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
   const adminNames = ['Marcos Vinicius','Lins Fischer','Carlos Daniel','Anderson Silva','Artur Vitor','Elieser Henrique','João Tenório'];
   const normalizeName = value => String(value || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().replace(/\\s+/g, ' ').trim();
   const adminNameKeys = new Set(adminNames.map(normalizeName));
-  const renderWelcome = name => {
-    welcome.textContent = name ? 'Seja bem-vindo, ' + name : '';
+  const renderWelcome = (name, category = 'Grupo') => {
+    welcome.replaceChildren();
+    if (name) {
+      welcome.append(document.createTextNode('Seja bem-vindo, '));
+      const nameSpan = document.createElement('span');
+      nameSpan.className = 'welcome-name';
+      nameSpan.textContent = name;
+      if (!adminNameKeys.has(normalizeName(name))) {
+        nameSpan.classList.add(category === 'Convidado' ? 'welcome-guest' : 'welcome-zap');
+      }
+      welcome.append(nameSpan);
+    }
     welcome.classList.toggle('adm-welcome', !!name && adminNameKeys.has(normalizeName(name)));
     welcome.hidden = !name;
   };
@@ -296,7 +306,7 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
     input.readOnly = true;
     button.disabled = true;
     button.textContent = 'NOME REGISTRADO';
-    renderWelcome(name);
+    renderWelcome(name, category);
     const form = input.closest('.personal-name-form');
     const label = document.querySelector('label[for="visitorName"]');
     if (form) form.hidden = true;
@@ -775,7 +785,7 @@ window.supabaseReady.then(async () => {
           <div class="left">
             <div class="num ${player.player?.entry_category === 'ADM' || isAdm(player.player?.name) ? 'adm-position-num' : ''}">${index + 1}</div>
             <div>
-              <span class="name ${isAdm(player.player?.name) ? 'adm-name' : player.player?.entry_category === 'Convidado' || player.is_guest ? 'guest-name' : 'zap-name'}">${escapeHtml(displayPlayerName(player.player?.name))}</span>
+              <span class="name ${isAdm(player.player?.name) ? 'adm-name' : ''}">${escapeHtml(displayPlayerName(player.player?.name))}</span>
               ${player.player?.entry_category === 'ADM' || isAdm(player.player?.name) ? '<span class="adm-crown" title="Administrador" aria-label="Administrador">♛</span><span class="adm-tag">ADM</span>' : player.is_guest || player.player?.entry_category === 'Convidado' ? '<span class="queue-category-tag guest-tag">CON</span>' : '<span class="queue-category-tag group-tag">ZAP</span>'}
               ${showKeeperTag ? '<span class="tag">🧤 GOLEIRO</span>' : ''}
               <div class="muted">${new Intl.DateTimeFormat('pt-BR', {timeZone:'America/Fortaleza', day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'}).format(new Date(player.arrived_at))} • entrada na lista</div>
@@ -1085,6 +1095,7 @@ window.supabaseReady.then(async () => {
 <style>
 .brand-emblem-wrap{display:flex;flex-direction:column;align-items:center;gap:6px;flex:0 0 auto}
 .welcome-message{width:max-content;max-width:240px;padding:7px 12px;text-align:center;color:#ffe08a;font-size:18px;font-weight:1000;line-height:1.25;letter-spacing:.25px;text-shadow:0 0 8px rgba(255,199,45,.75),0 0 16px rgba(255,199,45,.35);overflow-wrap:anywhere;background:linear-gradient(135deg,rgba(255,204,70,.14),rgba(255,255,255,.05));border:1px solid rgba(255,210,95,.45);border-radius:12px;box-shadow:0 0 14px rgba(255,190,45,.2)}
+.welcome-name.welcome-zap{color:#39e879;text-shadow:0 0 8px rgba(57,232,121,.55)}.welcome-name.welcome-guest{color:#fff;text-shadow:0 0 8px rgba(255,255,255,.45)}
 .welcome-message.adm-welcome{color:#ffd700;text-shadow:0 0 4px #fff2a8,0 0 10px #ffc400,0 0 18px rgba(255,184,0,.95);}
 .welcome-message.adm-welcome::before{content:'♛';display:inline-block;margin-right:5px;color:#ffd700;font-size:17px;vertical-align:-1px;text-shadow:0 0 5px #fff0a0,0 0 12px #ffbf00}
 .welcome-message[hidden]{display:none}
