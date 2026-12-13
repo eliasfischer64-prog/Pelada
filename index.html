@@ -634,7 +634,7 @@ window.supabaseReady.then(async () => {
       const renderPlayer = (player, index, showKeeperTag = false) => `
         <div class="person">
           <div class="left">
-            <div class="num">${index + 1}</div>
+            <div class="num ${player.player?.entry_category === 'ADM' || isAdm(player.player?.name) ? 'adm-position-num' : ''}">${index + 1}</div>
             <div>
               <span class="name ${isAdm(player.player?.name) ? 'adm-name' : ''}">${escapeHtml(displayPlayerName(player.player?.name))}</span>
               ${player.player?.entry_category === 'ADM' || isAdm(player.player?.name) ? '<span class="adm-crown" title="Administrador" aria-label="Administrador">♛</span><span class="adm-tag">ADM</span>' : player.is_guest || player.player?.entry_category === 'Convidado' ? '<span class="adm-tag guest-tag">CONVIDADO</span>' : `<span class="player-initials" style="color:hsl(${Math.round(index * 360 / Math.max(players.length, 1))} 92% 70%)" title="Identificação do jogador">${escapeHtml((displayPlayerName(player.player?.name).trim().split(/\s+/)[0] || '').replace(/[^\p{L}]/gu,'').slice(0,3))}</span>`}
@@ -898,4 +898,27 @@ window.supabaseReady.then(async () => {
 /* Texto da opção ADM em preto, mantendo o efeito dourado do painel. */
 #entryCategory.category-adm{color:#000!important;text-shadow:none!important}
 #entryCategory option[value="ADM"]{color:#000;background:#fff}
+</style>
+
+
+<style>
+/* Posição dos ADMs: número com brilho de diamante permanente, em qualquer lugar da fila. */
+.num.adm-position-num{
+  color:#f4fdff;
+  background:linear-gradient(145deg,#dffcff 0%,#68d9f5 22%,#ffffff 42%,#42a9dc 62%,#e8ffff 82%,#58c7ee 100%);
+  background-size:220% 220%;
+  border:1px solid #baf5ff;
+  box-shadow:0 0 5px #fff,0 0 12px rgba(88,220,255,.95),0 0 22px rgba(42,169,220,.75),inset 0 0 7px rgba(255,255,255,.95);
+  text-shadow:0 0 5px #fff,0 0 9px #5de5ff;
+  animation:admPositionDiamond 2.1s linear infinite,admPositionPulse 1.25s ease-in-out infinite alternate;
+}
+@keyframes admPositionDiamond{
+  0%{background-position:0% 50%;filter:brightness(.95)}
+  50%{background-position:100% 50%;filter:brightness(1.45)}
+  100%{background-position:0% 50%;filter:brightness(1)}
+}
+@keyframes admPositionPulse{
+  from{box-shadow:0 0 5px #fff,0 0 10px rgba(88,220,255,.75),0 0 17px rgba(42,169,220,.55),inset 0 0 5px rgba(255,255,255,.8)}
+  to{box-shadow:0 0 8px #fff,0 0 16px rgba(88,220,255,1),0 0 27px rgba(42,169,220,.9),inset 0 0 9px #fff}
+}
 </style>
