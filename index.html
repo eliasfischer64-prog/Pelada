@@ -4,6 +4,9 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pelada Online 2027 | Lista automática</title>
 <meta name="theme-color" content="#07182f">
+<link rel="preconnect" href="https://hsrzvjwygzoleylunihi.supabase.co" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://unpkg.com" crossorigin>
 <link rel="icon" type="image/svg+xml" href="/icon.svg">
 <link rel="manifest" href="/manifest.webmanifest">
 <script>
@@ -47,7 +50,7 @@ window.supabaseReady = new Promise((resolve, reject) => {
   tryNext();
 });
 </script>
-<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+
 <style>
 :root{--bg:#08111f;--panel:#111f32;--line:#263850;--muted:#9db0c8;--white:#f4f7fb;--green:#39d98a;--red:#ff7070;--gold:#ffc857}
 *{box-sizing:border-box}body{margin:0;background:linear-gradient(90deg,rgba(3,9,18,.52),rgba(3,9,18,.68)),linear-gradient(180deg,#0b1b31,#06101e) center center/cover fixed no-repeat;color:var(--white);font:15px system-ui,Arial,sans-serif;min-height:100vh}
@@ -201,11 +204,18 @@ body{background-image:linear-gradient(180deg,rgba(2,8,20,.38),rgba(2,8,18,.72)),
 @keyframes entryPanelWhite{0%,100%{filter:brightness(.96);box-shadow:0 0 10px #fff,0 0 22px rgba(255,255,255,.5),inset 0 0 18px rgba(0,0,0,.1)}50%{filter:brightness(1.12);box-shadow:0 0 18px #fff,0 0 38px rgba(255,255,255,.92),inset 0 0 28px rgba(0,0,0,.17)}}
 @media(prefers-reduced-motion:reduce){.entry-grid .player-panel,#entryCategory{animation:none!important}}
 
+
+/* Reduz custo de pintura em celulares e pausa animações fora da tela. */
+@media(max-width:600px){
+  .card,.panel{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(7,16,29,.97)}
+}
+body.page-hidden *{animation-play-state:paused!important;transition:none!important}
+
 </style>
 </head>
 <body><main class="site-shell">
 <header class="hero-head">
-  <div class="brand-lockup"><div class="brand-mark"><img src="/icon.svg" alt="Escudo Pelada Online 2027 com bola e coroa"></div><div><div class="brand-kicker">JUNTOS PELO ESPORTE</div><h1>PELADA <span>ONLINE</span></h1><div class="sub">Lista automática • ordem de chegada</div></div></div>
+  <div class="brand-lockup"><div class="brand-mark"><img src="/icon.svg" alt="Escudo Pelada Online 2027 com bola e coroa" width="48" height="48" decoding="async" fetchpriority="high"></div><div><div class="brand-kicker">JUNTOS PELO ESPORTE</div><h1>PELADA <span>ONLINE</span></h1><div class="sub">Lista automática • ordem de chegada</div></div></div>
   <div class="hero-slogan">Amizade, Respeito<br><strong>e Futebol!</strong></div>
   <div class="clock"><div id="weekday" style="font-size:18px;text-transform:capitalize">Carregando dia da semana...</div><div id="clock">--/--/---- --:--:--</div><div class="sub">Horário de Natal – RN</div><div class="daily-verse" aria-live="polite"><div class="verse-label">✝ VERSÍCULO DO MOMENTO</div><div id="verseText">“O Senhor é meu pastor e nada me faltará.”</div><div id="verseRef" class="verse-ref">Salmos 23:1</div></div></div>
 </header>
@@ -265,7 +275,7 @@ window.supabaseReady.then(async () => {
     $('weekday').textContent = new Intl.DateTimeFormat('pt-BR', {timeZone:'America/Fortaleza', weekday:'long'}).format(now);
     $('clock').textContent = new Intl.DateTimeFormat('pt-BR', {timeZone:'America/Fortaleza', day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit', second:'2-digit'}).format(now);
   }
-  setInterval(updateClock, 1000);
+  setInterval(() => { if (!document.hidden) updateClock(); }, 1000);
   updateClock();
 
   function fortalezaParts(date = new Date()) {
@@ -303,7 +313,7 @@ window.supabaseReady.then(async () => {
       ? 'A lista encerra domingo às 10:00. A limpeza automática acontece às 11:00 e a reabertura será segunda-feira às 12:00.'
       : 'Lista fechada para manutenção. Reabertura automática segunda-feira às 12:00.';
   }
-  setInterval(updateCountdown, 1000);
+  setInterval(() => { if (!document.hidden) updateCountdown(); }, 1000);
   updateCountdown();
 
   // Versículos bíblicos alternados automaticamente a cada 30 segundos.
@@ -337,7 +347,11 @@ window.supabaseReady.then(async () => {
     verseIndex = (verseIndex + 1) % bibleVerses.length;
   }
   showVerse();
-  setInterval(showVerse, 15000);
+  setInterval(() => { if (!document.hidden) showVerse(); }, 15000);
+  document.addEventListener('visibilitychange', () => {
+    document.body.classList.toggle('page-hidden', document.hidden);
+    if (!document.hidden) { updateClock(); updateCountdown(); }
+  });
 
   // Formata automaticamente cada palavra com inicial maiúscula nos campos de nome.
   function capitalizeNameWords(value) {
@@ -813,12 +827,38 @@ window.supabaseReady.then(async () => {
 
   $('refreshBtn').addEventListener('click', loadQueue);
 
-  $('pdfBtn').addEventListener('click', () => {
+  let pdfLibraryPromise;
+  function loadPdfLibrary() {
+    if (window.jspdf?.jsPDF) return Promise.resolve();
+    if (pdfLibraryPromise) return pdfLibraryPromise;
+    pdfLibraryPromise = new Promise((resolve, reject) => {
+      const sources = [
+        'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js',
+        'https://unpkg.com/jspdf@2.5.1/dist/jspdf.umd.min.js'
+      ];
+      let index = 0;
+      const loadNext = () => {
+        if (window.jspdf?.jsPDF) return resolve();
+        if (index >= sources.length) return reject(new Error('Não foi possível carregar o gerador de PDF.'));
+        const script = document.createElement('script');
+        script.src = sources[index++];
+        script.async = true;
+        script.onload = () => window.jspdf?.jsPDF ? resolve() : loadNext();
+        script.onerror = loadNext;
+        document.head.appendChild(script);
+      };
+      loadNext();
+    }).catch(error => { pdfLibraryPromise = null; throw error; });
+    return pdfLibraryPromise;
+  }
+
+  $('pdfBtn').addEventListener('click', async () => {
+    const button = $('pdfBtn');
+    button.disabled = true;
+    const originalText = button.textContent;
+    button.textContent = 'Preparando PDF...';
     try {
-      if (!window.jspdf?.jsPDF) {
-        alert('O gerador de PDF não carregou. Abra o Pelada Online no Google Chrome com internet ativa e tente novamente.');
-        return;
-      }
+      await loadPdfLibrary();
       const {jsPDF} = window.jspdf;
       const doc = new jsPDF();
       doc.setFont('helvetica', 'bold');
@@ -846,8 +886,11 @@ window.supabaseReady.then(async () => {
       }
       doc.save('lista-pelada-atualizada.pdf');
     } catch (error) {
-      alert('Não foi possível gerar o PDF neste navegador. Abra o site no Google Chrome e tente novamente.');
+      alert(error.message || 'Não foi possível gerar o PDF neste navegador. Tente novamente.');
       console.error('Erro ao gerar PDF:', error);
+    } finally {
+      button.disabled = false;
+      button.textContent = originalText;
     }
   });
 
@@ -856,7 +899,7 @@ window.supabaseReady.then(async () => {
     .subscribe();
 
   await Promise.all([loadQueue(), loadStatus(), loadPlayerNameCatalog()]);
-  setInterval(loadStatus, 30000);
+  setInterval(() => { if (!document.hidden) loadStatus(); }, 30000);
 }).catch(error => {
   const notice = document.getElementById('statusNotice');
   if (notice) {
