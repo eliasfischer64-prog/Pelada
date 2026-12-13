@@ -601,8 +601,9 @@ window.supabaseReady.then(async () => {
       const selectedRemoveId = removeSelect.value;
       removeSelect.innerHTML = '<option value="">Selecione um nome cadastrado...</option>' + players.map(player => {
         const playerName = displayPlayerName(player.player?.name);
-        const suffix = player.is_goalkeeper ? ' — GOLEIRO' : player.player?.entry_category === 'ADM' || isAdm(playerName) ? ' — ADM' : player.is_guest || player.player?.entry_category === 'Convidado' ? ' — CONVIDADO' : '';
-        return `<option value="${escapeHtml(player.id)}">${escapeHtml(playerName + suffix)}</option>`;
+        const isAdminPlayer = player.player?.entry_category === 'ADM' || isAdm(playerName);
+        const suffix = player.is_goalkeeper ? ' — GOLEIRO' : isAdminPlayer ? ' — ADM (retirada pelo próprio ADM)' : player.is_guest || player.player?.entry_category === 'Convidado' ? ' — CONVIDADO' : '';
+        return `<option value="${escapeHtml(player.id)}" data-name="${escapeHtml(playerName)}" ${isAdminPlayer ? 'disabled' : ''}>${escapeHtml(playerName + suffix)}</option>`;
       }).join('');
       if (players.some(player => String(player.id) === selectedRemoveId)) removeSelect.value = selectedRemoveId;
       $('removeQueueBtn').disabled = !removeSelect.value;
@@ -746,11 +747,19 @@ window.supabaseReady.then(async () => {
     $('removeQueueResult').className = 'adm-result';
     $('removeQueueResult').textContent = 'Retirando nome da fila...';
     try {
-      const {data, error} = await db.from('pelada_queue').delete().eq('id', selectedId).select('id');
-      if (error) throw error;
-      if (!data || !data.length) throw new Error('O banco não autorizou a remoção. Verifique as permissões de exclusão da tabela pelada_queue.');
+      const selectedOption = $('removeQueueSelect').selectedOptions[0];
+      const targetName = selectedOption?.dataset.name || '';
+      if (!targetName) throw new Error('Selecione um jogador válido.');
+      const response = await fetch(`${SUPABASE_URL}/functions/v1/pelada-adm-entry`, {
+        method: 'POST',
+        headers: {'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`},
+        body: JSON.stringify({action:'public-remove-entry',server_id:'servidor-01',name:targetName})
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload.error || 'Não foi possível retirar o nome da fila.');
       $('removeQueueResult').className = 'adm-result success';
-      $('removeQueueResult').textContent = '✓ Nome retirado da fila.';
+      $('removeQueueResult').textContent = `✓ ${payload.name || targetName} retirado da fila.`;
+      $('removeQueueSelect').value = '';
       await Promise.all([loadQueue(), loadStatus()]);
     } catch (error) {
       $('removeQueueResult').className = 'adm-result error';
