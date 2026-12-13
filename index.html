@@ -2,7 +2,8 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#07182f"><link rel="icon" type="image/svg+xml" href="/icon.svg"><link rel="manifest" href="/manifest.webmanifest">
-<link rel="preload" as="image" href="fundo_pelada_4k.jpg" fetchpriority="high">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://unpkg.com" crossorigin>
 <title>Pelada Online | Lista automática</title>
 <script>
 /* Carrega a biblioteca UMD do Supabase com alternativas e timeout. */
@@ -45,8 +46,6 @@ window.supabaseReady = new Promise((resolve, reject) => {
   tryNext();
 });
 </script>
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="preconnect" href="https://unpkg.com" crossorigin>
 <script>
 /* Baixa o gerador de PDF somente quando um ADM autorizado solicita a exportação. */
 window.loadJsPdf = function () {
@@ -100,6 +99,7 @@ input,select,button{font:inherit;border-radius:10px;padding:12px;border:1px soli
 @keyframes podiumBronzePulse{0%,100%{filter:brightness(.85);background-position:0% 50%}50%{filter:brightness(1.55);background-position:100% 50%}}
 @media(prefers-reduced-motion:reduce){.num.podium-gold,.num.podium-silver,.num.podium-bronze{animation:none;background-position:50% 50%}}.name{font-weight:700;overflow-wrap:anywhere}.name.adm-name{background:linear-gradient(110deg,#7b8794 0%,#f8fbff 16%,#aeb8c5 30%,#ffffff 43%,#7d8794 58%,#f4f7fb 72%,#9da8b5 88%,#ffffff 100%);background-size:220% 100%;background-position:0% 50%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:0 0 9px rgba(225,235,248,.22);animation:admChromeShine 3.2s linear infinite}.adm-tag{display:inline-block;font-size:11px;font-weight:900;letter-spacing:.5px;padding:4px 8px;border-radius:99px;background:rgba(255,200,87,.14);border:1px solid rgba(255,200,87,.65);color:var(--gold);margin-left:7px}.tag{font-size:11px;padding:4px 8px;border-radius:99px;background:#164b3a;color:#9bf2c6;margin-left:7px}.remove{background:#39212a;border-color:#6b3543;color:#ffb1b1;padding:8px 10px;font-size:12px}logitem{padding:10px 12px;border-bottom:1px solid var(--line);font-size:13px}.logitem:last-child{border-bottom:0}.empty{text-align:center;padding:28px;color:var(--muted)}.actions{display:flex;gap:10px;flex-wrap:wrap}.secondary{background:#1a2c43;color:#e8f1fc;border-color:#36506e}.foot{color:var(--muted);font-size:12px;text-align:center;margin-top:22px}
 @media(max-width:650px){body{background-attachment:scroll}.cards{grid-template-columns:repeat(3,1fr)}.card{padding:12px}.metric{font-size:22px}.form,.adm-check-form{grid-template-columns:1fr}.clock{text-align:left}}
+@media(max-width:650px){.card,.panel{-webkit-backdrop-filter:none;backdrop-filter:none}}
 
 /* Visual moderno: brilho suave, profundidade e microinterações */
 :root{--gold-glow:rgba(255,200,87,.22);--green-glow:rgba(57,217,138,.18)}
@@ -1341,7 +1341,9 @@ window.supabaseReady.then(async () => {
     })
     .subscribe();
 
-  await Promise.all([loadQueue(false), loadStatus(), loadPlayerNameCatalog()]);
+  // Prioriza a fila e o status; sugestões de nomes carregam depois, sem atrasar a abertura.
+  await Promise.all([loadQueue(false), loadStatus()]);
+  loadPlayerNameCatalog();
   setInterval(loadStatus, 30000);
 }).catch(error => {
   const notice = document.getElementById('statusNotice');
