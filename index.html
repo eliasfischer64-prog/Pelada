@@ -1295,27 +1295,38 @@ window.supabaseReady.then(async () => {
   $('copyQueueBtn').addEventListener('click', async () => {
     const button = $('copyQueueBtn');
     const originalText = button.textContent;
-    if (!players.length) { alert('A fila está vazia no momento.'); return; }
-    const rows = players.map((item, index) => {
-      const name = displayPlayerName(item.player?.name || 'Nome não disponível');
-      const tags = [isAdm(item.player?.name) ? 'ADM' : (item.is_guest ? 'CONVIDADO' : 'GRUPO'), item.is_goalkeeper ? 'GOLEIRO' : ''].filter(Boolean).join(' • ');
-      return (index + 1) + '. ' + name + ' — ' + tags;
-    });
-    const copiedText = ['PELADA ONLINE — FILA ATUAL', 'Total: ' + players.length + ' participante(s)', '', ...rows].join('\n');
+    const fieldPlayers = players.filter(item => !item.is_goalkeeper);
+    const goalkeepers = players.filter(item => item.is_goalkeeper);
+    const orderedPlayers = [...fieldPlayers, ...goalkeepers];
+    const names = orderedPlayers
+      .map(item => displayPlayerName(item.player?.name || '').trim())
+      .filter(Boolean);
+    if (!names.length) { alert('A fila está vazia no momento.'); return; }
+    const copiedText = names.join('\n');
     button.disabled = true;
     try {
-      if (navigator.clipboard?.writeText && window.isSecureContext) await navigator.clipboard.writeText(copiedText);
-      else {
+      if (navigator.clipboard?.writeText && window.isSecureContext) {
+        await navigator.clipboard.writeText(copiedText);
+      } else {
         const temporary = document.createElement('textarea');
-        temporary.value = copiedText; temporary.setAttribute('readonly', ''); temporary.style.position = 'fixed'; temporary.style.opacity = '0';
-        document.body.appendChild(temporary); temporary.select();
-        const copied = document.execCommand('copy'); temporary.remove();
+        temporary.value = copiedText;
+        temporary.setAttribute('readonly', '');
+        temporary.style.position = 'fixed';
+        temporary.style.opacity = '0';
+        document.body.appendChild(temporary);
+        temporary.select();
+        const copied = document.execCommand('copy');
+        temporary.remove();
         if (!copied) throw new Error('Não foi possível acessar a área de transferência.');
       }
-      button.textContent = '✓ FILA COPIADA';
+      button.textContent = '✓ NOMES COPIADOS';
       setTimeout(() => { button.textContent = originalText; }, 2200);
-    } catch (error) { alert('Não foi possível copiar a fila. Tente novamente.'); console.error('Erro ao copiar fila:', error); }
-    finally { button.disabled = false; }
+    } catch (error) {
+      alert('Não foi possível copiar os nomes. Tente novamente.');
+      console.error('Erro ao copiar fila:', error);
+    } finally {
+      button.disabled = false;
+    }
   });
 
   // Sincronização em tempo real: qualquer entrada/retirada na fila é refletida
