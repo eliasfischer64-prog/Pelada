@@ -1,0 +1,1380 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#07182f"><link rel="icon" type="image/svg+xml" href="/icon.svg"><link rel="manifest" href="/manifest.webmanifest">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://unpkg.com" crossorigin>
+<title>Pelada Online | Lista automática</title>
+<script>
+/* Carrega a biblioteca UMD do Supabase com alternativas e timeout. */
+window.supabaseReady = new Promise((resolve, reject) => {
+  if (window.supabase?.createClient) return resolve();
+  const sources = [
+    "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js",
+    "https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"
+  ];
+  let index = 0;
+  let finished = false;
+  const timeout = setTimeout(() => {
+    if (!finished) {
+      finished = true;
+      reject(new Error("Tempo esgotado ao carregar a biblioteca do Supabase. Abra o arquivo no Google Chrome com internet ativa."));
+    }
+  }, 15000);
+  const tryNext = () => {
+    if (window.supabase?.createClient) {
+      if (finished) return;
+      finished = true;
+      clearTimeout(timeout);
+      resolve();
+      return;
+    }
+    if (index >= sources.length) {
+      if (finished) return;
+      finished = true;
+      clearTimeout(timeout);
+      reject(new Error("Não foi possível carregar a biblioteca do Supabase. Verifique a internet ou abra o HTML no Google Chrome."));
+      return;
+    }
+    const script = document.createElement("script");
+    script.src = sources[index++];
+    script.async = true;
+    script.onload = () => window.supabase?.createClient ? tryNext() : tryNext();
+    script.onerror = tryNext;
+    document.head.appendChild(script);
+  };
+  tryNext();
+});
+</script>
+
+<style>
+:root{--bg:#08111f;--panel:#111f32;--line:#263850;--muted:#9db0c8;--white:#f4f7fb;--green:#39d98a;--red:#ff7070;--gold:#ffc857}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(90deg,rgba(3,9,18,.52),rgba(3,9,18,.68)),url("fundo_pelada_4k.jpg") center center/cover scroll no-repeat;color:var(--white);font:15px system-ui,Arial,sans-serif;min-height:100vh}
+main{max-width:900px;margin:auto;padding:24px 16px 50px}.head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:48px;height:48px;border-radius:14px;background:var(--green);color:#062015;display:grid;place-items:center;font-size:25px;font-weight:900}
+h1{font-size:24px;margin:0}.sub{color:var(--muted);font-size:13px}
+.brand-title{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.header-bell{display:inline-grid;place-items:center;width:38px;height:38px;padding:0;border:1px solid rgba(255,207,50,.75);border-radius:11px;background:linear-gradient(145deg,rgba(255,211,63,.22),rgba(5,18,35,.92));color:#ffd34a;font-size:20px;line-height:1;box-shadow:0 0 12px rgba(255,194,39,.25);vertical-align:middle}.header-bell:hover{filter:brightness(1.25);transform:translateY(-2px)}.header-bell:focus-visible{outline:2px solid #fff;outline-offset:3px}.clock{text-align:right;color:var(--green);font-weight:700}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}.card,.panel{background:rgba(7,16,29,.88);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:16px;padding:17px}.metric{font-size:26px;font-weight:800}.muted{color:var(--muted);font-size:13px}
+.panel{margin:14px 0}.panel h2{font-size:17px;margin:0 0 14px}.form{display:grid;grid-template-columns:1fr 180px auto;gap:10px}.adm-check-form{display:grid;grid-template-columns:1fr 180px auto;gap:10px}.adm-name-wrap{position:relative;min-width:0}.adm-name-wrap input{width:100%;padding-right:42px}.adm-code-wrap{position:relative;grid-column:1/-1;min-width:0}.adm-code-wrap input{width:100%;padding-right:48px}.adm-code-status{position:absolute;right:13px;top:50%;transform:translateY(-50%);font-size:25px;line-height:1;font-weight:900;display:none;pointer-events:none}.adm-code-status.valid{display:block;color:#35d07f;text-shadow:0 0 10px rgba(53,208,127,.45)}.adm-code-status.invalid{display:block;color:#ff4d5e;text-shadow:0 0 10px rgba(255,77,94,.4)}.adm-code-status.checking{display:block;color:#ffd34a;font-size:17px}.adm-name-valid{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:#35d07f;font-size:22px;font-weight:900;display:none;pointer-events:none}.adm-name-valid.show{display:block}.adm-name-invalid{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:#ff4d5e;font-size:22px;font-weight:900;display:none;pointer-events:none}.adm-name-invalid.show{display:block}.adm-result{min-height:22px;margin-top:10px;font-weight:700}.adm-result.success{color:var(--gold)}.adm-result.error{color:#ffaaaa}
+.player-register-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}.player-register-row button{background:#1a2c43;color:#e8f1fc;border-color:#36506e}.player-register-result{font-size:13px;font-weight:700;color:#8af0ba}.player-register-result.error{color:#ffaaaa}
+input,select,button{font:inherit;border-radius:10px;padding:12px;border:1px solid var(--line)}input,select{background:#0a1727;color:white;min-width:0}button{cursor:pointer;font-weight:700;background:var(--green);border-color:var(--green);color:#062015}button:disabled{opacity:.45;cursor:not-allowed}
+.notice{padding:12px 14px;border-radius:12px;margin:12px 0;font-weight:650}
+
+.warn{background:#392b12;color:#ffda83;border:1px solid #72551d}.good{background:#103526;color:#8af0ba;border:1px solid #246344}.closed{background:#3b2027;color:#ffaaaa;border:1px solid #713843}
+.countdown-panel{margin:0 0 18px;padding:18px;text-align:center;border:1px solid rgba(57,217,138,.55);background:linear-gradient(145deg,rgba(8,24,43,.95),rgba(5,14,27,.94));box-shadow:0 0 22px rgba(57,217,138,.08)}.countdown-headline{font-size:clamp(20px,4vw,28px);font-weight:1000;letter-spacing:.5px;color:#8af0ba;text-shadow:0 0 16px rgba(57,217,138,.18)}.countdown-label{margin-top:10px;color:#8af0ba;font-size:12px;font-weight:900;letter-spacing:1px}.countdown-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:12px}.countdown-grid>div{padding:11px 4px;border-radius:12px;background:rgba(3,12,24,.82);border:1px solid rgba(57,217,138,.35)}.countdown-grid strong{display:block;font-size:clamp(23px,5vw,34px);font-variant-numeric:tabular-nums;color:#8af0ba;text-shadow:0 0 12px rgba(57,217,138,.2)}.countdown-grid span{display:block;margin-top:3px;font-size:10px;letter-spacing:.8px;color:#8af0ba;font-weight:900}.countdown-foot{margin-top:11px;color:#8af0ba;font-size:12px;white-space:pre-line;line-height:1.7}.full-lock{display:inline-block;margin-left:7px;color:#ffcf70;font-size:16px;vertical-align:middle;text-shadow:0 0 9px rgba(255,207,112,.4)}
+
+.list{display:flex;flex-direction:column;gap:8px}.person{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#0b192a}.left{display:flex;align-items:center;gap:12px;min-width:0}.num{width:30px;height:30px;border-radius:9px;background:#1b3049;display:grid;place-items:center;color:#c4d5e8;font-weight:800}
+.num.podium-gold{background:linear-gradient(120deg,#704900,#ffd700 28%,#fff3a0 48%,#c58a00 68%,#fff0a6 86%,#805400);background-size:220% 100%;color:#3d2600;text-shadow:0 0 5px #fff1a8,0 0 12px #ffc400;box-shadow:0 0 7px #ffd700,0 0 16px rgba(255,215,0,.75);border:1px solid #ffe66d;animation:podiumGoldPulse 1s ease-in-out infinite}
+.num.podium-silver{background:linear-gradient(120deg,#68717d,#f5f8ff 28%,#fff 48%,#aeb8c5 68%,#fff 86%,#657080);background-size:220% 100%;color:#26313d;text-shadow:0 0 5px #fff,0 0 12px #dce8f8;box-shadow:0 0 7px #e5edf7,0 0 16px rgba(220,232,248,.7);border:1px solid #fff;animation:podiumSilverPulse 1.1s ease-in-out infinite}
+
+/* Diamante azul pulsante para a posição dos ADMs. */
+.num.adm-diamond{position:relative;isolation:isolate;border:1px solid #8cecff;background:linear-gradient(135deg,#063b72 0%,#087fd0 22%,#d8fbff 42%,#168ee8 56%,#063b72 78%,#65dfff 100%);background-size:220% 220%;color:#fff;text-shadow:0 0 4px #fff,0 0 10px #36caff;box-shadow:0 0 7px #21bfff,0 0 17px rgba(0,174,255,.9),inset 0 0 8px rgba(255,255,255,.8);animation:admDiamondPulse 1s ease-in-out infinite}
+.num.adm-diamond::after{content:"";position:absolute;inset:-4px;border:1px solid rgba(100,220,255,.9);border-radius:8px;transform:rotate(45deg) scale(.78);z-index:-1;box-shadow:0 0 8px #27caff,inset 0 0 7px rgba(75,205,255,.6);pointer-events:none}
+@keyframes admDiamondPulse{0%,100%{filter:brightness(.82);background-position:0% 50%;box-shadow:0 0 5px #21bfff,0 0 10px rgba(0,174,255,.65)}50%{filter:brightness(1.65);background-position:100% 50%;box-shadow:0 0 10px #a6f2ff,0 0 23px #08aaff,0 0 32px rgba(0,174,255,.8)}}
+@media(prefers-reduced-motion:reduce){.num.adm-diamond{animation:none;background-position:50% 50%}}
+
+/* Quatro últimas posições da fila em vermelho luminoso e pulsante. */
+.num.last-four-red{border:1px solid #ff8a8a;background:linear-gradient(125deg,#650b16 0%,#e51c35 25%,#ffd0d5 46%,#ff263f 60%,#7d0718 82%,#ff7a89 100%);background-size:220% 220%;color:#fff;text-shadow:0 0 4px #fff,0 0 10px #ff5268;box-shadow:0 0 7px #ff263f,0 0 17px rgba(255,25,55,.9),inset 0 0 8px rgba(255,255,255,.65);animation:lastFourRedPulse .95s ease-in-out infinite}
+@keyframes lastFourRedPulse{0%,100%{filter:brightness(.82);background-position:0% 50%;box-shadow:0 0 5px #ff263f,0 0 10px rgba(255,25,55,.65)}50%{filter:brightness(1.65);background-position:100% 50%;box-shadow:0 0 10px #ffd0d5,0 0 23px #ff263f,0 0 32px rgba(255,25,55,.8)}}
+@media(prefers-reduced-motion:reduce){.num.last-four-red{animation:none;background-position:50% 50%}}
+.num.podium-bronze{background:linear-gradient(120deg,#713b18,#d98a4a 28%,#ffe0b8 48%,#a85b2b 68%,#f4c08d 86%,#713b18);background-size:220% 100%;color:#3b1b08;text-shadow:0 0 5px #ffe0b8,0 0 12px #d8894a;box-shadow:0 0 7px #cd7f32,0 0 16px rgba(205,127,50,.72);border:1px solid #f4c08d;animation:podiumBronzePulse 1.2s ease-in-out infinite}
+@keyframes podiumGoldPulse{0%,100%{filter:brightness(.85);background-position:0% 50%}50%{filter:brightness(1.65);background-position:100% 50%}}
+@keyframes podiumSilverPulse{0%,100%{filter:brightness(.85);background-position:0% 50%}50%{filter:brightness(1.55);background-position:100% 50%}}
+@keyframes podiumBronzePulse{0%,100%{filter:brightness(.85);background-position:0% 50%}50%{filter:brightness(1.55);background-position:100% 50%}}
+@media(prefers-reduced-motion:reduce){.num.podium-gold,.num.podium-silver,.num.podium-bronze{animation:none;background-position:50% 50%}}.name{font-weight:700;overflow-wrap:anywhere}.name.adm-name{background:linear-gradient(110deg,#7b8794 0%,#f8fbff 16%,#aeb8c5 30%,#ffffff 43%,#7d8794 58%,#f4f7fb 72%,#9da8b5 88%,#ffffff 100%);background-size:220% 100%;background-position:0% 50%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:0 0 9px rgba(225,235,248,.22);animation:admChromeShine 3.2s linear infinite}.adm-tag{display:inline-block;font-size:11px;font-weight:900;letter-spacing:.5px;padding:4px 8px;border-radius:99px;background:rgba(255,200,87,.14);border:1px solid rgba(255,200,87,.65);color:var(--gold);margin-left:7px}.tag{font-size:11px;padding:4px 8px;border-radius:99px;background:#164b3a;color:#9bf2c6;margin-left:7px}.remove{background:#39212a;border-color:#6b3543;color:#ffb1b1;padding:8px 10px;font-size:12px}logitem{padding:10px 12px;border-bottom:1px solid var(--line);font-size:13px}.logitem:last-child{border-bottom:0}.empty{text-align:center;padding:28px;color:var(--muted)}.actions{display:flex;gap:10px;flex-wrap:wrap}.secondary{background:#1a2c43;color:#e8f1fc;border-color:#36506e}.foot{color:var(--muted);font-size:12px;text-align:center;margin-top:22px}
+@media(max-width:650px){body{background-attachment:scroll}.cards{grid-template-columns:repeat(3,1fr)}.card{padding:12px}.metric{font-size:22px}.form,.adm-check-form{grid-template-columns:1fr}.clock{text-align:left}}
+@media(max-width:650px){.card,.panel{-webkit-backdrop-filter:none;backdrop-filter:none}}
+
+/* Visual moderno: brilho suave, profundidade e microinterações */
+:root{--gold-glow:rgba(255,200,87,.22);--green-glow:rgba(57,217,138,.18)}
+main{animation:pageEnter .65s ease both}
+.logo{background:linear-gradient(145deg,#73f0b2,#22b875);box-shadow:0 0 0 5px rgba(57,217,138,.09),0 8px 24px rgba(57,217,138,.2);transition:transform .25s,box-shadow .25s}
+.logo:hover{transform:rotate(-7deg) scale(1.06);box-shadow:0 0 0 7px rgba(57,217,138,.12),0 10px 28px rgba(57,217,138,.28)}
+h1{letter-spacing:.7px;text-shadow:0 3px 18px rgba(0,0,0,.35)}
+.clock{padding:10px 14px;border:1px solid rgba(57,217,138,.2);border-radius:14px;background:rgba(7,22,34,.58);box-shadow:inset 0 1px rgba(255,255,255,.04)}
+.cards{gap:14px}
+.card,.panel{background:linear-gradient(145deg,rgba(17,31,50,.94),rgba(7,16,29,.92));border-color:rgba(132,165,204,.2);box-shadow:0 12px 32px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.035);transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+.card:hover,.panel:hover{border-color:rgba(57,217,138,.35);box-shadow:0 16px 38px rgba(0,0,0,.28),0 0 24px rgba(57,217,138,.055),inset 0 1px rgba(255,255,255,.05)}
+.card:hover{transform:translateY(-3px)}
+.metric{background:linear-gradient(90deg,#f5f8ff,#a8f2ce);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 4px 20px rgba(57,217,138,.08)}
+.panel h2{display:flex;align-items:center;gap:8px;letter-spacing:.2px}
+input,select{border-color:rgba(132,165,204,.26);box-shadow:inset 0 1px 4px rgba(0,0,0,.22);transition:border-color .2s,box-shadow .2s,background .2s}
+input:focus,select:focus{outline:none;border-color:var(--green);background:#0c1c2e;box-shadow:0 0 0 3px var(--green-glow),0 0 18px rgba(57,217,138,.08)}
+button{background:linear-gradient(135deg,#5be5a0,#25bd78);box-shadow:0 6px 18px rgba(37,189,120,.16);transition:transform .18s ease,filter .18s ease,box-shadow .18s ease}
+button:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.07);box-shadow:0 9px 24px rgba(37,189,120,.24)}
+button:active:not(:disabled){transform:translateY(0) scale(.985)}
+button.secondary{background:linear-gradient(135deg,#243c59,#172a42);box-shadow:0 5px 16px rgba(0,0,0,.18)}
+button.secondary:hover:not(:disabled){box-shadow:0 8px 22px rgba(0,0,0,.28);border-color:#6384a9}
+.notice{box-shadow:0 7px 20px rgba(0,0,0,.12)}
+.notice.warn{background:linear-gradient(120deg,rgba(57,43,18,.94),rgba(40,31,18,.92));border-color:rgba(255,200,87,.35)}
+.person{background:linear-gradient(110deg,rgba(13,29,48,.98),rgba(8,22,37,.96));border-color:rgba(132,165,204,.18);box-shadow:0 5px 14px rgba(0,0,0,.12);transition:transform .2s,border-color .2s,background .2s,box-shadow .2s}
+.person:hover{transform:translateX(3px);border-color:rgba(57,217,138,.34);box-shadow:0 8px 20px rgba(0,0,0,.2)}
+.person:has(.adm-tag){border-color:rgba(255,200,87,.32);box-shadow:inset 3px 0 0 rgba(255,200,87,.72),0 5px 16px rgba(0,0,0,.14)}
+.adm-tag{box-shadow:0 0 14px var(--gold-glow);background:linear-gradient(135deg,rgba(255,200,87,.2),rgba(255,200,87,.08))}
+.num{box-shadow:inset 0 1px rgba(255,255,255,.06)}
+.adm-name-valid.show{filter:drop-shadow(0 0 7px rgba(53,208,127,.55));animation:popIn .2s ease}
+.adm-name-invalid.show{filter:drop-shadow(0 0 7px rgba(255,77,94,.42));animation:popIn .2s ease}
+.foot{opacity:.82}
+
+/* Identificação dos jogadores comuns: três primeiras letras em cor exclusiva na fila. */
+.initials-tag{display:inline-flex;align-items:center;justify-content:center;min-width:34px;margin-left:8px;padding:3px 5px;border:1px solid var(--initial-color);border-radius:6px;background:color-mix(in srgb,var(--initial-color) 22%,transparent);color:var(--initial-color);font-size:11px;font-weight:1000;letter-spacing:.7px;line-height:1.25;vertical-align:middle;text-shadow:0 1px 2px rgba(0,0,0,.55)}
+.gru-tag{display:inline-block;margin-left:8px;padding:2px 7px;border:1px solid #2587ff;border-radius:5px;background:#0757b8;color:#fff;font-size:11px;font-weight:1000;letter-spacing:1px;line-height:1.35;vertical-align:middle;text-shadow:0 1px 2px rgba(0,0,0,.65);box-shadow:0 0 8px rgba(37,135,255,.35)}
+  .guest-panel{margin:14px 0;padding:14px;background:#fff;color:#182230;border:1px solid #d7dce3;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+  .guest-entry-panel{margin:22px 0;padding:20px;border:2px solid #fff;background:#fff;color:#182230;box-shadow:0 0 0 1px rgba(255,255,255,.2),0 8px 24px rgba(0,0,0,.2)}
+  .guest-entry-panel .guest-heading{font-size:18px}
+  .guest-entry-panel .guest-heading strong{color:#182230}
+  .guest-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;color:#182230;font-weight:900;letter-spacing:.8px}
+  .guest-heading span{padding:3px 8px;border-radius:6px;background:#f0f2f5;color:#182230;font-size:12px}
+  .guest-form{display:flex;gap:8px;flex-wrap:wrap}
+  .guest-form input,.guest-form select{flex:1 1 190px;min-width:0;padding:12px;border:1px solid #cbd2dc;border-radius:8px;background:#fff;color:#182230;font-size:15px}
+  .guest-form button{padding:11px 14px;border:0;border-radius:8px;background:#202b3a;color:#fff;font-weight:800}
+  .guest-help{margin:9px 0 0;color:#566171;font-size:12px}
+  .con-tag{display:inline-block;margin-left:8px;padding:2px 7px;border:1px solid #fff;border-radius:5px;background:#fff;color:#182230;font-size:11px;font-weight:1000;letter-spacing:1px;line-height:1.35;vertical-align:middle}
+@media(prefers-reduced-motion:reduce){.adm-crown{animation:none}}
+
+/* Identidade visual dos ADMs na fila: nome cromado com brilho e símbolo dourado. */
+.adm-crown{display:inline-flex;align-items:center;justify-content:center;margin-left:7px;color:#ffd23f;font-size:19px;font-weight:1000;line-height:1;vertical-align:middle;-webkit-text-fill-color:#ffd23f;text-shadow:0 0 4px #fff1a6,0 0 10px rgba(255,194,35,.95),0 0 18px rgba(255,177,0,.62);animation:admCrownGlow 1.8s ease-in-out infinite alternate}
+@keyframes admChromeShine{0%{background-position:100% 50%;filter:brightness(.92)}50%{filter:brightness(1.18)}100%{background-position:-120% 50%;filter:brightness(1)}}
+@keyframes admCrownGlow{from{transform:scale(1);filter:brightness(.95)}to{transform:scale(1.13);filter:brightness(1.3)}}
+@keyframes pageEnter{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@keyframes popIn{from{opacity:0;transform:translateY(-50%) scale(.7)}to{opacity:1;transform:translateY(-50%) scale(1)}}
+@media(max-width:650px){.card:hover,.panel:hover{transform:none}.person:hover{transform:none}.clock{width:100%}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}.name.adm-name,.adm-crown{animation:none!important}}
+
+/* Layout inspirado no painel de referência: jogador azul, ADM dourado */
+body{background-image:linear-gradient(180deg,rgba(2,8,20,.32),rgba(2,8,18,.68)),url("fundo_pelada_4k.jpg");background-position:center top;background-size:cover;background-attachment:scroll}
+.site-shell{max-width:1180px;padding-top:28px}
+.hero-head{display:grid;grid-template-columns:1fr 1fr auto;align-items:center;gap:22px;margin-bottom:20px;min-height:160px}
+.brand-lockup{display:flex;align-items:center;gap:16px}.brand-mark{width:88px;height:88px;display:grid;place-items:center;border-radius:50%;font-size:48px;background:radial-gradient(circle,#fff 0 30%,#18283e 32% 58%,#dba92f 60% 64%,#111a2a 66%);border:3px solid #e7b83e;box-shadow:0 0 28px rgba(255,193,50,.35)}
+.brand-kicker{font-size:11px;letter-spacing:2px;color:#f4c84f;font-weight:900}.hero-head h1{font-size:clamp(30px,4vw,48px);font-weight:1000;line-height:.98;color:#fff;text-shadow:0 3px 0 #172235,0 7px 18px #000;margin:5px 0}.hero-head h1 span{color:#ffc629}.hero-slogan{font-size:clamp(22px,3vw,38px);font-style:italic;font-weight:800;text-align:center;color:white;text-shadow:0 3px 12px #000;transform:rotate(-3deg)}.hero-slogan strong{color:#ffd02e;font-size:1.16em}.clock{min-width:190px;text-align:center;color:#ffcf32;border:1px solid rgba(255,202,54,.65);background:rgba(3,10,22,.82);box-shadow:0 0 22px rgba(255,194,39,.18);border-radius:14px}
+.status-banner.good{position:relative;overflow:hidden;color:#baffd3!important;background:repeating-linear-gradient(0deg,rgba(0,18,10,.96) 0px,rgba(0,18,10,.96) 2px,rgba(0,35,18,.96) 3px,rgba(0,35,18,.96) 5px)!important;border:2px solid #31ff86!important;border-radius:12px;box-shadow:0 0 7px #20ff78,0 0 18px rgba(32,255,120,.75),inset 0 0 16px rgba(32,255,120,.22)!important;text-shadow:0 0 4px #8dffb5,0 0 10px #20ff78,0 0 20px #20ff78;letter-spacing:1.5px;font-weight:900;animation:openLedPulse 1.25s steps(2,end) infinite}@keyframes openLedPulse{0%,100%{opacity:1;filter:brightness(1.2)}50%{opacity:.78;filter:brightness(.78)}}
+.announcement{background:rgba(8,17,31,.82);border-color:rgba(255,198,64,.55);backdrop-filter:blur(8px)}.status-banner{text-align:center;background:rgba(3,17,30,.84);border:1px solid rgba(74,171,255,.5)}
+.entry-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:stretch;margin:22px 0}.entry-grid .panel{margin:0;min-width:0;padding:22px;background:linear-gradient(145deg,rgba(3,16,33,.94),rgba(4,9,21,.91));backdrop-filter:blur(9px);border-radius:22px;min-height:250px}.player-panel{border:2px solid #12aaff;box-shadow:0 0 0 1px rgba(18,170,255,.25),0 0 28px rgba(0,157,255,.24),inset 0 0 22px rgba(0,150,255,.08)}.adm-panel{border:2px solid #f5c12d;box-shadow:0 0 0 1px rgba(255,199,42,.24),0 0 28px rgba(255,190,20,.22),inset 0 0 22px rgba(255,190,20,.07)}
+.entry-grid .panel h2{font-size:clamp(16px,1.8vw,22px);font-weight:950;justify-content:center;text-align:center;margin:0 0 18px;color:#f6fbff}.player-panel h2 span{color:#28baff}.adm-panel h2{color:#ffd33e!important}.adm-panel h2 span{color:#ffd33e}
+.form,.adm-check-form{display:grid;grid-template-columns:1fr 1fr;gap:11px}.form input,.adm-check-form input,.form select,.adm-check-form select{background:#f8fbff;color:#101827;border:1px solid #d7e2f1;font-weight:650;border-radius:12px;min-height:48px}.form input::placeholder,.adm-check-form input::placeholder{color:#596578}.form button,.adm-check-form button{grid-column:1/-1;min-height:52px;border-radius:13px;font-size:17px;font-weight:900}.player-panel button{background:linear-gradient(135deg,#19b9ff,#0066d9);border-color:#38c2ff;color:#fff;box-shadow:0 7px 20px rgba(0,145,255,.35)}.adm-panel button{background:linear-gradient(135deg,#ffe45c,#e9a900);border-color:#ffdc42;color:#201700;box-shadow:0 7px 20px rgba(255,190,0,.3)}
+/* Animação de bola exclusiva do campo de nome dos jogadores (painel azul). */
+.player-name-wrap{position:relative;grid-column:1/-1;min-width:0}
+.player-name-wrap input{width:100%;padding-right:88px}
+.player-ball{position:absolute;right:48px;top:50%;font-size:25px;line-height:1;opacity:0;pointer-events:none;transform:translateY(-50%) scale(.55) rotate(-120deg)}
+.player-name-status{position:absolute;right:13px;top:50%;transform:translateY(-50%);width:27px;height:27px;display:none;align-items:center;justify-content:center;border-radius:50%;font-size:20px;font-weight:1000;line-height:1;pointer-events:none}
+.player-name-status.valid{display:flex;color:#087b35;background:#d9ffe5;border:1px solid #20b65a}
+.player-name-status.invalid{display:flex;color:#b42318;background:#ffe1df;border:1px solid #e45b52}
+.player-name-wrap.is-typing .player-ball{opacity:1;animation:playerBallBounce .85s cubic-bezier(.45,.05,.55,.95) infinite}
+@keyframes playerBallBounce{0%,100%{transform:translateY(-50%) scale(1) rotate(-18deg)}50%{transform:translateY(calc(-50% - 7px)) scale(1.08) rotate(28deg)}}
+@media(prefers-reduced-motion:reduce){.player-name-wrap.is-typing .player-ball{animation:none;transform:translateY(-50%)}}
+.adm-name-wrap{grid-column:1/-1}.adm-check-form #admJoinCode{grid-column:1/-1}.adm-check-form #admRole{grid-column:1/-1}.adm-roster{display:block;margin-top:12px;text-align:center;color:#f3d98d;line-height:1.5}.adm-result{grid-column:1/-1;text-align:center}.adm-result.success{color:#7aff9d}.adm-result.error{color:#ff9292}
+.metric-strip{margin:14px 0;grid-template-columns:repeat(3,1fr)}.metric-strip .card{background:rgba(4,13,26,.86);border:1px solid rgba(255,195,36,.5);text-align:center;border-radius:16px}.metric-strip .metric{color:#ffcf37;background:none;-webkit-text-fill-color:#ffcf37;text-shadow:0 0 14px rgba(255,194,39,.22)}.queue-panel{background:rgba(4,13,26,.9);border:1px solid rgba(255,196,47,.4);backdrop-filter:blur(10px)}.queue-panel h2{color:#ffd34a}.foot{color:#fff;text-shadow:0 2px 8px #000;font-weight:700}
+@media(max-width:760px){body{background-attachment:scroll}.hero-head{grid-template-columns:1fr auto;gap:12px}.hero-slogan{grid-column:1/-1;grid-row:2;text-align:left}.brand-mark{width:62px;height:62px;font-size:34px}.clock{min-width:0;padding:8px;font-size:12px}.entry-grid{grid-template-columns:1fr;gap:14px}.entry-grid .panel{padding:17px}.form,.adm-check-form{grid-template-columns:1fr}.form button,.adm-check-form button,.adm-name-wrap,.adm-check-form #admJoinCode,.adm-check-form #admRole{grid-column:1}.metric-strip{gap:8px}.metric-strip .card{padding:10px}.metric-strip .metric{font-size:20px}.countdown-grid{gap:6px}.countdown-grid>div{padding:9px 2px}.countdown-grid span{font-size:9px}}
+
+
+.daily-verse{margin-top:9px;padding:9px 11px;border-top:1px solid rgba(255,207,50,.35);max-width:340px;margin-left:auto;text-align:center;white-space:normal}
+.verse-label{font-size:9px;letter-spacing:1.5px;font-weight:900;color:#ffe28a;margin-bottom:4px}
+#verseText{font-size:12px;line-height:1.35;color:#fff;font-weight:700;text-shadow:0 1px 5px #000}
+.verse-ref{font-size:10px;color:#ffd34d;font-weight:900;margin-top:4px}
+@media(max-width:760px){.daily-verse{max-width:none;margin-left:0;padding:7px 4px}.verse-label{font-size:8px}#verseText{font-size:11px}}
+
+.location-panel{display:flex;align-items:center;gap:14px;margin:14px 0;padding:16px 18px;border:1px solid rgba(255,207,50,.45);background:linear-gradient(110deg,rgba(8,24,42,.96),rgba(18,42,61,.9));box-shadow:0 8px 26px rgba(0,0,0,.25)}
+.location-icon{font-size:30px;filter:drop-shadow(0 0 8px rgba(255,207,50,.4))}
+.location-info{flex:1;min-width:0}.location-label{font-size:10px;letter-spacing:1.8px;font-weight:900;color:#ffd34d}.location-info h2{margin:3px 0;font-size:19px;color:#fff}
+.location-link{display:inline-flex;align-items:center;justify-content:center;padding:11px 15px;border-radius:10px;background:linear-gradient(135deg,#ffd34d,#e7a91b);color:#172235;font-weight:900;text-decoration:none;text-align:center;box-shadow:0 4px 14px rgba(231,169,27,.2)}
+.location-link:hover{filter:brightness(1.08);transform:translateY(-1px)}
+@media(max-width:600px){.location-panel{flex-wrap:wrap}.location-info{flex:1 1 calc(100% - 55px)}.location-link{width:100%}}
+
+
+/* Entrada unificada: esconde os formulários antigos e mantém um único ponto de cadastro visível. */
+.entry-grid{display:none!important}
+#unifiedEntryForm input:focus,#unifiedEntryForm select:focus{outline:2px solid #ffd34a}
+@media(max-width:650px){#unifiedEntryForm{grid-template-columns:1fr!important}#unifiedEntryForm>*{grid-column:1!important}}
+/* Animação do título ENTRADA NA LISTA por tipo de cadastro. */
+#unifiedEntryPanel h2{transition:color .2s,text-shadow .2s}
+#unifiedEntryPanel.mode-adm h2{color:#ffd23f!important;text-shadow:0 0 5px #fff1a6,0 0 12px rgba(255,194,35,.95),0 0 22px rgba(255,177,0,.7)!important;animation:unifiedAdmTitlePulse 1.15s ease-in-out infinite alternate}
+#unifiedEntryPanel.mode-player h2{color:#28baff!important;text-shadow:0 0 6px rgba(40,186,255,.9),0 0 16px rgba(0,125,255,.75)!important;animation:unifiedGroupTitlePulse 1.2s ease-in-out infinite alternate}
+#unifiedEntryPanel.mode-guest h2{color:#182230!important;text-shadow:none!important;animation:none!important}
+#unifiedEntryPanel .unified-adm-crown{display:inline-block;margin-right:7px;color:#ffd23f;-webkit-text-fill-color:#ffd23f;text-shadow:0 0 4px #fff1a6,0 0 10px rgba(255,194,35,.95),0 0 18px rgba(255,177,0,.62);animation:admCrownGlow 1.8s ease-in-out infinite alternate}
+@keyframes unifiedAdmTitlePulse{from{filter:brightness(.9);text-shadow:0 0 4px rgba(255,194,35,.65)}to{filter:brightness(1.45);text-shadow:0 0 8px #fff1a6,0 0 20px #ffc223,0 0 30px rgba(255,177,0,.85)}}
+@keyframes unifiedGroupTitlePulse{from{filter:brightness(.85);text-shadow:0 0 4px rgba(40,186,255,.55)}to{filter:brightness(1.5);text-shadow:0 0 9px #8cddff,0 0 22px #168cff,0 0 30px rgba(0,125,255,.8)}}
+@media(prefers-reduced-motion:reduce){#unifiedEntryPanel h2,#unifiedEntryPanel .unified-adm-crown{animation:none!important}}
+
+/* Cores dinâmicas do formulário único conforme o tipo de entrada. */
+#unifiedEntryPanel{transition:border-color .2s,box-shadow .2s,background .2s}
+#unifiedEntryPanel.mode-player{border-color:#168cff!important;box-shadow:0 0 0 1px rgba(22,140,255,.35),0 0 26px rgba(22,140,255,.25)!important}
+#unifiedEntryPanel.mode-player h2{color:#168cff!important}
+#unifiedEntryPanel.mode-player #unifiedEntryName{color:#0875df!important;border-color:#168cff!important;box-shadow:inset 0 0 0 1px rgba(22,140,255,.16)}
+#unifiedEntryPanel.mode-player #unifiedEntryName::placeholder{color:#398bd8!important}
+#unifiedEntryPanel.mode-adm{border-color:#f5c12d!important;box-shadow:0 0 0 1px rgba(255,199,42,.35),0 0 26px rgba(255,190,20,.25)!important}
+#unifiedEntryPanel.mode-adm h2{color:#ffd33e!important}
+#unifiedEntryPanel.mode-adm #unifiedEntryName{color:#b78300!important;border-color:#e4ad16!important}
+#unifiedEntryPanel.mode-adm #unifiedEntryName::placeholder{color:#b18a28!important}
+#unifiedEntryPanel.mode-guest{border-color:#fff!important;background:#fff!important;color:#182230!important;box-shadow:0 0 0 1px rgba(255,255,255,.5),0 8px 24px rgba(0,0,0,.22)!important}
+#unifiedEntryPanel.mode-guest h2{color:#182230!important}
+#unifiedEntryPanel.mode-guest #unifiedEntryName{color:#111!important;border-color:#fff!important;background:#fff!important}
+#unifiedEntryPanel.mode-guest #unifiedEntryName::placeholder{color:#555!important}
+#unifiedEntryPanel.mode-guest #unifiedEntryType,#unifiedEntryPanel.mode-guest #unifiedEntryRole{color:#182230!important;background:#f4f5f7!important;border-color:#d4d8de!important}
+#unifiedEntryPanel.mode-guest .muted{color:#4c5664!important}
+#unifiedEntryPanel.mode-guest #unifiedEntryBtn{background:#fff!important;color:#182230!important;border:2px solid #182230!important;box-shadow:none!important}
+
+.unified-adm-name-wrap{position:relative;grid-column:1/-1;min-width:0}.unified-adm-name-wrap input{width:100%;padding-right:48px}.unified-adm-name-status{display:none;position:absolute;right:14px;top:50%;transform:translateY(-50%);width:27px;height:27px;align-items:center;justify-content:center;border-radius:50%;font-size:20px;font-weight:1000;line-height:1;color:#087b35;background:#d9ffe5;border:1px solid #20b65a;pointer-events:none;box-shadow:0 0 10px rgba(32,182,90,.35)}.unified-adm-name-status.show{display:flex}#unifiedEntryPanel.mode-adm .unified-adm-name-status.show{color:#087b35}
+
+#unifiedEntryPanel{position:relative;isolation:isolate;overflow:hidden}
+#unifiedEntryPanel>*:not(.adm-coins):not(.group-smurfs):not(.guest-chess):not(.guest-cards){position:relative;z-index:1}
+.guest-cards{display:none;position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+#unifiedEntryPanel.mode-guest .guest-cards{display:block}
+.guest-cards span{position:absolute;bottom:-48px;color:#000!important;font-size:clamp(28px,5vw,42px);font-weight:1000;line-height:1;text-shadow:0 1px 2px rgba(255,255,255,.9);animation:guestCardsRise 6s ease-in-out infinite}
+.guest-cards span:nth-child(1){left:5%;animation-delay:-.6s}.guest-cards span:nth-child(2){left:18%;animation-delay:-3.2s}.guest-cards span:nth-child(3){left:31%;animation-delay:-1.7s}.guest-cards span:nth-child(4){left:45%;animation-delay:-4.5s}.guest-cards span:nth-child(5){left:59%;animation-delay:-2.4s}.guest-cards span:nth-child(6){left:73%;animation-delay:-5.1s}.guest-cards span:nth-child(7){left:86%;animation-delay:-1.1s}.guest-cards span:nth-child(8){left:96%;animation-delay:-3.8s}
+@keyframes guestCardsRise{0%{transform:translateY(0) rotate(-12deg) scale(.7);opacity:0}15%{opacity:.95}50%{transform:translateY(-105px) rotate(12deg) scale(1);opacity:1}85%{opacity:.75}100%{transform:translateY(-235px) rotate(-8deg) scale(.8);opacity:0}}
+@media(prefers-reduced-motion:reduce){.guest-cards span{animation:none;opacity:.5;bottom:8px}}
+.guest-chess{display:none;position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:repeating-conic-gradient(rgba(0,0,0,.13) 0% 25%,rgba(255,255,255,.10) 0% 50%) 50% / 34px 34px}
+#unifiedEntryPanel.mode-guest{border:2px solid #fff!important;background:repeating-conic-gradient(rgba(0,0,0,.12) 0% 25%,rgba(255,255,255,.14) 0% 50%) 50% / 38px 38px,#f4f4f4!important;box-shadow:0 0 0 2px rgba(0,0,0,.45),0 0 28px rgba(255,255,255,.22),inset 0 0 24px rgba(0,0,0,.18)!important;color:#111!important}
+#unifiedEntryPanel.mode-guest .guest-chess{display:block}
+#unifiedEntryPanel.mode-guest #unifiedEntryName{border:2px solid #111!important;background:#fff!important;color:#111!important;box-shadow:0 0 0 2px rgba(0,0,0,.12),0 0 12px rgba(0,0,0,.12)!important}
+#unifiedEntryPanel.mode-guest #unifiedEntryType,#unifiedEntryPanel.mode-guest #unifiedEntryRole{border:2px solid #111!important;background:#fff!important;color:#111!important}
+.guest-chess span{position:absolute;bottom:-48px;font-size:clamp(27px,4.5vw,40px);font-weight:900;color:#111;text-shadow:0 1px 0 #fff,0 0 8px rgba(255,255,255,.8);animation:guestChessRise 6s ease-in-out infinite}
+.guest-chess span:nth-child(even){color:#fff;text-shadow:0 1px 2px #111,0 0 9px rgba(0,0,0,.8)}
+.guest-chess span:nth-child(1){left:5%;animation-delay:-.7s}.guest-chess span:nth-child(2){left:18%;animation-delay:-3.1s}.guest-chess span:nth-child(3){left:31%;animation-delay:-1.8s}.guest-chess span:nth-child(4){left:45%;animation-delay:-4.4s}.guest-chess span:nth-child(5){left:59%;animation-delay:-2.5s}.guest-chess span:nth-child(6){left:73%;animation-delay:-5s}.guest-chess span:nth-child(7){left:86%;animation-delay:-1.2s}.guest-chess span:nth-child(8){left:96%;animation-delay:-3.7s;font-size:28px}
+@keyframes guestChessRise{0%{transform:translateY(0) rotate(-10deg) scale(.75);opacity:0}15%{opacity:.9}50%{transform:translateY(-105px) rotate(12deg) scale(1);opacity:.95}85%{opacity:.7}100%{transform:translateY(-235px) rotate(-8deg) scale(.8);opacity:0}}
+@media(prefers-reduced-motion:reduce){.guest-chess span{animation:none;opacity:.45;bottom:8px}}
+.group-smurfs{display:none;position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+#unifiedEntryPanel.mode-player{background:radial-gradient(ellipse at center,rgba(0,105,220,.24),rgba(3,16,33,.97) 75%)!important;border-color:#168cff!important;box-shadow:0 0 0 2px rgba(22,140,255,.28),0 0 32px rgba(0,135,255,.38),inset 0 0 28px rgba(0,125,255,.13)!important}
+#unifiedEntryPanel.mode-player .group-smurfs{display:block}
+#unifiedEntryPanel.mode-player #unifiedEntryName{border:2px solid #168cff!important;box-shadow:0 0 0 2px rgba(22,140,255,.14),0 0 16px rgba(0,135,255,.24)!important}
+.group-smurfs span{position:absolute;bottom:-42px;font-size:clamp(25px,4.5vw,38px);filter:drop-shadow(0 0 8px rgba(45,155,255,.9));animation:groupSmurfRise 5.5s ease-in-out infinite}
+.group-smurfs span:nth-child(1){left:6%;animation-delay:-.5s}.group-smurfs span:nth-child(2){left:20%;animation-delay:-3.3s;font-size:29px}.group-smurfs span:nth-child(3){left:36%;animation-delay:-1.8s}.group-smurfs span:nth-child(4){left:53%;animation-delay:-4.2s;font-size:27px}.group-smurfs span:nth-child(5){left:69%;animation-delay:-2.6s}.group-smurfs span:nth-child(6){left:84%;animation-delay:-1.1s;font-size:30px}.group-smurfs span:nth-child(7){left:46%;animation-delay:-3.8s;font-size:25px}
+@keyframes groupSmurfRise{0%{transform:translateY(0) rotate(-12deg) scale(.75);opacity:0}15%{opacity:.95}50%{transform:translateY(-105px) rotate(10deg) scale(1);opacity:.95}85%{opacity:.75}100%{transform:translateY(-235px) rotate(-8deg) scale(.8);opacity:0}}
+@media(prefers-reduced-motion:reduce){.group-smurfs span{animation:none;opacity:.45;bottom:8px}}
+.adm-coins{display:none;position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+#unifiedEntryPanel.mode-adm{border-color:#ffd23f!important;box-shadow:0 0 0 2px rgba(255,205,55,.28),0 0 30px rgba(255,190,20,.35),inset 0 0 28px rgba(255,190,20,.12)!important;background:radial-gradient(ellipse at center,rgba(99,65,5,.35),rgba(3,16,33,.97) 72%)!important}
+#unifiedEntryPanel.mode-adm .adm-coins{display:block}
+#unifiedEntryPanel.mode-adm .unified-adm-name-wrap input{border:2px solid #e9b82c!important;box-shadow:0 0 0 2px rgba(255,211,63,.13),0 0 16px rgba(255,190,20,.2)!important}
+.adm-coins span{position:absolute;bottom:-38px;font-size:clamp(22px,4vw,34px);filter:drop-shadow(0 0 7px rgba(255,190,20,.8));animation:admCoinRise 4.8s linear infinite}
+.adm-coins span:nth-child(1){left:7%;animation-delay:-.4s}.adm-coins span:nth-child(2){left:22%;animation-delay:-3.1s;font-size:25px}.adm-coins span:nth-child(3){left:39%;animation-delay:-1.7s}.adm-coins span:nth-child(4){left:58%;animation-delay:-4s;font-size:27px}.adm-coins span:nth-child(5){left:73%;animation-delay:-2.4s}.adm-coins span:nth-child(6){left:88%;animation-delay:-.9s;font-size:24px}.adm-coins span:nth-child(7){left:49%;animation-delay:-3.7s;font-size:22px}
+@keyframes admCoinRise{0%{transform:translateY(0) rotateY(0deg) rotate(0deg);opacity:0}12%{opacity:.95}50%{transform:translateY(-115px) rotateY(540deg) rotate(12deg);opacity:.9}88%{opacity:.75}100%{transform:translateY(-250px) rotateY(1080deg) rotate(-12deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.adm-coins span{animation:none;opacity:.45;bottom:8px}}
+
+</style>
+</head>
+<body><main class="site-shell">
+<header class="hero-head">
+  <div class="brand-lockup"><div class="brand-mark"><img src="/icon.svg" alt="Pelada Online 2027" width="100%" height="100%" style="display:block;object-fit:cover;border-radius:inherit"></div><div><div class="brand-kicker">JUNTOS PELO ESPORTE</div><h1 class="brand-title">PELADA <span>ONLINE</span><button id="pushHeaderBtn" class="header-bell" type="button" aria-label="Ativar notificações" title="Ativar notificações">🔔</button></h1><div class="sub">Lista automática • ordem de chegada</div></div></div>
+  <div class="hero-slogan">Amizade, Respeito<br><strong>e Futebol!</strong></div>
+  <div class="clock"><div id="weekday" style="font-size:18px;text-transform:capitalize">Carregando dia da semana...</div><div id="clock">--/--/---- --:--:--</div><div class="sub">Horário de Natal – RN</div><div class="daily-verse" aria-live="polite"><div class="verse-label">✝ VERSÍCULO DO MOMENTO</div><div id="verseText">“O Senhor é meu pastor e nada me faltará.”</div><div id="verseRef" class="verse-ref">Salmos 23:1</div></div></div>
+</header>
+<section class="panel location-panel" aria-label="Localização da pelada">
+ <div class="location-icon" aria-hidden="true">📍</div>
+ <div class="location-info"><div class="location-label">LOCAL DA PELADA</div><h2>Quadra CJ Alvorada</h2><div class="muted">Ponto de encontro dos jogadores</div></div>
+ <a class="location-link" href="https://www.google.com/maps/search/?api=1&query=Quadra%20QJ%20Alvorada" target="_blank" rel="noopener noreferrer">📍 Ver no Google Maps</a>
+</section>
+<section class="card countdown-panel" aria-live="polite">
+ <div id="headlineStatus" class="countdown-headline">LISTA ABERTA PARA INSCRIÇÃO</div>
+ <div id="countdownLabel" class="countdown-label">TEMPO RESTANTE ATÉ SÁBADO ÀS 21:00</div>
+ <div class="countdown-grid">
+  <div><strong id="cdDays">00</strong><span>DIAS</span></div>
+  <div><strong id="cdHours">00</strong><span>HORAS</span></div>
+  <div><strong id="cdMinutes">00</strong><span>MINUTOS</span></div>
+  <div><strong id="cdSeconds">00</strong><span>SEGUNDOS</span></div>
+ </div>
+ <div id="scheduleMessage" class="countdown-foot">ENCERRAMENTO: domingo às 11:50 • LIMPEZA AUTOMÁTICA: domingo às 12:00 • ABERTURA: segunda-feira às 12:00
+</div>
+</section>
+<div id="statusNotice" class="notice status-banner">Carregando conexão com o banco de dados...</div>
+
+
+
+<div id="keeperNotice" class="notice warn">⚠️ ATENÇÃO: nenhum goleiro cadastrado na lista!</div>
+<section class="panel" id="unifiedEntryPanel" style="margin:18px 0;padding:22px;border:2px solid #ffd34a;background:linear-gradient(145deg,rgba(3,16,33,.96),rgba(4,9,21,.94));">
+  <div class="adm-coins" aria-hidden="true"><span>🪙</span><span>🪙</span><span>🪙</span><span>🪙</span><span>🪙</span><span>🪙</span><span>🪙</span></div>
+  <div class="group-smurfs" aria-hidden="true"><span>🧞‍♂️</span><span>🧞</span><span>🧞‍♂️</span><span>🧞</span><span>🧞‍♂️</span><span>🧞</span><span>🧞‍♂️</span></div>
+  <div class="guest-cards" aria-hidden="true"><span>♠</span><span>♥</span><span>♣</span><span>♦</span><span>♠</span><span>♣</span><span>♥</span><span>♦</span></div>
+  <div class="guest-chess" aria-hidden="true"><span>♟</span><span>♞</span><span>♜</span><span>♛</span><span>♚</span><span>♝</span><span>♟</span><span>♞</span></div>
+  <h2 id="unifiedEntryHeading" style="justify-content:center;text-align:center;color:#ffd34a">👥 ENTRADA DE CONVIDADOS</h2>
+  <form id="unifiedEntryForm" style="display:grid;grid-template-columns:1fr 1fr;gap:11px">
+    <select id="unifiedEntryType" aria-label="Tipo de entrada"><option value="guest" selected>👥 Convidados</option><option value="player">⚽ Grupo</option><option value="adm">♛ ADM</option></select>
+    <select id="unifiedEntryRole" aria-label="Posição"><option value="false">⚽ Jogador de linha</option><option value="true">🧤 Goleiro</option></select>
+    <div class="unified-adm-name-wrap"><select id="unifiedAdmSelect" aria-label="Selecionar ADM" style="display:none;width:100%;grid-column:1/-1;background:#f8fbff;color:#101827"><option value="">Selecione o ADM</option></select><select id="unifiedGroupQueueSelect" aria-label="Selecionar nome do Grupo já na fila" style="display:none;width:100%;grid-column:1/-1;background:#f8fbff;color:#101827"><option value="">Selecione um nome do Grupo que já está na fila</option></select><input id="unifiedEntryName" list="unifiedNameSuggestions" maxlength="60" minlength="5" placeholder="Digite o nome e sobrenome da pessoa que deseja adicionar" title="Você pode adicionar seu próprio nome ou o nome de outra pessoa" autocomplete="off" autocapitalize="words" required style="background:#f8fbff;color:#101827"><span id="unifiedAdmNameStatus" class="unified-adm-name-status" aria-live="polite" aria-label="Nome de ADM reconhecido">✓</span><datalist id="unifiedNameSuggestions"></datalist></div>
+    <div id="unifiedEntryActions" style="grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <button id="unifiedEntryBtn" type="submit" value="add" style="min-height:50px;background:linear-gradient(135deg,#36d879,#119447);border-color:#36d879;color:#062015">＋ ENTRAR NA FILA</button>
+      <button id="unifiedRemoveBtn" type="submit" value="remove" style="min-height:50px;background:linear-gradient(135deg,#ff6b6b,#c92a2a);border-color:#ff6b6b;color:#fff">− RETIRAR DA FILA</button>
+    </div>
+  </form>
+  <div class="muted" style="margin-top:9px;text-align:center">Preencha os dados e use ENTRAR NA FILA. Para retirar nomes, utilize o campo próprio abaixo da lista.</div>
+  <div id="unifiedEntryResult" class="adm-result" aria-live="polite"></div>
+  <div class="muted" style="margin-top:10px;text-align:center">Selecione ADM, Grupo ou Convidados para escolher a categoria de entrada na lista.</div>
+  </section>
+<section class="entry-grid" hidden aria-hidden="true">
+ <section class="panel player-panel"><h2>♟ ENTRADA <span>DE JOGADORES</span></h2>
+  <form id="joinForm" class="form player-form"><div id="playerNameWrap" class="player-name-wrap"><input id="playerName" list="playerNameSuggestions" maxlength="60" minlength="5" placeholder="Digite seu nome e sobrenome (ex.: João Silva)" title="Informe nome e sobrenome para entrar na lista" autocomplete="off" required><span class="player-ball" aria-hidden="true">⚽</span><span id="playerNameStatus" class="player-name-status" aria-live="polite" aria-label="Aguardando nome completo"></span><datalist id="playerNameSuggestions"></datalist></div><select id="role"><option value="false">Jogador de linha</option><option value="true">🧤 Goleiro</option></select><button id="joinBtn" type="submit">➜ Entrar na Lista</button></form>
+  <div class="player-register-row"><button id="registerPlayerBtn" class="secondary" type="button">＋ Cadastrar nome no banco</button><span id="playerRegisterResult" class="player-register-result" aria-live="polite"></span></div>
+  <div class="muted" style="margin-top:10px">Obrigatório informar nome e sobrenome, com iniciais maiúsculas (ex.: João Silva). Você também pode escolher um nome completo já cadastrado.</div>
+ </section>
+ <section class="guest-panel guest-entry-panel" aria-labelledby="guestTitle"><div class="guest-heading"><strong id="guestTitle">＋ ENTRADA DE CONVIDADOS</strong><span id="guestCount">0</span></div><form id="guestForm" class="guest-form"><input id="guestName" maxlength="60" minlength="5" placeholder="Nome e sobrenome do convidado" autocomplete="off" autocapitalize="words" required><select id="guestRole" aria-label="Escolha se o convidado vai jogar na linha ou ser goleiro"><option value="false">⚽ Jogar na linha</option><option value="true">🧤 Ser goleiro</option></select><button id="guestBtn" type="submit">＋ Adicionar convidado</button></form><p class="guest-help">Sem limite de convidados. Eles ficam sempre no final da fila, em ordem de chegada, e podem escolher jogar na linha ou ser goleiros. Limite geral de 4 goleiros na lista.</p></section>
+ <section class="panel adm-panel"><h2>♛ ENTRADA EXCLUSIVA <span>PARA ADMs</span></h2>
+  <form id="admJoinForm" class="adm-check-form">
+   <div class="adm-name-wrap"><input id="admJoinName" list="admNameSuggestions" maxlength="60" placeholder="Digite as 3 primeiras letras do ADM" autocomplete="off" required><span id="admNameValid" class="adm-name-valid" aria-label="Nome de ADM reconhecido" title="Nome de ADM reconhecido">✓</span><span id="admNameInvalid" class="adm-name-invalid" aria-label="Nome não reconhecido como ADM" title="Nome não reconhecido como ADM">✕</span><datalist id="admNameSuggestions"></datalist></div>
+   <div class="adm-code-wrap"><input id="admJoinCode" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="Código individual (4 dígitos)" autocomplete="off" required aria-describedby="admCodeStatus"><span id="admCodeStatus" class="adm-code-status" aria-live="polite" aria-label="Aguardando código"></span></div>
+   <select id="admRole" aria-label="Escolha a posição do ADM"><option value="false">Jogador de linha</option><option value="true">🧤 Goleiro</option></select>
+   <button id="admJoinBtn" type="submit">♛ Entrar na Lista</button>
+  </form>
+  <div id="admJoinResult" class="adm-result" aria-live="polite"></div>
+  <div class="muted adm-roster">ADMs: Marcos Vinicius • Lins Fischer • Carlos Daniel • Anderson Silva • Artur Vitor • Elieser Henrique • João Tenório</div>
+ </section>
+</section>
+<section class="cards metric-strip">
+ <div class="card"><div class="muted">👥 Pessoas na fila</div><div class="metric" id="count">0</div></div>
+ <div class="card"><div class="muted">🧤 Goleiros</div><div class="metric" id="keepers">0</div></div>
+ <div class="card"><div class="muted">📊 Última lista fechada</div><div class="metric" id="weeklyClosedCount">—</div><div class="muted" id="weeklyClosedLabel">Aguardando fechamento semanal</div></div>
+</section>
+<section class="panel queue-panel"><h2>📋 LISTA ATUAL</h2><div class="notice warn">📢 Qualquer participante pode retirar nomes da fila, inclusive nomes de ADMs.</div><div class="actions" style="margin-bottom:14px"><button class="secondary" id="copyQueueBtn" type="button">📋 COPIAR FILA</button><button class="secondary" id="refreshBtn">Atualizar lista</button><button class="secondary" id="pushBtn" type="button">Ativar notificações</button></div>
+<div id="queue" class="list"><div class="empty">Carregando jogadores...</div></div>
+<div class="goalkeeper-queue-section" style="margin-top:20px;padding-top:16px;border-top:1px solid var(--line)">
+  <h2 style="font-size:17px;margin:0 0 14px">🧤 FILA DE GOLEIROS</h2>
+  <div id="goalkeeperQueue" class="list"><div class="empty">Carregando goleiros...</div></div>
+</div>
+<div class="queue-remove-panel" style="margin-top:16px;padding:14px;border:1px solid #8b343b;border-radius:14px;background:rgba(120,25,35,.14)">
+  <label for="queueRemoveSelect" style="display:block;font-weight:800;margin-bottom:8px;color:#ff8b8b">− RETIRAR NOME DA FILA</label>
+  <select id="queueRemoveSelect" style="width:100%;min-height:48px;margin-bottom:10px"><option value="">Selecione um nome da fila</option></select>
+  <button id="queueRemoveBtn" type="button" style="width:100%;min-height:48px;background:linear-gradient(135deg,#ff6b6b,#c92a2a);border-color:#ff6b6b;color:#fff;font-weight:800">− RETIRAR NOME</button>
+  <div id="queueRemoveStatus" class="adm-result" aria-live="polite"></div>
+</div></section>
+<div class="foot">Bora pra Pelada! • Esporte é vida! • Lista compartilhada e sincronizada pelo banco de dados • quantidade de participantes sem limite geral</div>
+</main>
+<script>
+window.supabaseReady.then(async () => {
+  const SUPABASE_URL = "https://hsrzvjwygzoleylunihi.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_04GxH8RQgOJXlrROGPugew_GrHcTMy8";
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  let players = [], isOpen = false;
+  const $ = id => document.getElementById(id);
+
+  const PUSH_ENDPOINT = SUPABASE_URL + '/functions/v1/pelada-push';
+  function base64UrlToBytes(base64String) {
+    const padding = '='.repeat((4 - base64String.length % 4) % 4);
+    const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+    const raw = atob(base64);
+    return Uint8Array.from([...raw].map(char => char.charCodeAt(0)));
+  }
+  async function updatePushButtonStatus() {
+    const button = $('pushBtn');
+    if (!button) return;
+    try {
+      const registration = await navigator.serviceWorker.getRegistration('/');
+      const subscription = registration ? await registration.pushManager.getSubscription() : null;
+      const active = !!subscription && Notification.permission === 'granted';
+      button.textContent = active ? 'Desativar notificações' : 'Ativar notificações';
+      button.setAttribute('aria-pressed', active ? 'true' : 'false');
+      button.title = active
+        ? 'Notificações ligadas neste celular. Toque para desativar.'
+        : 'Ative uma vez para continuar recebendo avisos até desativar.';
+    } catch (error) {
+      button.textContent = 'Ativar notificações';
+      console.warn('Não foi possível consultar o estado das notificações:', error);
+    }
+  }
+
+  async function activatePushNotifications() {
+    const button = $('pushBtn');
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+      alert('Este navegador não oferece suporte a notificações push. Atualize o Chrome e tente novamente.');
+      return;
+    }
+    if (!window.isSecureContext) {
+      alert('As notificações exigem que o site seja aberto pelo endereço HTTPS oficial.');
+      return;
+    }
+    button.disabled = true;
+    try {
+      const registration = await navigator.serviceWorker.register('/sw.js');
+      await navigator.serviceWorker.ready;
+      let subscription = await registration.pushManager.getSubscription();
+
+      if (subscription && Notification.permission === 'granted') {
+        const removeResponse = await fetch(PUSH_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'unsubscribe', endpoint: subscription.endpoint })
+        });
+        const removeData = await removeResponse.json().catch(() => ({}));
+        if (!removeResponse.ok || !removeData.ok) {
+          throw new Error(removeData.error || 'Não foi possível desativar as notificações no servidor.');
+        }
+        await subscription.unsubscribe();
+        button.textContent = 'Ativar notificações';
+        button.setAttribute('aria-pressed', 'false');
+        alert('Notificações desativadas neste celular. Se quiser, você poderá ativá-las novamente.');
+        return;
+      }
+
+      const permission = Notification.permission === 'granted'
+        ? 'granted'
+        : await Notification.requestPermission();
+      if (permission !== 'granted') throw new Error('Permissão de notificações não concedida.');
+
+      const keyResponse = await fetch(PUSH_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'get-public-key' })
+      });
+      const keyData = await keyResponse.json();
+      if (!keyResponse.ok || !keyData.publicKey) throw new Error(keyData.error || 'Chave pública de notificações indisponível.');
+
+      subscription = await registration.pushManager.getSubscription();
+      if (!subscription) {
+        subscription = await registration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: base64UrlToBytes(keyData.publicKey)
+        });
+      }
+      const saveResponse = await fetch(PUSH_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'subscribe', subscription: subscription.toJSON() })
+      });
+      const saveData = await saveResponse.json();
+      if (!saveResponse.ok || !saveData.ok) throw new Error(saveData.error || 'Não foi possível salvar este celular.');
+
+      button.textContent = 'Desativar notificações';
+      button.setAttribute('aria-pressed', 'true');
+      alert('Notificações ativadas! Este celular continuará recebendo avisos mesmo depois de fechar o site, até você tocar em “Desativar notificações”.');
+    } catch (error) {
+      alert(error?.message || 'Não foi possível alterar as notificações.');
+      console.error('Erro ao alterar push:', error);
+      await updatePushButtonStatus();
+    } finally {
+      button.disabled = false;
+    }
+  }
+  $('pushBtn')?.addEventListener('click', activatePushNotifications);
+  $('pushHeaderBtn')?.addEventListener('click', activatePushNotifications);
+  updatePushButtonStatus();
+
+  function updateClock() {
+    const now = new Date();
+    $('weekday').textContent = new Intl.DateTimeFormat('pt-BR', {timeZone:'America/Fortaleza', weekday:'long'}).format(now);
+    $('clock').textContent = new Intl.DateTimeFormat('pt-BR', {timeZone:'America/Fortaleza', day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit', second:'2-digit'}).format(now);
+  }
+  setInterval(updateClock, 1000);
+  updateClock();
+
+  function fortalezaParts(date = new Date()) {
+    const parts = new Intl.DateTimeFormat('en-GB', {timeZone:'America/Fortaleza', year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', second:'2-digit', hourCycle:'h23'}).formatToParts(date);
+    const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
+    return {year:Number(values.year), month:Number(values.month), day:Number(values.day), hour:Number(values.hour), minute:Number(values.minute), second:Number(values.second)};
+  }
+  function fortalezaTarget(parts, hour, minute = 0) {
+    // Natal/RN usa America/Fortaleza; converte o horário local para UTC.
+    return new Date(Date.UTC(parts.year, parts.month - 1, parts.day, hour + 3, minute, 0));
+  }
+  function shiftLocalDate(date, days) {
+    const shifted = new Date(Date.UTC(date.year, date.month - 1, date.day + days, 12));
+    return {year:shifted.getUTCFullYear(), month:shifted.getUTCMonth()+1, day:shifted.getUTCDate()};
+  }
+  function scheduleDateLabel(date) {
+    return new Intl.DateTimeFormat('pt-BR', {timeZone:'UTC', day:'2-digit', month:'2-digit', year:'numeric'})
+      .format(new Date(Date.UTC(date.year, date.month - 1, date.day, 12)));
+  }
+  function updateCountdown() {
+    const now = new Date();
+    const local = fortalezaParts(now);
+    const weekday = new Date(Date.UTC(local.year, local.month - 1, local.day, 12)).getUTCDay();
+    const daysSinceMonday = (weekday + 6) % 7;
+    let openingMonday = shiftLocalDate(local, -daysSinceMonday);
+    const beforeMondayOpening = weekday === 1 && (local.hour < 12);
+    if (!isOpen && !beforeMondayOpening) openingMonday = shiftLocalDate(openingMonday, 7);
+    const closingSunday = shiftLocalDate(openingMonday, 6);
+    const cleanupMonday = shiftLocalDate(openingMonday, 7);
+    const openingTarget = fortalezaTarget(openingMonday, 12);
+    const closingTarget = fortalezaTarget(closingSunday, 11, 50);
+    const cleanupSunday = closingSunday;
+    const cleanupTarget = fortalezaTarget(cleanupSunday, 12, 0);
+    let target;
+    let label;
+    if (isOpen) {
+      target = closingTarget;
+      label = 'TEMPO RESTANTE ATÉ DOMINGO ' + scheduleDateLabel(closingSunday) + ' ÀS 11:50';
+    } else {
+      target = openingTarget;
+      label = 'TEMPO ATÉ A ABERTURA AUTOMÁTICA — SEGUNDA-FEIRA ' + scheduleDateLabel(openingMonday) + ' ÀS 12:00';
+    }
+    function liveRemaining(eventTarget) {
+      const seconds = Math.floor((eventTarget.getTime() - now.getTime()) / 1000);
+      if (seconds <= 0) return 'HORÁRIO JÁ REALIZADO';
+      const days = Math.floor(seconds / 86400);
+      const hours = Math.floor((seconds % 86400) / 3600);
+      const minutes = Math.floor((seconds % 3600) / 60);
+      const secs = seconds % 60;
+      return days + 'd ' + String(hours).padStart(2,'0') + 'h ' + String(minutes).padStart(2,'0') + 'min ' + String(secs).padStart(2,'0') + 's';
+    }
+    const totalSeconds = Math.max(0, Math.floor((target.getTime() - now.getTime()) / 1000));
+    const values = [Math.floor(totalSeconds/86400), Math.floor((totalSeconds%86400)/3600), Math.floor((totalSeconds%3600)/60), totalSeconds%60];
+    ['cdDays','cdHours','cdMinutes','cdSeconds'].forEach((id,index) => { $(id).textContent = String(values[index]).padStart(2,'0'); });
+    $('countdownLabel').textContent = label;
+    $('scheduleMessage').textContent = [
+      'ENCERRAMENTO: domingo ' + scheduleDateLabel(closingSunday) + ' às 11:50 • ' + liveRemaining(closingTarget),
+      'LIMPEZA AUTOMÁTICA: domingo ' + scheduleDateLabel(cleanupSunday) + ' às 12:00 • ' + liveRemaining(cleanupTarget),
+      'ABERTURA: segunda-feira ' + scheduleDateLabel(openingMonday) + ' às 12:00 • ' + liveRemaining(openingTarget)
+    ].join(String.fromCharCode(10));
+  }
+  setInterval(updateCountdown, 1000);
+  updateCountdown();
+
+  // Versículos bíblicos alternados automaticamente a cada 30 segundos.
+  const bibleVerses = [
+    {text:'O Senhor é meu pastor e nada me faltará.', ref:'Salmos 23:1'},
+    {text:'Tudo posso naquele que me fortalece.', ref:'Filipenses 4:13'},
+    {text:'Porque Deus amou o mundo de tal maneira...', ref:'João 3:16'},
+    {text:'Sede fortes e corajosos; não temais.', ref:'Deuteronômio 31:6'},
+    {text:'Entrega o teu caminho ao Senhor; confia nele.', ref:'Salmos 37:5'},
+    {text:'O amor é paciente, o amor é bondoso.', ref:'1 Coríntios 13:4'},
+    {text:'A alegria do Senhor é a vossa força.', ref:'Neemias 8:10'},
+    {text:'Confia no Senhor de todo o teu coração.', ref:'Provérbios 3:5'},
+    {text:'Não temas, porque eu sou contigo.', ref:'Isaías 41:10'},
+    {text:'Tudo tem o seu tempo determinado.', ref:'Eclesiastes 3:1'},
+    {text:'O Senhor é a minha luz e a minha salvação.', ref:'Salmos 27:1'},
+    {text:'Em tudo dai graças.', ref:'1 Tessalonicenses 5:18'},
+    {text:'Aquele que habita no esconderijo do Altíssimo descansará à sombra do Onipotente.', ref:'Salmos 91:1'},
+    {text:'Direi do Senhor: Ele é o meu Deus, o meu refúgio e a minha fortaleza.', ref:'Salmos 91:2'},
+    {text:'Ele te cobrirá com as suas penas, e debaixo das suas asas estarás seguro.', ref:'Salmos 91:4'},
+    {text:'Mil cairão ao teu lado, e dez mil à tua direita, mas tu não serás atingido.', ref:'Salmos 91:7'},
+    {text:'Porque aos seus anjos dará ordem a teu respeito, para te guardarem em todos os teus caminhos.', ref:'Salmos 91:11'},
+    {text:'Eu o livrarei e o colocarei em segurança, porque conhece o meu nome.', ref:'Salmos 91:14'},
+    {text:'Estarei com ele na angústia; eu o livrarei e o honrarei.', ref:'Salmos 91:15'},
+    {text:'Eu o saciarei com longevidade e lhe mostrarei a minha salvação.', ref:'Salmos 91:16'}
+  ];
+  let verseIndex = 0;
+  function showVerse(){
+    const verse = bibleVerses[verseIndex];
+    $('verseText').textContent = '“' + verse.text + '”';
+    $('verseRef').textContent = verse.ref;
+    verseIndex = (verseIndex + 1) % bibleVerses.length;
+  }
+  showVerse();
+  setInterval(showVerse, 15000);
+
+  // Formata automaticamente cada palavra com inicial maiúscula nos campos de nome.
+  function capitalizeNameWords(value) {
+    return String(value || '').toLocaleLowerCase('pt-BR')
+      .replace(/(^|[\s'-])(\p{L})/gu, (_, separator, letter) => separator + letter.toLocaleUpperCase('pt-BR'));
+  }
+
+  // Mostra a bola animada somente enquanto o nome é digitado no formulário de jogadores.
+  $('playerName').addEventListener('input', () => {
+    const playerInput = $('playerName');
+    const formattedPlayerName = capitalizeNameWords(playerInput.value);
+    if (playerInput.value !== formattedPlayerName) {
+      const cursor = playerInput.selectionStart;
+      playerInput.value = formattedPlayerName;
+      if (cursor !== null) playerInput.setSelectionRange(cursor, cursor);
+    }
+    const value = playerInput.value;
+    $('playerNameWrap').classList.toggle('is-typing', Boolean(value.trim()));
+    const complete = isValidFullName(value);
+    const status = $('playerNameStatus');
+    status.classList.toggle('valid', Boolean(value.trim()) && complete);
+    status.classList.toggle('invalid', Boolean(value.trim()) && !complete);
+    status.textContent = !value.trim() ? '' : (complete ? '✓' : '✕');
+    status.setAttribute('aria-label', !value.trim() ? 'Aguardando nome completo' : (complete ? 'Nome e sobrenome corretos' : 'Digite nome e sobrenome'));
+    $('playerName').setAttribute('aria-invalid', value.trim() && !complete ? 'true' : 'false');
+    $('playerName').setCustomValidity(value.trim() && !complete ? 'Use nome e sobrenome com a primeira letra maiúscula (ex.: João Silva).' : '');
+  });
+
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+      '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+    }[char]));
+  }
+
+  const ADM_CANONICAL_NAMES = new Map([
+    'Marcos Vinicius',
+    'Lins Fischer',
+    'Carlos Daniel',
+    'Anderson Silva',
+    'Artur Vitor',
+    'Elieser Henrique',
+    'João Tenório'
+  ].map(name => [normalizePersonName(name), name]));
+
+  // Autocomplete: sugere nomes cadastrados após as três primeiras letras.
+  const playerNameCatalog = new Map();
+  function firstThreeLetters(value) {
+    return normalizePersonName(value).replace(/[^\p{L}]/gu, '').slice(0, 3);
+  }
+  function updateNameSuggestions(inputId, datalistId, catalog) {
+    const input = $(inputId);
+    const datalist = $(datalistId);
+    const prefix = firstThreeLetters(input.value);
+    datalist.replaceChildren();
+    if (prefix.length < 3) return;
+    const matches = [...catalog.values()]
+      .filter(name => firstThreeLetters(name) === prefix)
+      .sort((a, b) => a.localeCompare(b, 'pt-BR'))
+      .slice(0, 12);
+    matches.forEach(name => {
+      const option = document.createElement('option');
+      option.value = name;
+      datalist.appendChild(option);
+    });
+  }
+  function updatePlayerSuggestions() {
+    updateNameSuggestions('playerName', 'playerNameSuggestions', playerNameCatalog);
+  }
+  function updateAdmSuggestions() {
+    updateNameSuggestions('admJoinName', 'admNameSuggestions', ADM_CANONICAL_NAMES);
+  }
+  $('playerName').addEventListener('input', updatePlayerSuggestions);
+  $('admJoinName').addEventListener('input', updateAdmSuggestions);
+  async function loadPlayerNameCatalog() {
+    try {
+      const {data, error} = await db.from('pelada_players').select('name').order('name').limit(1000);
+      if (error) throw error;
+      (data || []).forEach(row => {
+        if (row.name) playerNameCatalog.set(normalizePersonName(row.name), row.name);
+      });
+      updatePlayerSuggestions();
+    } catch (error) {
+      console.warn('Não foi possível carregar as sugestões de jogadores:', error);
+    }
+  }
+
+  function hasFirstAndLastName(value) {
+    const parts = String(value || '').trim().split(/\s+/).filter(Boolean);
+    if (parts.length < 2) return false;
+    // Aceita apenas partes formadas por letras, com hífen ou apóstrofo entre letras.
+    // Assim, números, emojis, símbolos e palavras como apelidos com pontuação são recusados.
+    const validNamePart = part => /^\p{L}+(?:['’\-]\p{L}+)*$/u.test(part);
+    if (!parts.every(validNamePart)) return false;
+    const firstNameLetters = (parts[0].match(/\p{L}/gu) || []).length;
+    const surnameLetters = (parts[parts.length - 1].match(/\p{L}/gu) || []).length;
+    return firstNameLetters >= 2 && surnameLetters >= 2;
+  }
+
+  // Exige inicial maiúscula no primeiro nome e no sobrenome.
+  function hasCapitalizedNameInitials(value) {
+    const parts = String(value || '').trim().split(/\s+/).filter(Boolean);
+    if (parts.length < 2) return false;
+    return /^\p{Lu}/u.test(parts[0]) && /^\p{Lu}/u.test(parts[parts.length - 1]);
+  }
+
+  function isValidFullName(value) {
+    return hasFirstAndLastName(value) && hasCapitalizedNameInitials(value);
+  }
+
+  function normalizePersonName(value) {
+    return String(value || '').trim().replace(/\s+ADM$/i, '')
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .toLocaleLowerCase('pt-BR').replace(/\s+/g, ' ');
+  }
+
+  function isAdm(playerName) {
+    return ADM_CANONICAL_NAMES.has(normalizePersonName(playerName));
+  }
+
+  function displayPlayerName(playerName) {
+    const normalized = normalizePersonName(playerName);
+    return ADM_CANONICAL_NAMES.get(normalized) || playerName || 'Jogador';
+  }
+
+  // Os códigos individuais dos ADMs são validados exclusivamente no servidor Supabase.
+
+  // Reconhecimento instantâneo do nome cadastrado como ADM.
+  $('admJoinName').addEventListener('input', () => {
+    const admInput = $('admJoinName');
+    const formattedAdmName = capitalizeNameWords(admInput.value);
+    if (admInput.value !== formattedAdmName) {
+      const cursor = admInput.selectionStart;
+      admInput.value = formattedAdmName;
+      if (cursor !== null) admInput.setSelectionRange(cursor, cursor);
+    }
+    const value = admInput.value;
+    const hasText = Boolean(value.trim());
+    const complete = isValidFullName(value);
+    const recognized = complete && ADM_CANONICAL_NAMES.has(normalizePersonName(value));
+    $('admNameValid').classList.toggle('show', recognized);
+    $('admNameInvalid').classList.toggle('show', hasText && !recognized);
+    $('admJoinName').setAttribute('aria-invalid', hasText && !recognized ? 'true' : 'false');
+    $('admJoinName').setCustomValidity(hasText && !complete ? 'Use nome e sobrenome com a primeira letra maiúscula (ex.: João Silva).' : '');
+  });
+
+  let admCodeCheckSequence = 0;
+  function setAdmCodeFeedback(state, message = '') {
+    const indicator = $('admCodeStatus');
+    indicator.className = 'adm-code-status' + (state ? ' ' + state : '');
+    indicator.textContent = state === 'valid' ? '✓' : state === 'invalid' ? '✕' : state === 'checking' ? '…' : '';
+    indicator.setAttribute('aria-label', message || (state === 'valid' ? 'Código correto' : state === 'invalid' ? 'Código incorreto' : state === 'checking' ? 'Verificando código' : 'Aguardando código'));
+  }
+
+  $('admJoinName').addEventListener('input', () => {
+    admCodeCheckSequence++;
+    setAdmCodeFeedback('');
+  });
+
+  $('admJoinCode').addEventListener('input', async () => {
+    const sequence = ++admCodeCheckSequence;
+    const typedCode = $('admJoinCode').value;
+    const canonicalName = ADM_CANONICAL_NAMES.get(normalizePersonName($('admJoinName').value.trim()));
+    if (!typedCode) { setAdmCodeFeedback(''); return; }
+    if (!canonicalName) { setAdmCodeFeedback('invalid', 'Selecione um nome de ADM válido'); return; }
+    if (!/^\d{4}$/.test(typedCode)) { setAdmCodeFeedback(''); return; }
+    setAdmCodeFeedback('checking');
+    try {
+      const response = await fetch(`${SUPABASE_URL}/functions/v1/pelada-adm-entry`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` },
+        body: JSON.stringify({ action: 'check-code', name: canonicalName, pin: typedCode })
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (sequence !== admCodeCheckSequence) return;
+      setAdmCodeFeedback(response.ok && payload.valid ? 'valid' : 'invalid', response.ok && payload.valid ? 'Código correto' : (payload.error || 'Código incorreto'));
+    } catch (_) {
+      if (sequence === admCodeCheckSequence) setAdmCodeFeedback('invalid', 'Não foi possível verificar agora');
+    }
+  });
+
+  async function registerPlayerName(name) {
+    const cleanName = String(name || '').trim().replace(/\s+/g, ' ');
+    if (!isValidFullName(cleanName)) throw new Error('Digite nome e sobrenome com as iniciais maiúsculas (ex.: João Silva).');
+    if (isAdm(cleanName)) throw new Error('Esse nome pertence a um ADM. Use a área exclusiva de ADMs.');
+    const dbName = cleanName.toLocaleLowerCase('pt-BR');
+    const {data: existing, error: findError} = await db.from('pelada_players')
+      .select('id,name').eq('normalized_name', dbName).maybeSingle();
+    if (findError) throw findError;
+    if (existing) {
+      playerNameCatalog.set(normalizePersonName(existing.name), existing.name);
+      updatePlayerSuggestions();
+      return {name: existing.name, existed: true};
+    }
+    const {data: created, error: insertError} = await db.from('pelada_players')
+      .insert({name: cleanName}).select('id,name').single();
+    if (insertError) {
+      if (insertError.code === '23505') throw new Error('Esse nome completo já está cadastrado. Use o cadastro existente; não será criado outro registro.');
+      throw insertError;
+    }
+    playerNameCatalog.set(normalizePersonName(created.name), created.name);
+    updatePlayerSuggestions();
+    return {name: created.name, existed: false};
+  }
+
+  $('registerPlayerBtn').addEventListener('click', async () => {
+    const button = $('registerPlayerBtn');
+    const result = $('playerRegisterResult');
+    const name = $('playerName').value;
+    result.className = 'player-register-result';
+    if (!name.trim()) {
+      result.classList.add('error');
+      result.textContent = 'Digite o nome completo antes de cadastrar.';
+      $('playerName').focus();
+      return;
+    }
+    button.disabled = true;
+    result.textContent = 'Salvando cadastro...';
+    try {
+      const saved = await registerPlayerName(name);
+      result.textContent = saved.existed ? `✓ ${saved.name} já estava cadastrado.` : `✓ ${saved.name} cadastrado permanentemente.`;
+      $('playerName').value = saved.name;
+      $('playerName').dispatchEvent(new Event('input'));
+    } catch (error) {
+      result.classList.add('error');
+      result.textContent = error.message || 'Não foi possível cadastrar o jogador.';
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  function isProhibitedNameError(error) {
+    const message = String(error?.message || error || '').toLocaleLowerCase('pt-BR');
+    return message.includes('nome contém palavra de fruta, objeto ou parte do corpo')
+      || message.includes('nome fictício')
+      || message.includes('nome ficticio')
+      || message.includes('nome inapropriado');
+  }
+
+  const prohibitedNameNotice = 'Proibido Apelidos e Nomes Inapropriado. Use um nome e sobrenome real. Seu nome será guardado no banco de dados.';
+
+  // Grupo e Convidado usam a mesma entrada pública segura. A categoria pode ser alterada a qualquer momento.
+  async function addPlayerToQueue(name, goalkeeper = false, guest = false) {
+    if (normalizePersonName(name) === 'shark') {
+      throw new Error(prohibitedNameNotice);
+    }
+    const response = await fetch(`${SUPABASE_URL}/functions/v1/pelada-adm-entry`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': SUPABASE_KEY,
+        'Authorization': `Bearer ${SUPABASE_KEY}`
+      },
+      body: JSON.stringify({
+        action: 'public-entry',
+        name: displayPlayerName(name),
+        is_goalkeeper: goalkeeper,
+        entry_category: guest ? 'Convidado' : 'Grupo'
+      })
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(payload.error || 'Não foi possível adicionar o participante à fila.');
+    return payload;
+  }
+
+  $('admJoinForm').addEventListener('submit', async event => {
+    event.preventDefault();
+    const typedName = $('admJoinName').value.trim();
+    const typedCode = $('admJoinCode').value;
+    const goalkeeper = $('admRole').value === 'true';
+    const canonicalName = isValidFullName(typedName) ? ADM_CANONICAL_NAMES.get(normalizePersonName(typedName)) : null;
+    const result = $('admJoinResult');
+    if (!isValidFullName(typedName)) {
+      result.className = 'adm-result error';
+      result.textContent = 'Use nome e sobrenome do ADM com a primeira letra maiúscula (ex.: Lins Fischer).';
+      $('admJoinName').focus();
+      return;
+    }
+    if (!canonicalName || !/^\d{4}$/.test(typedCode)) {
+      result.className = 'adm-result error';
+      result.textContent = 'Selecione um ADM cadastrado e informe o código individual de 4 dígitos.';
+      $('admJoinCode').value = '';
+      return;
+    }
+    $('admJoinBtn').disabled = true;
+    try {
+      const response = await fetch(`${SUPABASE_URL}/functions/v1/pelada-adm-entry`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': SUPABASE_KEY,
+          'Authorization': `Bearer ${SUPABASE_KEY}`
+        },
+        body: JSON.stringify({ name: canonicalName, pin: typedCode, is_goalkeeper: goalkeeper })
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload.error || 'Não foi possível validar o código do ADM.');
+      result.className = 'adm-result success';
+      result.textContent = `✓ ${payload.name || canonicalName} entrou na lista como ADM (${goalkeeper ? 'goleiro' : 'jogador de linha'}).`;
+      $('admJoinName').value = '';
+      $('admJoinName').dispatchEvent(new Event('input'));
+      $('admRole').value = 'false';
+      $('admJoinCode').value = '';
+      setAdmCodeFeedback('');
+      await loadQueue();
+    } catch (error) {
+      result.className = 'adm-result error';
+      result.textContent = isProhibitedNameError(error) ? prohibitedNameNotice
+        : String(error.message || '').includes('Limite de 4 goleiros')
+          ? 'O limite de 4 goleiros já foi atingido.'
+          : (error.message || 'Não foi possível adicionar o ADM. Tente novamente.');
+    } finally {
+      $('admJoinBtn').disabled = false;
+      await loadStatus();
+    }
+  });
+
+  function showConnectionError(message) {
+    $('statusNotice').className = 'notice closed';
+    $('statusNotice').textContent = message;
+  }
+
+  async function loadWeeklyClosedCount() {
+    try {
+      const {data, error} = await db.from('pelada_weekly_snapshots')
+        .select('week_start,closed_at,player_count')
+        .order('week_start', {ascending:false}).limit(1).maybeSingle();
+      if (error) throw error;
+      $('weeklyClosedCount').textContent = data ? String(data.player_count) : '—';
+      $('weeklyClosedLabel').textContent = data
+        ? 'Fechada em ' + new Intl.DateTimeFormat('pt-BR', {timeZone:'America/Fortaleza',day:'2-digit',month:'2-digit',year:'numeric'}).format(new Date(data.closed_at))
+        : 'Aguardando o próximo fechamento';
+    } catch (error) {
+      $('weeklyClosedCount').textContent = '—';
+      $('weeklyClosedLabel').textContent = 'Histórico indisponível';
+      console.error('Erro ao carregar o total semanal:', error);
+    }
+  }
+
+  async function loadStatus(refreshWeekly = true) {
+    try {
+      const {data, error} = await db.rpc('pelada_queue_status');
+      if (error) throw error;
+      const status = Array.isArray(data) ? data[0] : data;
+      if (!status) throw new Error('O servidor não retornou o status da lista.');
+      isOpen = !!status.is_open;
+      const count = Number(status.player_count || 0);
+      const keepers = Number(status.goalkeeper_count || 0);
+      $('count').textContent = String(count);
+      $('keepers').textContent = `${keepers}/4`;
+      $('statusNotice').className = 'notice status-banner ' + (isOpen ? 'good' : 'closed');
+      $('statusNotice').textContent = !isOpen
+        ? '🔒 LISTA FECHADA PARA MANUTENÇÃO. Abertura automática segunda-feira às 12:00.'
+        : '🟢 LISTA ABERTA PARA INSCRIÇÃO.';
+      $('headlineStatus').textContent = !isOpen ? 'LISTA FECHADA PARA MANUTENÇÃO' : 'LISTA ABERTA PARA INSCRIÇÃO';
+      $('headlineStatus').style.color = !isOpen ? '#ffaaaa' : '#8af0ba';
+      $('keeperNotice').style.display = keepers === 0 ? 'block' : 'none';
+      $('joinBtn').disabled = !isOpen;
+      if (refreshWeekly) await loadWeeklyClosedCount();
+      updateCountdown();
+    } catch (error) {
+      showConnectionError('Não foi possível consultar o status da lista. Toque em “Atualizar lista” e confira sua conexão.');
+      console.error('Erro no status Supabase:', error);
+    }
+  }
+
+  async function loadQueue(refreshStatus = true) {
+    try {
+      const {data, error} = await db.from('pelada_queue')
+        .select('id,is_goalkeeper,is_guest,arrived_at,player:pelada_players(name)')
+        .order('arrived_at', {ascending:true});
+      if (error) throw error;
+      players = (data || []).sort((a, b) =>
+        new Date(a.arrived_at || 0).getTime() - new Date(b.arrived_at || 0).getTime()
+      );
+      if ($('guestCount')) $('guestCount').textContent = String(players.filter(item => item.is_guest).length);
+      players.forEach(item => {
+        const playerName = item.player?.name;
+        if (playerName) playerNameCatalog.set(normalizePersonName(playerName), playerName);
+      });
+      updateUnifiedGroupQueueOptions();
+      updatePlayerSuggestions();
+      const initialsPalette = ['#ff6b6b','#4dabf7','#51cf66','#ffd43b','#cc5de8','#20c997','#ff922b','#f06595','#74c0fc','#a9e34b','#9775fa','#22b8cf','#e599f7','#94d82d','#ffa94d','#339af0','#f783ac','#69db7c','#fcc419','#845ef7','#3bc9db','#e64980','#8ce99a','#748ffc','#fab005'];
+      const usedInitialColors = new Set();
+      const initialsColorById = new Map();
+      players.forEach((player, index) => {
+        const key = String(player.id || player.player?.id || player.player?.name || index);
+        let hash = 0;
+        for (let i = 0; i < key.length; i++) hash = (hash * 31 + key.charCodeAt(i)) >>> 0;
+        let colorIndex = hash % initialsPalette.length;
+        if (usedInitialColors.size < initialsPalette.length) {
+          while (usedInitialColors.has(colorIndex)) colorIndex = (colorIndex + 1) % initialsPalette.length;
+          usedInitialColors.add(colorIndex);
+        }
+        initialsColorById.set(key, initialsPalette[colorIndex]);
+      });
+      const renderQueueItems = (items, emptyMessage) => items.length ? items.map((player, index) => `
+        <div class="person">
+          <div class="left">
+            <div class="num ${isAdm(player.player?.name) ? 'adm-diamond' : index >= Math.max(0, items.length - 4) ? 'last-four-red' : index === 0 ? 'podium-gold' : index === 1 ? 'podium-silver' : index === 2 ? 'podium-bronze' : ''}">${index + 1}</div>
+            <div>
+              <span class="name ${isAdm(player.player?.name) ? 'adm-name' : ''}">${escapeHtml(displayPlayerName(player.player?.name))}</span><span class="initials-tag" style="--initial-color:${initialsColorById.get(String(player.id || player.player?.id || player.player?.name || index))}" title="Identificação por iniciais">${escapeHtml((() => { const parts = String(displayPlayerName(player.player?.name) || '').trim().split(/\s+/).filter(Boolean); return player.is_guest ? (parts.length > 1 ? (parts[0][0] + parts[parts.length - 1][0]).toLocaleUpperCase('pt-BR') : parts[0].slice(0,2).toLocaleUpperCase('pt-BR')) : (parts[0] || '').slice(0,3).toLocaleUpperCase('pt-BR'); })())}</span>
+              ${isAdm(player.player?.name) ? '<span class="adm-crown" title="Administrador" aria-label="Administrador">♛</span><span class="adm-tag">ADM</span>' : (player.is_guest ? '<span class="con-tag" title="Convidado">CON</span>' : '<span class="gru-tag" title="Grupo inscrito">GRU</span>')}
+              <div class="muted">${new Intl.DateTimeFormat('pt-BR', {timeZone:'America/Fortaleza', day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'}).format(new Date(player.arrived_at))} • entrada na lista</div>
+            </div>
+          </div>
+        </div>
+      `).join('') : '<div class="empty">' + emptyMessage + '</div>';
+      const fieldPlayers = players.filter(player => !player.is_goalkeeper);
+      const goalkeepers = players.filter(player => player.is_goalkeeper);
+      $('queue').innerHTML = renderQueueItems(fieldPlayers, 'Nenhum jogador de linha na fila ainda.');
+      $('goalkeeperQueue').innerHTML = renderQueueItems(goalkeepers, 'Nenhum goleiro na fila ainda.');
+      const removeSelect = $('queueRemoveSelect');
+      if (removeSelect) {
+        const selectedName = removeSelect.value;
+        removeSelect.replaceChildren(new Option('Selecione um nome da fila', ''));
+        players.forEach(item => {
+          const name = item.player?.name;
+          if (name) removeSelect.appendChild(new Option(displayPlayerName(name), name));
+        });
+        if ([...removeSelect.options].some(option => option.value === selectedName)) removeSelect.value = selectedName;
+      }
+    } catch (error) {
+      players = [];
+      $('queue').innerHTML = '<div class="empty">Não foi possível carregar os jogadores. Verifique a conexão e toque em “Atualizar lista”.</div>';
+      console.error('Erro ao carregar fila Supabase:', error);
+    }
+    if (refreshStatus) await loadStatus(false);
+  }
+
+  $('joinForm').addEventListener('submit', async event => {
+    event.preventDefault();
+    const name = $('playerName').value.trim();
+    const goalkeeper = $('role').value === 'true';
+    if (!name) return;
+    if (goalkeeper && players.filter(player => player.is_goalkeeper).length >= 4) {
+      alert('O limite de 4 goleiros já foi atingido.');
+      return;
+    }
+    if (requestedAction !== 'remove' && !isValidFullName(name)) {
+      alert('Digite nome e sobrenome com a primeira letra maiúscula (ex.: João Silva).');
+      $('playerName').focus();
+      return;
+    }
+    if (isAdm(name)) {
+      alert('Administradores devem entrar pela área exclusiva “Entrada para ADMs”, usando o código ADM.');
+      $('playerName').value = '';
+      return;
+    }
+    $('joinBtn').disabled = true;
+    try {
+      await addPlayerToQueue(name, goalkeeper);
+      $('playerName').value = '';
+      $('playerNameStatus').textContent = '';
+      $('playerNameStatus').classList.remove('valid', 'invalid');
+      await loadQueue();
+    } catch (error) {
+      const message = String(error.message || error);
+      alert(message === prohibitedNameNotice || isProhibitedNameError(error) ? prohibitedNameNotice
+        : message.includes('Limite de 4 goleiros') ? 'O limite de 4 goleiros já foi atingido.'
+        : message.includes('fechada') ? 'A lista está fechada para manutenção. Abertura automática segunda-feira às 12:00.'
+        : message.toLowerCase().includes('duplicate') ? 'Este jogador já está na lista.'
+        : 'Não foi possível adicionar. Verifique a conexão e tente novamente.');
+    } finally {
+      await loadStatus();
+    }
+  });
+
+  // Coloca automaticamente em maiúscula a primeira letra de cada parte do nome do convidado.
+  $('guestName').addEventListener('input', event => {
+    const input = event.currentTarget;
+    const start = input.selectionStart;
+    const end = input.selectionEnd;
+    const formatted = input.value.replace(/(^|\s)(\p{L})/gu, (match, separator, letter) => separator + letter.toLocaleUpperCase('pt-BR'));
+    if (formatted !== input.value) {
+      input.value = formatted;
+      input.setSelectionRange(start, end);
+    }
+  });
+
+  $('guestForm').addEventListener('submit', async event => {
+    event.preventDefault();
+    const name = $('guestName').value.trim();
+    const goalkeeper = $('guestRole').value === 'true';
+    if (!isValidFullName(name)) {
+      alert('Digite nome e sobrenome do convidado, com as iniciais maiúsculas.');
+      $('guestName').focus();
+      return;
+    }
+    if (isAdm(name)) { alert('Use a entrada exclusiva para ADMs.'); return; }
+    if (goalkeeper && players.filter(player => player.is_goalkeeper).length >= 4) {
+      alert('O limite de 4 goleiros já foi atingido.');
+      return;
+    }
+    if (!isOpen) { alert('A lista está fechada para manutenção. Reabre segunda-feira às 12:00.'); return; }
+    $('guestBtn').disabled = true;
+    try {
+      await addPlayerToQueue(name, goalkeeper, true);
+      $('guestName').value = '';
+      $('guestRole').value = 'false';
+      await loadQueue();
+    } catch (error) {
+      const message = String(error.message || error);
+      alert(message === prohibitedNameNotice || isProhibitedNameError(error) ? prohibitedNameNotice
+        : message.includes('Limite de 4 goleiros') ? 'O limite de 4 goleiros já foi atingido.'
+        : message.toLowerCase().includes('duplicate') ? 'Este nome já está na fila.'
+        : 'Não foi possível adicionar o convidado. Verifique a conexão e tente novamente.');
+    } finally {
+      $('guestBtn').disabled = false;
+      await loadStatus();
+    }
+  });
+
+  // Formulário único para jogadores, convidados e ADMs.
+  const unifiedType = $('unifiedEntryType');
+  const unifiedName = $('unifiedEntryName');
+  const unifiedAdmSelect = $('unifiedAdmSelect');
+  [...ADM_CANONICAL_NAMES.values()].forEach(admName => { const option=document.createElement('option'); option.value=admName; option.textContent=admName; unifiedAdmSelect.appendChild(option); });
+  const unifiedResult = $('unifiedEntryResult');
+  const unifiedButton = $('unifiedEntryBtn');
+  function updateUnifiedGroupQueueOptions() {
+    const select = $('unifiedGroupQueueSelect');
+    if (!select) return;
+    const selected = select.value;
+    select.replaceChildren(new Option('Selecione um nome do Grupo que já está na fila', ''));
+    players
+      .filter(item => !item.is_guest && item.player?.name && !isAdm(item.player.name))
+      .forEach(item => {
+        const name = item.player.name;
+        const option = new Option(name, name);
+        select.appendChild(option);
+      });
+    if ([...select.options].some(option => option.value === selected)) select.value = selected;
+  }
+  $('unifiedGroupQueueSelect').addEventListener('change', event => {
+    if (event.target.value) {
+      unifiedName.value = event.target.value;
+      updateUnifiedAdmNameStatus();
+    }
+  });
+  function updateUnifiedEntryMode() {
+    const mode = unifiedType.value;
+    const entryPanel = $('unifiedEntryPanel');
+    entryPanel.classList.remove('mode-player','mode-adm','mode-guest');
+    entryPanel.classList.add(mode === 'adm' ? 'mode-adm' : mode === 'guest' ? 'mode-guest' : 'mode-player');
+    const heading = $('unifiedEntryHeading');
+    heading.textContent = mode === 'adm' ? '♛ ENTRADA DE ADM' : mode === 'player' ? '⚽ ENTRADA DE GRUPO' : '👥 ENTRADA DE CONVIDADOS';
+    if (mode === 'adm') {
+      const crown = document.createElement('span');
+      crown.className = 'unified-adm-crown';
+      crown.textContent = '♛';
+      crown.setAttribute('aria-label', 'Administrador');
+      heading.prepend(crown);
+    }
+    const entryActions = $('unifiedEntryActions');
+    const isAdmMode = mode === 'adm';
+    entryActions.style.display = 'grid';
+    $('unifiedRemoveBtn').style.display = 'none';
+    entryActions.style.gridTemplateColumns = '1fr';
+    unifiedButton.textContent = '＋ ENTRAR NA FILA';
+    $('unifiedRemoveBtn').textContent = '− RETIRAR DA FILA';
+    updateUnifiedAdmNameStatus();
+    unifiedName.placeholder = 'Digite o nome e sobrenome para entrada';
+    const isAdmSelection = mode === 'adm';
+    const isGroupSelection = mode === 'player';
+    unifiedName.style.display = isAdmSelection ? 'none' : 'block';
+    unifiedName.required = !isAdmSelection;
+    unifiedAdmSelect.style.display = isAdmSelection ? 'block' : 'none';
+    unifiedAdmSelect.required = isAdmSelection;
+    const groupQueueSelect = $('unifiedGroupQueueSelect');
+    groupQueueSelect.style.display = 'none';
+    if (!isAdmSelection) unifiedAdmSelect.value = '';
+    if (!isGroupSelection) groupQueueSelect.value = '';
+    const suggestions = $('unifiedNameSuggestions');
+    suggestions.replaceChildren();
+    const source = mode === 'adm' ? [...ADM_CANONICAL_NAMES.values()] : [...playerNameCatalog.values()];
+    source.filter(name => firstThreeLetters(name) === firstThreeLetters(unifiedName.value) && firstThreeLetters(unifiedName.value).length === 3)
+      .slice(0,12).forEach(name => { const option=document.createElement('option'); option.value=name; suggestions.appendChild(option); });
+  }
+  unifiedType.addEventListener('change', updateUnifiedEntryMode);
+  function updateUnifiedAdmNameStatus() {
+    const status = $('unifiedAdmNameStatus');
+    const isAdmMode = unifiedType.value === 'adm';
+    const recognized = isAdmMode && ADM_CANONICAL_NAMES.has(normalizePersonName(unifiedAdmSelect.value.trim()));
+    status.classList.toggle('show', recognized);
+    status.textContent = recognized ? '✓' : '';
+    status.setAttribute('aria-label', recognized ? 'Nome de ADM correto' : 'Nome de ADM ainda não reconhecido');
+  }
+  unifiedAdmSelect.addEventListener('change', updateUnifiedAdmNameStatus);
+  unifiedName.addEventListener('input', () => {
+    const formatted = capitalizeNameWords(unifiedName.value);
+    if (unifiedName.value !== formatted) unifiedName.value = formatted;
+    updateUnifiedAdmNameStatus();
+    const prefix = firstThreeLetters(unifiedName.value);
+    const source = unifiedType.value === 'adm' ? [...ADM_CANONICAL_NAMES.values()] : [...playerNameCatalog.values()];
+    const suggestions = $('unifiedNameSuggestions');
+    suggestions.replaceChildren();
+    if (prefix.length === 3) source.filter(name => firstThreeLetters(name) === prefix).slice(0,12).forEach(name => {
+      const option = document.createElement('option'); option.value = name; suggestions.appendChild(option);
+    });
+  });
+  updateUnifiedEntryMode();
+
+  // Em navegadores móveis, event.submitter pode vir vazio. Guardamos a ação
+  // do botão pressionado para garantir que RETIRAR nunca seja tratado como ENTRAR.
+  let pendingUnifiedAction = null;
+  unifiedButton.addEventListener('click', () => { pendingUnifiedAction = 'add'; unifiedName.minLength = 5; });
+  $('unifiedRemoveBtn').addEventListener('click', () => { pendingUnifiedAction = 'remove'; unifiedName.minLength = 1; });
+
+  $('unifiedEntryForm').addEventListener('submit', async event => {
+    event.preventDefault();
+    const mode = unifiedType.value;
+    const submittedAction = event.submitter?.value;
+    const requestedAction = mode === 'player'
+      ? (submittedAction === 'remove' || pendingUnifiedAction === 'remove' ? 'remove' : 'add')
+      : 'add';
+    pendingUnifiedAction = null;
+    const groupQueueSelect = $('unifiedGroupQueueSelect');
+    const selectedGroupName = mode === 'player' && requestedAction === 'remove'
+      ? groupQueueSelect.value
+      : '';
+    if (mode === 'player' && requestedAction === 'remove' && !selectedGroupName) {
+      unifiedResult.className = 'adm-result error';
+      unifiedResult.textContent = 'Selecione na lista o jogador do Grupo que deseja retirar.';
+      groupQueueSelect.focus();
+      return;
+    }
+    if (selectedGroupName) unifiedName.value = selectedGroupName;
+    const name = (mode === 'adm' ? unifiedAdmSelect.value : unifiedName.value).trim().replace(/\s+/g, ' ');
+    const goalkeeper = $('unifiedEntryRole').value === 'true';
+    const activeButton = requestedAction === 'remove' ? $('unifiedRemoveBtn') : unifiedButton;
+    unifiedResult.className = 'adm-result';
+    if (!isValidFullName(name)) {
+      unifiedResult.classList.add('error');
+      unifiedResult.textContent = 'Digite nome e sobrenome válidos.';
+      if (mode !== 'adm') unifiedName.focus();
+      return;
+    }
+    const queuedEntry = players.find(item =>
+      normalizePersonName(item.player?.name || '') === normalizePersonName(name) &&
+      (mode !== 'player' || requestedAction !== 'remove' || (!item.is_guest && !isAdm(item.player?.name || '')))
+    );
+    if (!isOpen && !(requestedAction === 'remove' && queuedEntry)) {
+      unifiedResult.classList.add('error');
+      unifiedResult.textContent = 'A lista está fechada para manutenção. Reabre na segunda-feira às 12:00.';
+      return;
+    }
+    if (mode !== 'adm' && !queuedEntry && goalkeeper && players.filter(player => player.is_goalkeeper).length >= 4) {
+      unifiedResult.classList.add('error');
+      unifiedResult.textContent = 'O limite de 4 goleiros já foi atingido.';
+      return;
+    }
+    activeButton.disabled = true;
+    unifiedResult.textContent = 'Processando...';
+    try {
+      if (mode === 'adm') {
+        const canonicalName = ADM_CANONICAL_NAMES.get(normalizePersonName(name));
+        if (!canonicalName) throw new Error('Selecione um ADM cadastrado.');
+        const removing = requestedAction === 'remove';
+        const response = await fetch(SUPABASE_URL + '/functions/v1/pelada-adm-entry', {
+          method:'POST',
+          headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer ' + SUPABASE_KEY},
+          body: JSON.stringify(removing
+            ? {action:'adm-public-remove',target_name:canonicalName}
+            : {action:'adm-public-entry',name:canonicalName,is_goalkeeper:goalkeeper})
+        });
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(payload.error || 'Não foi possível concluir a ação do ADM.');
+        unifiedResult.classList.add('success');
+        unifiedResult.textContent = removing
+          ? '✓ ' + (payload.name || canonicalName) + ' foi retirado da fila.'
+          : '✓ ' + (payload.name || canonicalName) + ' entrou na fila como ADM.';
+      } else {
+        if (isAdm(name)) throw new Error('Esse nome pertence a um ADM. Selecione a opção ADM.');
+        if (requestedAction === 'remove') {
+          if (!queuedEntry) throw new Error('Esse nome não está na fila.');
+          const response = await fetch(SUPABASE_URL + '/functions/v1/pelada-adm-entry', {
+            method: 'POST',
+            headers: {'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer ' + SUPABASE_KEY},
+            body: JSON.stringify(isAdm(queuedEntry.player?.name || name) ? {action:'adm-public-remove',target_name:ADM_CANONICAL_NAMES.get(normalizePersonName(queuedEntry.player?.name || name)) || queuedEntry.player?.name || name} : {action:'public-remove-entry', name: queuedEntry.player?.name || displayPlayerName(name)})
+          });
+          const payload = await response.json().catch(() => ({}));
+          if (!response.ok) throw new Error(payload.error || 'Não foi possível retirar esse nome da fila.');
+          unifiedResult.classList.add('success');
+          unifiedResult.textContent = '✓ ' + (payload.name || name) + ' foi retirado da fila.';
+        } else {
+          const guest = mode === 'guest';
+          await addPlayerToQueue(name, goalkeeper, guest);
+          unifiedResult.classList.add('success');
+          unifiedResult.textContent = guest ? '✓ Convidado adicionado à lista.' : '✓ Grupo adicionado à lista.';
+        }
+      }
+      unifiedName.value = '';
+      unifiedAdmSelect.value = '';
+      groupQueueSelect.value = '';
+      $('unifiedEntryRole').value = 'false';
+      await loadQueue();
+    } catch (error) {
+      unifiedResult.classList.add('error');
+      unifiedResult.textContent = isProhibitedNameError(error) ? prohibitedNameNotice : (error.message || 'Não foi possível concluir a ação.');
+    } finally {
+      activeButton.disabled = false;
+      await loadStatus();
+    }
+  });
+
+  $('refreshBtn').addEventListener('click', loadQueue);
+
+  $('queueRemoveBtn').addEventListener('click', async () => {
+    const select = $('queueRemoveSelect');
+    const status = $('queueRemoveStatus');
+    const button = $('queueRemoveBtn');
+    const name = select.value;
+    status.className = 'adm-result';
+    if (!name) {
+      status.classList.add('error');
+      status.textContent = 'Selecione o nome que deseja retirar da fila.';
+      select.focus();
+      return;
+    }
+    const queuedEntry = players.find(item => normalizePersonName(item.player?.name || '') === normalizePersonName(name));
+    if (!queuedEntry) {
+      status.classList.add('error');
+      status.textContent = 'Esse nome não está mais na fila. Atualize a lista.';
+      await loadQueue();
+      return;
+    }
+    button.disabled = true;
+    status.textContent = 'Retirando nome...';
+    try {
+      const response = await fetch(SUPABASE_URL + '/functions/v1/pelada-adm-entry', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer ' + SUPABASE_KEY},
+        body: JSON.stringify(isAdm(queuedEntry.player?.name || name) ? {action:'adm-public-remove',target_name:ADM_CANONICAL_NAMES.get(normalizePersonName(queuedEntry.player?.name || name)) || queuedEntry.player?.name || name} : {action:'public-remove-entry', name: queuedEntry.player?.name || name})
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload.error || 'Não foi possível retirar esse nome da fila.');
+      status.classList.add('success');
+      status.textContent = '✓ ' + (payload.name || name) + ' foi retirado da fila.';
+      select.value = '';
+      await loadQueue();
+    } catch (error) {
+      status.classList.add('error');
+      status.textContent = error.message || 'Não foi possível retirar esse nome.';
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  $('copyQueueBtn').addEventListener('click', async () => {
+    const button = $('copyQueueBtn');
+    const originalText = button.textContent;
+    const fieldPlayers = players.filter(item => !item.is_goalkeeper);
+    const goalkeepers = players.filter(item => item.is_goalkeeper);
+    const orderedPlayers = [...fieldPlayers, ...goalkeepers];
+    const names = orderedPlayers
+      .map(item => displayPlayerName(item.player?.name || '').trim())
+      .filter(Boolean);
+    if (!names.length) { alert('A fila está vazia no momento.'); return; }
+    const copiedText = names.join('\n');
+    button.disabled = true;
+    try {
+      if (navigator.clipboard?.writeText && window.isSecureContext) {
+        await navigator.clipboard.writeText(copiedText);
+      } else {
+        const temporary = document.createElement('textarea');
+        temporary.value = copiedText;
+        temporary.setAttribute('readonly', '');
+        temporary.style.position = 'fixed';
+        temporary.style.opacity = '0';
+        document.body.appendChild(temporary);
+        temporary.select();
+        const copied = document.execCommand('copy');
+        temporary.remove();
+        if (!copied) throw new Error('Não foi possível acessar a área de transferência.');
+      }
+      button.textContent = '✓ NOMES COPIADOS';
+      setTimeout(() => { button.textContent = originalText; }, 2200);
+    } catch (error) {
+      alert('Não foi possível copiar os nomes. Tente novamente.');
+      console.error('Erro ao copiar fila:', error);
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  // Sincronização em tempo real: qualquer entrada/retirada na fila é refletida
+  // automaticamente em todos os aparelhos conectados.
+  let queueRefreshTimer = null;
+  let liveQueueChannel = db.channel('pelada-live-queue');
+  const refreshLiveData = () => {
+    clearTimeout(queueRefreshTimer);
+    queueRefreshTimer = setTimeout(() => {
+      loadQueue(false);
+      loadStatus(false);
+    }, 180);
+  };
+  liveQueueChannel
+    .on('postgres_changes', {event:'*', schema:'public', table:'pelada_queue'}, refreshLiveData)
+    .subscribe((channelStatus) => {
+      if (channelStatus === 'SUBSCRIBED') refreshLiveData();
+      if (channelStatus === 'CHANNEL_ERROR' || channelStatus === 'TIMED_OUT' || channelStatus === 'CLOSED') {
+        console.warn('Canal de atualização ao vivo indisponível:', channelStatus);
+      }
+    });
+
+  // Ao voltar para a página ou recuperar a internet, busca a versão mais recente.
+  window.addEventListener('online', refreshLiveData);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') refreshLiveData();
+  });
+
+  // Prioriza a fila e o status; sugestões de nomes carregam depois, sem atrasar a abertura.
+  await Promise.all([loadQueue(false), loadStatus()]);
+  loadPlayerNameCatalog();
+  // O relógio e a contagem regressiva são atualizados a cada segundo.
+  // Reconsulta apenas o status do banco a cada 10 s para aplicar abertura/fechamento
+  // automático sem esperar até o próximo minuto.
+  setInterval(() => loadStatus(false), 10000);
+}).catch(error => {
+  const notice = document.getElementById('statusNotice');
+  if (notice) {
+    notice.className = 'notice closed';
+    notice.textContent = 'Falha ao iniciar a conexão. Abra este arquivo no Google Chrome com internet ativa. ' + (error?.message || '');
+  }
+  const queue = document.getElementById('queue');
+  if (queue) queue.innerHTML = '<div class="empty">A conexão não foi iniciada. Abra o HTML no Google Chrome e atualize a página.</div>';
+  const button = document.getElementById('joinBtn');
+  if (button) button.disabled = true;
+  console.error(error);
+});
+</script></body></html>
