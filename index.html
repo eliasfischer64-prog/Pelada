@@ -46,6 +46,7 @@ window.supabaseReady = new Promise((resolve, reject) => {
   tryNext();
 });
 </script>
+
 <style>
 :root{--bg:#08111f;--panel:#111f32;--line:#263850;--muted:#9db0c8;--white:#f4f7fb;--green:#39d98a;--red:#ff7070;--gold:#ffc857}
 *{box-sizing:border-box}body{margin:0;background:linear-gradient(90deg,rgba(3,9,18,.52),rgba(3,9,18,.68)),url("fundo_pelada_4k.jpg") center center/cover scroll no-repeat;color:var(--white);font:15px system-ui,Arial,sans-serif;min-height:100vh}
@@ -1291,92 +1292,70 @@ window.supabaseReady.then(async () => {
     }
   });
 
-  $('pdfBtn').addEventListener('click', () => {
-    $('pdfAuthPanel').hidden = false;
-    $('pdfAuthStatus').textContent = 'Somente ADMs ativos podem autorizar a exportação.';
-    $('pdfAdmName').focus();
-  });
-  $('pdfCancelBtn').addEventListener('click', () => {
-    $('pdfAuthPanel').hidden = true;
-    $('pdfAdmPin').value = '';
-    $('pdfAuthStatus').textContent = '';
-  });
-  $('pdfAuthForm').addEventListener('submit', async event => {
-    event.preventDefault();
-    const name = $('pdfAdmName').value.trim();
-    const pin = $('pdfAdmPin').value;
-    const status = $('pdfAuthStatus');
-    const confirm = $('pdfConfirmBtn');
-    confirm.disabled = true;
-    status.textContent = 'Validando autorização do ADM...';
-    try {
-      const response = await fetch(`${SUPABASE_URL}/functions/v1/pelada-adm-entry`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'apikey': SUPABASE_KEY,
-          'Authorization': `Bearer ${SUPABASE_KEY}`
-        },
-        body: JSON.stringify({action:'export-pdf', name, pin})
-      });
-      const payload = await response.json().catch(() => ({}));
-      if (!response.ok || !payload.ok) throw new Error(payload.error || 'Autorização não confirmada.');
-      await window.loadJsPdf();
-      if (!window.jspdf?.jsPDF) throw new Error('O gerador de PDF não ficou disponível. Tente novamente.');
-      const {jsPDF} = window.jspdf;
-      const rows = Array.isArray(payload.players) ? payload.players : [];
-      const doc = new jsPDF();
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(18);
-      doc.text('PELADA ONLINE', 14, 18);
-      doc.setFont('helvetica', 'normal');
-      doc.setFontSize(10);
-      doc.text('Lista de jogadores • ' + new Intl.DateTimeFormat('p  $('copyQueueBtn').addEventListener('click', async () => {
+  $('copyQueueBtn').addEventListener('click', async () => {
     const button = $('copyQueueBtn');
     const originalText = button.textContent;
-    if (!players.length) {
-      alert('A fila está vazia no momento.');
-      return;
-    }
+    if (!players.length) { alert('A fila está vazia no momento.'); return; }
     const rows = players.map((item, index) => {
       const name = displayPlayerName(item.player?.name || 'Nome não disponível');
-      const tags = [
-        isAdm(item.player?.name) ? 'ADM' : (item.is_guest ? 'CONVIDADO' : 'GRUPO'),
-        item.is_goalkeeper ? 'GOLEIRO' : ''
-      ].filter(Boolean).join(' • ');
+      const tags = [isAdm(item.player?.name) ? 'ADM' : (item.is_guest ? 'CONVIDADO' : 'GRUPO'), item.is_goalkeeper ? 'GOLEIRO' : ''].filter(Boolean).join(' • ');
       return (index + 1) + '. ' + name + ' — ' + tags;
     });
-    const copiedText = [
-      'PELADA ONLINE — FILA ATUAL',
-      'Total: ' + players.length + ' participante(s)',
-      '',
-      ...rows
-    ].join('\n');
+    const copiedText = ['PELADA ONLINE — FILA ATUAL', 'Total: ' + players.length + ' participante(s)', '', ...rows].join('\n');
     button.disabled = true;
     try {
-      if (navigator.clipboard?.writeText && window.isSecureContext) {
-        await navigator.clipboard.writeText(copiedText);
-      } else {
+      if (navigator.clipboard?.writeText && window.isSecureContext) await navigator.clipboard.writeText(copiedText);
+      else {
         const temporary = document.createElement('textarea');
-        temporary.value = copiedText;
-        temporary.setAttribute('readonly', '');
-        temporary.style.position = 'fixed';
-        temporary.style.opacity = '0';
-        document.body.appendChild(temporary);
-        temporary.select();
-        const copied = document.execCommand('copy');
-        temporary.remove();
+        temporary.value = copiedText; temporary.setAttribute('readonly', ''); temporary.style.position = 'fixed'; temporary.style.opacity = '0';
+        document.body.appendChild(temporary); temporary.select();
+        const copied = document.execCommand('copy'); temporary.remove();
         if (!copied) throw new Error('Não foi possível acessar a área de transferência.');
       }
       button.textContent = '✓ FILA COPIADA';
       setTimeout(() => { button.textContent = originalText; }, 2200);
-    } catch (error) {
-      alert('Não foi possível copiar a fila. Tente novamente.');
-      console.error('Erro ao copiar fila:', error);
-    } finally {
-      button.disabled = false;
-    }
-  }); + (error?.message || '');
+    } catch (error) { alert('Não foi possível copiar a fila. Tente novamente.'); console.error('Erro ao copiar fila:', error); }
+    finally { button.disabled = false; }
+  });
+
+  // Sincronização em tempo real: qualquer entrada/retirada na fila é refletida
+  // automaticamente em todos os aparelhos conectados.
+  let queueRefreshTimer = null;
+  let liveQueueChannel = db.channel('pelada-live-queue');
+  const refreshLiveData = () => {
+    clearTimeout(queueRefreshTimer);
+    queueRefreshTimer = setTimeout(() => {
+      loadQueue(false);
+      loadStatus(false);
+    }, 180);
+  };
+  liveQueueChannel
+    .on('postgres_changes', {event:'*', schema:'public', table:'pelada_queue'}, refreshLiveData)
+    .subscribe((channelStatus) => {
+      if (channelStatus === 'SUBSCRIBED') refreshLiveData();
+      if (channelStatus === 'CHANNEL_ERROR' || channelStatus === 'TIMED_OUT' || channelStatus === 'CLOSED') {
+        console.warn('Canal de atualização ao vivo indisponível:', channelStatus);
+      }
+    });
+
+  // Ao voltar para a página ou recuperar a internet, busca a versão mais recente.
+  window.addEventListener('online', refreshLiveData);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') refreshLiveData();
+  });
+
+  // Prioriza a fila e o status; sugestões de nomes carregam depois, sem atrasar a abertura.
+  await Promise.all([loadQueue(false), loadStatus()]);
+  loadPlayerNameCatalog();
+  // O relógio e a contagem regressiva são atualizados a cada segundo.
+  // Reconsulta apenas o status do banco a cada 10 s para aplicar abertura/fechamento
+  // automático sem esperar até o próximo minuto.
+  setInterval(() => loadStatus(false), 10000);
+}).catch(error => {
+  const notice = document.getElementById('statusNotice');
+  if (notice) {
+    notice.className = 'notice closed';
+    notice.textContent = 'Falha ao iniciar a conexão. Abra este arquivo no Google Chrome com internet ativa. ' + (error?.message || '');
   }
   const queue = document.getElementById('queue');
   if (queue) queue.innerHTML = '<div class="empty">A conexão não foi iniciada. Abra o HTML no Google Chrome e atualize a página.</div>';
