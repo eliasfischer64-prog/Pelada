@@ -166,6 +166,41 @@ body{background-image:linear-gradient(180deg,rgba(2,8,20,.38),rgba(2,8,18,.72)),
 @keyframes removeFieldPulse{0%,100%{filter:brightness(.9);box-shadow:0 0 8px rgba(255,25,55,.5),0 0 14px rgba(255,25,55,.25)}50%{filter:brightness(1.3);box-shadow:0 0 16px rgba(255,25,55,.95),0 0 32px rgba(255,25,55,.6)}}
 @media(prefers-reduced-motion:reduce){#entryCategory,#removeQueueSelect,#removeQueueBtn{animation:none!important}}
 
+
+/* Painel de entrada acompanha a categoria escolhida. */
+.entry-grid .player-panel{
+  transition:background .35s ease,border-color .35s ease,box-shadow .35s ease,filter .35s ease;
+  background:linear-gradient(145deg,rgba(3,16,33,.96),rgba(4,9,21,.94));
+}
+.entry-grid .player-panel.entry-category-group{
+  background:linear-gradient(125deg,rgba(0,48,24,.98),rgba(0,116,55,.96),rgba(0,48,24,.98));
+  border:2px solid #36ff91;
+  box-shadow:0 0 12px #19f77b,0 0 32px rgba(25,247,123,.72),inset 0 0 28px rgba(25,247,123,.22);
+  animation:entryPanelGreen 1.3s ease-in-out infinite;
+}
+.entry-grid .player-panel.entry-category-adm{
+  background:linear-gradient(125deg,#4d3100,#b77a08,#ffe59a,#a86b00,#392300);
+  border:2px solid #ffe18a;
+  box-shadow:0 0 14px #ffd34a,0 0 34px rgba(255,190,20,.78),inset 0 0 28px rgba(255,230,150,.25);
+  animation:entryPanelGold 1.25s ease-in-out infinite;
+}
+.entry-grid .player-panel.entry-category-guest{
+  background:linear-gradient(135deg,#fff,#e9edf2,#fff,#d9dee5);
+  border:2px solid #fff;
+  box-shadow:0 0 14px #fff,0 0 32px rgba(255,255,255,.75),inset 0 0 26px rgba(0,0,0,.13);
+  animation:entryPanelWhite 1.5s ease-in-out infinite;
+}
+.entry-grid .player-panel.entry-category-guest h2,
+.entry-grid .player-panel.entry-category-guest h2 span,
+.entry-grid .player-panel.entry-category-guest .muted{color:#111827!important;text-shadow:0 1px 2px rgba(255,255,255,.75)}
+#entryCategory.category-group{color:#eafff2;background:linear-gradient(120deg,#063b25,#087a43,#063b25);text-shadow:0 0 8px #39ff9b}
+#entryCategory.category-adm{color:#fff8dc;background:linear-gradient(120deg,#5b3900,#d69b16,#fff0b0,#b97800,#5b3900);border-color:#ffe18a;text-shadow:0 0 3px #fff,0 0 9px #ffdc62,0 0 15px #ff9d00;box-shadow:0 0 12px #ffd34a,0 0 28px rgba(255,190,20,.8),inset 0 0 14px rgba(255,255,255,.45);animation:diamondPulse 1.25s ease-in-out infinite}
+#entryCategory.category-guest{color:#111!important;background:linear-gradient(120deg,#fff,#e9edf2,#fff);border-color:#fff;text-shadow:0 0 3px #fff,0 0 8px #111;box-shadow:0 0 12px #fff,0 0 26px rgba(255,255,255,.8),inset 0 0 12px rgba(0,0,0,.16)}
+@keyframes entryPanelGreen{0%,100%{filter:brightness(.94);box-shadow:0 0 10px #19f77b,0 0 22px rgba(25,247,123,.5),inset 0 0 20px rgba(25,247,123,.16)}50%{filter:brightness(1.16);box-shadow:0 0 18px #19f77b,0 0 40px rgba(25,247,123,.9),inset 0 0 32px rgba(25,247,123,.3)}}
+@keyframes entryPanelGold{0%,100%{filter:brightness(.94);box-shadow:0 0 10px #ffd34a,0 0 22px rgba(255,190,20,.52),inset 0 0 20px rgba(255,230,150,.14)}50%{filter:brightness(1.2);box-shadow:0 0 18px #ffe18a,0 0 42px rgba(255,190,20,.95),inset 0 0 32px rgba(255,230,150,.32)}}
+@keyframes entryPanelWhite{0%,100%{filter:brightness(.96);box-shadow:0 0 10px #fff,0 0 22px rgba(255,255,255,.5),inset 0 0 18px rgba(0,0,0,.1)}50%{filter:brightness(1.12);box-shadow:0 0 18px #fff,0 0 38px rgba(255,255,255,.92),inset 0 0 28px rgba(0,0,0,.17)}}
+@media(prefers-reduced-motion:reduce){.entry-grid .player-panel,#entryCategory{animation:none!important}}
+
 </style>
 </head>
 <body><main class="site-shell">
@@ -636,8 +671,14 @@ window.supabaseReady.then(async () => {
 
   function updateEntryCategoryEffect() {
     const category = $('entryCategory').value;
+    const panel = document.querySelector('.entry-grid .player-panel');
+    const effectClass = category === 'ADM' ? 'adm' : category === 'Convidado' ? 'guest' : 'group';
     $('entryCategory').classList.remove('category-group','category-adm','category-guest');
-    $('entryCategory').classList.add(category === 'ADM' ? 'category-adm' : category === 'Convidado' ? 'category-guest' : 'category-group');
+    $('entryCategory').classList.add('category-' + effectClass);
+    if (panel) {
+      panel.classList.remove('entry-category-group','entry-category-adm','entry-category-guest');
+      panel.classList.add('entry-category-' + effectClass);
+    }
   }
   updateEntryCategoryEffect();
   $('entryCategory').addEventListener('change', () => {
@@ -690,6 +731,7 @@ window.supabaseReady.then(async () => {
         $('admJoinCode').value = '';
         $('role').value = 'false';
         $('entryCategory').value = 'Grupo';
+        updateEntryCategoryEffect();
         $('admCodeWrap').style.display = 'none';
         $('admJoinCode').required = false;
         await loadQueue();
