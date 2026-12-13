@@ -269,7 +269,7 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
 </section>
 <section class="panel queue-panel"><h2>📋 LISTA ATUAL</h2><div class="actions" style="margin-bottom:14px"><button class="secondary" id="copyNamesBtn" type="button">COPIAR NOMES</button><span id="copyNamesResult" class="muted" role="status" aria-live="polite"></span><button class="secondary" id="refreshBtn">Atualizar lista</button></div><div id="queue" class="list"><div class="empty">Carregando jogadores...</div></div></section>
 <section class="panel goalkeeper-panel"><h2>🧤 LISTA DE GOLEIROS</h2><div id="goalkeeperQueue" class="list"><div class="empty">Carregando goleiros...</div></div></section>
-<section class="panel remove-queue-panel"><h2>🔴 RETIRAR DA FILA</h2><div class="muted" style="margin-bottom:10px">A lista mostra todos que estão na fila. ZAP e CONVIDADOS só podem retirar o próprio nome. ADMs podem retirar qualquer pessoa usando seu código administrativo.</div><select id="removeQueueSelect" aria-label="Selecione o nome para retirar da fila"><option value="">Carregando nomes...</option></select><div class="adm-check-form" style="margin-top:10px"><select id="removeAdminSelect" aria-label="Selecione seu nome de ADM"><option value="">Acesso de participante (ZAP/CONVIDADOS)</option><option>Marcos Vinicius</option><option>Lins Fischer</option><option>Carlos Daniel</option><option>Anderson Silva</option><option>Artur Vitor</option><option>Elieser Henrique</option><option>João Tenório</option></select><input id="removeAdminPin" type="password" inputmode="numeric" maxlength="8" placeholder="Código ADM de 8 dígitos" autocomplete="off"></div><button id="removeQueueBtn" type="button" disabled style="margin-top:10px">✖ RETIRAR NOME DA FILA</button><div id="removeQueueResult" class="adm-result" aria-live="polite"></div><div class="pending-approval" style="margin-top:22px;padding-top:16px;border-top:1px solid var(--line)"><h3>♛ APROVAR REGISTROS — SOMENTE ADM</h3><div class="muted">Selecione seu nome de ADM para visualizar e analisar os registros pendentes.</div><select id="approvalAdminSelect" aria-label="Selecione seu nome de ADM" style="margin-top:10px"><option value="">Selecione seu nome de ADM</option><option>Marcos Vinicius</option><option>Lins Fischer</option><option>Carlos Daniel</option><option>Anderson Silva</option><option>Artur Vitor</option><option>Elieser Henrique</option><option>João Tenório</option></select><button id="manageNameRequestsBtn" class="secondary" type="button" style="margin-top:10px">♛ VER REGISTROS PENDENTES</button><div id="pendingApprovalResult" class="adm-result" aria-live="polite"></div><div id="pendingApprovalList" class="removal-history-list"></div></div><div class="removal-history"><h3>📋 MOVIMENTAÇÃO DA FILA</h3><div class="muted">Registros enviados, decisões dos ADMs e retiradas da fila, com data e hora.</div><div id="removalHistoryList" class="removal-history-list"><div class="empty">Carregando movimentações...</div></div></div></section>
+<section class="panel remove-queue-panel"><h2>🔴 RETIRAR DA FILA</h2><div class="muted" style="margin-bottom:10px">Qualquer pessoa pode retirar qualquer nome da fila. A retirada fica registrada na MOVIMENTAÇÃO DA FILA.</div><select id="removeQueueSelect" aria-label="Selecione o nome para retirar da fila"><option value="">Carregando nomes...</option></select><button id="removeQueueBtn" type="button" disabled style="margin-top:10px">✖ RETIRAR NOME DA FILA</button><div id="removeQueueResult" class="adm-result" aria-live="polite"></div><div class="pending-approval" style="margin-top:22px;padding-top:16px;border-top:1px solid var(--line)"><h3>♛ APROVAR REGISTROS — SOMENTE ADM</h3><div class="muted">Selecione seu nome de ADM para visualizar e analisar os registros pendentes.</div><select id="approvalAdminSelect" aria-label="Selecione seu nome de ADM" style="margin-top:10px"><option value="">Selecione seu nome de ADM</option><option>Marcos Vinicius</option><option>Lins Fischer</option><option>Carlos Daniel</option><option>Anderson Silva</option><option>Artur Vitor</option><option>Elieser Henrique</option><option>João Tenório</option></select><button id="manageNameRequestsBtn" class="secondary" type="button" style="margin-top:10px">♛ VER REGISTROS PENDENTES</button><div id="pendingApprovalResult" class="adm-result" aria-live="polite"></div><div id="pendingApprovalList" class="removal-history-list"></div></div><div class="removal-history"><h3>📋 MOVIMENTAÇÃO DA FILA</h3><div class="muted">Registros enviados, decisões dos ADMs e retiradas da fila, com data e hora.</div><div id="removalHistoryList" class="removal-history-list"><div class="empty">Carregando movimentações...</div></div></div></section>
 <div class="foot">Bora pra Pelada! • Esporte é vida! • Lista compartilhada e sincronizada pelo banco de dados</div>
 </main>
 <script>
@@ -1080,10 +1080,6 @@ window.supabaseReady.then(async () => {
     $('removeQueueBtn').disabled = !$('removeQueueSelect').value;
     $('removeQueueResult').textContent = '';
   });
-  $('removeAdminSelect').addEventListener('change', () => {
-    $('removeQueueResult').textContent = '';
-    $('removeAdminPin').value = '';
-  });
   $('removeQueueBtn').addEventListener('click', async () => {
     const selectedId = $('removeQueueSelect').value;
     const selectedOption = $('removeQueueSelect').selectedOptions[0];
@@ -1093,18 +1089,17 @@ window.supabaseReady.then(async () => {
       $('removeQueueResult').textContent = 'Selecione um nome que esteja na fila.';
       return;
     }
-    const adminName = $('removeAdminSelect').value.trim();
-    const adminPin = $('removeAdminPin').value.trim();
     const button = $('removeQueueBtn');
     button.disabled = true;
     $('removeQueueResult').className = 'adm-result';
-    $('removeQueueResult').textContent = 'Validando autorização e retirando nome...';
+    $('removeQueueResult').textContent = 'Retirando nome e registrando a movimentação...';
     try {
-      const requestBody = adminName
-        ? {action:'admin-remove-queue-entry',server_id:'servidor-01',name:adminName,pin:adminPin,queue_id:selectedId}
-        : {action:'public-remove-owned-entry',server_id:'servidor-01',queue_id:selectedId,owner_token:ownerToken,actor_name:visitorName || 'Participante'};
-      if (!adminName && !ownerToken) throw new Error('Registre seu nome neste aparelho antes de retirar seu próprio nome.');
-      if (adminName && !/^\d{8}$/.test(adminPin)) throw new Error('Informe o código ADM de 8 dígitos.');
+      const requestBody = {
+        action:'public-remove-any-entry',
+        server_id:'servidor-01',
+        queue_id:selectedId,
+        actor_name:visitorName || 'Participante não identificado'
+      };
       const response = await fetch(`${SUPABASE_URL}/functions/v1/pelada-adm-entry`, {
         method:'POST',
         headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`},
@@ -1113,9 +1108,8 @@ window.supabaseReady.then(async () => {
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(payload.error || 'Não foi possível retirar o nome da fila.');
       $('removeQueueResult').className = 'adm-result success';
-      $('removeQueueResult').textContent = `✓ ${payload.name || targetName} retirado da fila.`;
+      $('removeQueueResult').textContent = `✓ ${payload.name || targetName} retirado por ${payload.actor || 'participante'}; movimentação registrada.`;
       $('removeQueueSelect').value = '';
-      $('removeAdminPin').value = '';
       await Promise.all([loadQueue(), loadStatus(), loadRemovalHistory()]);
     } catch (error) {
       $('removeQueueResult').className = 'adm-result error';
