@@ -269,7 +269,7 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
 </section>
 <section class="panel queue-panel"><h2>📋 LISTA ATUAL</h2><div class="actions" style="margin-bottom:14px"><button class="secondary" id="copyNamesBtn" type="button">COPIAR NOMES</button><span id="copyNamesResult" class="muted" role="status" aria-live="polite"></span><button class="secondary" id="refreshBtn">Atualizar lista</button></div><div id="queue" class="list"><div class="empty">Carregando jogadores...</div></div></section>
 <section class="panel goalkeeper-panel"><h2>🧤 LISTA DE GOLEIROS</h2><div id="goalkeeperQueue" class="list"><div class="empty">Carregando goleiros...</div></div></section>
-<section class="panel remove-queue-panel"><h2>🔴 RETIRAR DA FILA</h2><div class="muted" style="margin-bottom:10px">Aqui aparecem somente seu próprio nome e os convidados que você adicionou neste aparelho.</div><select id="removeQueueSelect" aria-label="Selecione o nome para retirar da fila"><option value="">Carregando nomes...</option></select><button id="removeQueueBtn" type="button" disabled style="margin-top:10px">✖ RETIRAR NOME DA FILA</button><div id="removeQueueResult" class="adm-result" aria-live="polite"></div><div class="removal-history"><h3>📋 MOVIMENTAÇÃO DA FILA</h3><div class="muted">Histórico de quem retirou cada participante.</div><div id="removalHistoryList" class="removal-history-list"><div class="empty">Carregando movimentações...</div></div></div></section>
+<section class="panel remove-queue-panel"><h2>🔴 RETIRAR DA FILA</h2><div class="muted" style="margin-bottom:10px">Aqui aparecem somente seu próprio nome e os convidados que você adicionou neste aparelho.</div><select id="removeQueueSelect" aria-label="Selecione o nome para retirar da fila"><option value="">Carregando nomes...</option></select><button id="removeQueueBtn" type="button" disabled style="margin-top:10px">✖ RETIRAR NOME DA FILA</button><div id="removeQueueResult" class="adm-result" aria-live="polite"></div><div class="pending-approval" style="margin-top:22px;padding-top:16px;border-top:1px solid var(--line)"><h3>♛ APROVAR REGISTROS — SOMENTE ADM</h3><div class="muted">Somente ADMs autenticados com código individual podem aceitar ou recusar solicitações.</div><button id="manageNameRequestsBtn" class="secondary" type="button" style="margin-top:10px">🔐 ACESSO ADM / VER PENDENTES</button><div id="pendingApprovalResult" class="adm-result" aria-live="polite"></div><div id="pendingApprovalList" class="removal-history-list"></div></div><div class="removal-history"><h3>📋 MOVIMENTAÇÃO DA FILA</h3><div class="muted">Registros enviados, decisões dos ADMs e retiradas da fila, com data e hora.</div><div id="removalHistoryList" class="removal-history-list"><div class="empty">Carregando movimentações...</div></div></div></section>
 <div class="foot">Bora pra Pelada! • Esporte é vida! • Lista compartilhada e sincronizada pelo banco de dados</div>
 </main>
 <script>
@@ -697,22 +697,41 @@ window.supabaseReady.then(async () => {
   async function loadRemovalHistory() {
     const container = $('removalHistoryList');
     if (!container) return;
-    try {
+    const call = async action => {
       const response = await fetch(SUPABASE_URL + '/functions/v1/pelada-adm-entry', {
         method: 'POST',
         headers: {'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer ' + SUPABASE_KEY},
-        body: JSON.stringify({action:'list-removal-logs',server_id:'servidor-01'})
+        body: JSON.stringify({action,server_id:'servidor-01'})
       });
       const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload.error || 'Não foi possível carregar o histórico.');
-      const logs = (payload.logs || []).filter(log => !log.server_id || log.server_id === 'servidor-01');
-      if (!logs.length) { container.innerHTML = '<div class="empty">Nenhuma retirada registrada ainda.</div>'; return; }
-      container.innerHTML = logs.map(log => {
-        const whenText = log.removed_at ? new Date(log.removed_at).toLocaleString('pt-BR',{timeZone:'America/Fortaleza',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}) : '';
-        return '<div class="removal-history-item"><strong>' + escapeHtml(log.admin_name || 'Responsável') + '</strong> retirou <strong>' + escapeHtml(log.player_name || 'Participante') + '</strong><time>' + escapeHtml(whenText) + '</time></div>';
+      if (!response.ok) throw new Error(payload.error || 'Não foi possível carregar a movimentação.');
+      return payload;
+    };
+    try {
+      const [removals, registrations] = await Promise.all([call('list-removal-logs'), call('list-name-activity')]);
+      const events = [];
+      (registrations.records || []).forEach(record => {
+        const requestedAt = record.requested_at ? new Date(record.requested_at).getTime() : 0;
+        const category = record.entry_category === 'Convidado' ? 'CONVIDADO' : 'ZAP';
+        const stateText = record.status === 'approved' ? 'foi ACEITO por ' + (record.decided_by || 'ADM')
+          : record.status === 'rejected' ? 'foi RECUSADO por ' + (record.decided_by || 'ADM')
+          : 'aguarda análise de um ADM';
+        const actorText = record.status === 'pending' ? 'Solicitação de ' : 'Registro de ';
+        events.push({time:requestedAt, html:'<strong>' + actorText + escapeHtml(record.display_name) + '</strong> (' + category + ') ' + stateText,
+          stamp:record.decided_at || record.requested_at});
+      });
+      (removals.logs || []).forEach(log => {
+        const time = log.removed_at ? new Date(log.removed_at).getTime() : 0;
+        events.push({time,html:'<strong>' + escapeHtml(log.admin_name || 'Responsável') + '</strong> retirou <strong>' + escapeHtml(log.player_name || 'Participante') + '</strong>',stamp:log.removed_at});
+      });
+      events.sort((a,b)=>b.time-a.time);
+      if (!events.length) { container.innerHTML = '<div class="empty">Nenhuma movimentação registrada ainda.</div>'; return; }
+      container.innerHTML = events.slice(0,150).map(event => {
+        const whenText = event.stamp ? new Date(event.stamp).toLocaleString('pt-BR',{timeZone:'America/Fortaleza',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}) : '';
+        return '<div class="removal-history-item">' + event.html + '<time>' + escapeHtml(whenText) + '</time></div>';
       }).join('');
     } catch (error) {
-      container.innerHTML = '<div class="empty">Histórico temporariamente indisponível.</div>';
+      container.innerHTML = '<div class="empty">Movimentação temporariamente indisponível.</div>';
       console.warn('Falha ao carregar movimentações:', error);
     }
   }
@@ -938,16 +957,20 @@ window.supabaseReady.then(async () => {
     }
     $('joinBtn').disabled = true;
     try {
-      await addPlayerToQueue(selectedName, goalkeeper, category);
+      const mainRequest = await addPlayerToQueue(selectedName, goalkeeper, category);
       let addedGuest = false;
       if (extraGuest && normalizePersonName(extraGuest) !== normalizePersonName(selectedName)) {
         await addPlayerToQueue(extraGuest, false, 'Convidado');
         addedGuest = true;
       }
       result.className = 'adm-result success';
-      result.textContent = addedGuest
-        ? '✓ Seu nome e o convidado adicional entraram na fila.'
-        : (category === 'Convidado' ? '✓ Seu nome registrado entrou na fila como convidado.' : '✓ Seu nome registrado entrou na fila.');
+      result.textContent = mainRequest.already_in_queue
+        ? '✓ Este nome já está na fila.'
+        : mainRequest.already_pending
+          ? '✓ Sua solicitação já está aguardando análise de um ADM.'
+          : (addedGuest
+            ? '✓ Solicitações enviadas para seu nome e o convidado. Aguardando aprovação de ADM.'
+            : '✓ Solicitação enviada. Seu nome ficará na fila após aprovação de um ADM.');
       $('savedVisitorSelect').value = '';
       $('playerName').value = '';
       $('playerNameStatus').textContent = '';
@@ -966,6 +989,83 @@ window.supabaseReady.then(async () => {
     }
   });
 
+
+  let activeApprovalAdminName = '';
+  async function callApprovalAction(action, adminName, pin, targetName = '') {
+    const response = await fetch(SUPABASE_URL + '/functions/v1/pelada-adm-entry', {
+      method:'POST',
+      headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer ' + SUPABASE_KEY},
+      body:JSON.stringify({action,server_id:'servidor-01',name:adminName,pin,target_name:targetName})
+    });
+    const payload = await response.json().catch(()=>({}));
+    if (!response.ok) throw new Error(payload.error || 'Ação administrativa não autorizada.');
+    return payload;
+  }
+  function renderPendingApprovals(rows) {
+    const list = $('pendingApprovalList');
+    if (!rows.length) {
+      list.innerHTML = '<div class="empty">Não existem nomes pendentes de aprovação.</div>';
+      return;
+    }
+    list.innerHTML = rows.map(row => '<div class="removal-history-item"><strong>' + escapeHtml(row.display_name) +
+      '</strong><span class="muted"> • ' + (row.is_goalkeeper ? 'Goleiro' : 'Jogador') + '</span>' +
+      '<div class="actions" style="margin-top:8px"><button type="button" class="secondary" data-name-decision="approve" data-name="' + escapeHtml(row.display_name) + '">✓ ACEITAR</button>' +
+      '<button type="button" class="secondary" data-name-decision="reject" data-name="' + escapeHtml(row.display_name) + '">✖ RECUSAR</button></div>' +
+      (row.requested_at ? '<time>' + escapeHtml(new Date(row.requested_at).toLocaleString('pt-BR',{timeZone:'America/Fortaleza',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})) + '</time>' : '') +
+      '</div>').join('');
+  }
+  $('manageNameRequestsBtn').addEventListener('click', async () => {
+    const result = $('pendingApprovalResult');
+    const adminName = window.prompt('Nome completo do ADM:');
+    if (!adminName || !adminName.trim()) return;
+    const pin = window.prompt('Código individual de 8 dígitos do ADM:');
+    if (!pin) return;
+    result.className = 'adm-result';
+    result.textContent = 'Validando ADM e consultando solicitações...';
+    $('manageNameRequestsBtn').disabled = true;
+    try {
+      const payload = await callApprovalAction('list-pending',adminName.trim(),pin.trim());
+      activeApprovalAdminName = payload.admin || adminName.trim();
+      renderPendingApprovals(payload.pending || []);
+      result.className = 'adm-result success';
+      result.textContent = 'Acesso autorizado: ' + activeApprovalAdminName + '.';
+    } catch(error) {
+      activeApprovalAdminName = '';
+      $('pendingApprovalList').innerHTML = '';
+      result.className = 'adm-result error';
+      result.textContent = error.message || 'Acesso negado.';
+    } finally {
+      $('manageNameRequestsBtn').disabled = false;
+    }
+  });
+  $('pendingApprovalList').addEventListener('click', async event => {
+    const button = event.target.closest('button[data-name-decision]');
+    if (!button) return;
+    if (!activeApprovalAdminName) {
+      $('pendingApprovalResult').className = 'adm-result error';
+      $('pendingApprovalResult').textContent = 'Faça o acesso ADM antes de analisar nomes.';
+      return;
+    }
+    const targetName = button.dataset.name || '';
+    const decision = button.dataset.nameDecision;
+    const pin = window.prompt('Confirme o código individual de 8 dígitos do ADM ' + activeApprovalAdminName + ':');
+    if (!pin) return;
+    button.disabled = true;
+    try {
+      const payload = await callApprovalAction(decision === 'approve' ? 'approve-name' : 'reject-name',activeApprovalAdminName,pin.trim(),targetName);
+      $('pendingApprovalResult').className = 'adm-result success';
+      $('pendingApprovalResult').textContent = decision === 'approve'
+        ? '✓ ' + payload.name + ' aceito por ' + payload.admin + ' e adicionado à fila.'
+        : '✓ ' + payload.name + ' recusado por ' + payload.admin + '.';
+      const refreshed = await callApprovalAction('list-pending',activeApprovalAdminName,pin.trim());
+      renderPendingApprovals(refreshed.pending || []);
+      await Promise.all([loadQueue(),loadStatus(),loadRemovalHistory()]);
+    } catch(error) {
+      $('pendingApprovalResult').className = 'adm-result error';
+      $('pendingApprovalResult').textContent = error.message || 'Não foi possível registrar a decisão.';
+      button.disabled = false;
+    }
+  });
 
   $('removeQueueSelect').addEventListener('change', () => {
     $('removeQueueBtn').disabled = !$('removeQueueSelect').value;
