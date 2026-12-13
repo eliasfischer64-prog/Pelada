@@ -260,7 +260,7 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
   </form>
   <div id="entryResult" class="adm-result" aria-live="polite"></div>
   <div class="player-register-row"><button id="registerPlayerBtn" class="secondary" type="button">♛ Cadastrar nome (somente ADM)</button><span id="playerRegisterResult" class="player-register-result" aria-live="polite"></span></div>
-  <div class="muted" style="margin-top:10px">O cadastro de novos nomes no banco continua exclusivo dos ADMs e exige autenticação. Para entrar na fila, escolha ZAP, ADMs ou Convidados.</div>
+  <div class="muted" style="margin-top:10px">Ao solicitar entrada, seu nome ficará pendente até um ADM aceitar. Somente ADMs podem aceitar ou recusar registros. Escolha ZAP, ADMs ou Convidados.</div>
  </section>
 </section>
 <section class="cards metric-strip">
@@ -717,7 +717,7 @@ window.supabaseReady.then(async () => {
           : record.status === 'rejected' ? 'foi RECUSADO por ' + (record.decided_by || 'ADM')
           : 'aguarda análise de um ADM';
         const actorText = record.status === 'pending' ? 'Solicitação de ' : 'Registro de ';
-        events.push({time:requestedAt, html:'<strong>' + actorText + escapeHtml(record.display_name) + '</strong> (' + category + ') ' + stateText,
+        events.push({time:(record.decided_at ? new Date(record.decided_at).getTime() : requestedAt), html:'<strong>' + actorText + escapeHtml(record.display_name) + '</strong> (' + category + ') ' + stateText,
           stamp:record.decided_at || record.requested_at});
       });
       (removals.logs || []).forEach(log => {
@@ -976,7 +976,7 @@ window.supabaseReady.then(async () => {
       $('playerNameStatus').textContent = '';
       $('playerNameStatus').classList.remove('valid', 'invalid');
       $('role').value = 'false';
-      await loadQueue();
+      await Promise.all([loadQueue(), loadRemovalHistory()]);
     } catch (error) {
       const message = String(error.message || error);
       result.className = 'adm-result error';
