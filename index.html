@@ -961,7 +961,15 @@ window.supabaseReady.then(async () => {
       players.forEach((player, index) => {
         const key = String(player.id || player.player?.id || player.player?.name || index);
         let hash = 0;
-        for (let i = 0; i < key.length; i++) hash = (hash * 31 + key.charCodeAt(i)) >>>       const renderQueueItems = (items, emptyMessage) => items.length ? items.map((player, index) => `
+        for (let i = 0; i < key.length; i++) hash = (hash * 31 + key.charCodeAt(i)) >>> 0;
+        let colorIndex = hash % initialsPalette.length;
+        if (usedInitialColors.size < initialsPalette.length) {
+          while (usedInitialColors.has(colorIndex)) colorIndex = (colorIndex + 1) % initialsPalette.length;
+          usedInitialColors.add(colorIndex);
+        }
+        initialsColorById.set(key, initialsPalette[colorIndex]);
+      });
+      const renderQueueItems = (items, emptyMessage) => items.length ? items.map((player, index) => `
         <div class="person">
           <div class="left">
             <div class="num ${index >= Math.max(0, items.length - 4) ? 'last-four-red' : isAdm(player.player?.name) ? 'adm-diamond' : index === 0 ? 'podium-gold' : index === 1 ? 'podium-silver' : index === 2 ? 'podium-bronze' : ''}">${index + 1}</div>
