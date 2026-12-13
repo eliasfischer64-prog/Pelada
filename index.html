@@ -1064,7 +1064,7 @@ window.supabaseReady.then(async () => {
         ? {action:'admin-remove-queue-entry',server_id:'servidor-01',name:adminName,pin:adminPin,queue_id:selectedId}
         : {action:'public-remove-owned-entry',server_id:'servidor-01',queue_id:selectedId,owner_token:ownerToken,actor_name:visitorName || 'Participante'};
       if (!adminName && !ownerToken) throw new Error('Registre seu nome neste aparelho antes de retirar seu próprio nome.');
-      if (adminName && !/^\\d{8}$/.test(adminPin)) throw new Error('Informe o código ADM de 8 dígitos.');
+      if (adminName && !/^\d{8}$/.test(adminPin)) throw new Error('Informe o código ADM de 8 dígitos.');
       const response = await fetch(`${SUPABASE_URL}/functions/v1/pelada-adm-entry`, {
         method:'POST',
         headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`},
