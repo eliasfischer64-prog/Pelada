@@ -236,7 +236,6 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
  <div id="scheduleMessage" class="countdown-foot">A lista encerra domingo às 10:00. A limpeza automática acontece às 11:00 e reabre segunda-feira às 12:00.</div>
 </section>
 <div id="statusNotice" class="notice status-banner">Carregando conexão com o banco de dados...</div>
-<div id="keeperNotice" class="notice warn">⚠️ ATENÇÃO: nenhum goleiro cadastrado na lista!</div>
 <section class="entry-grid">
  <section class="panel player-panel"><h2>⚽ ENTRADA DO ZAP</h2>
   <form id="joinForm" class="form player-form">
@@ -593,7 +592,6 @@ window.supabaseReady.then(async () => {
         : '🟢 LISTA ABERTA PARA INSCRIÇÃO.';
       $('headlineStatus').textContent = !isOpen ? 'LISTA FECHADA PARA MANUTENÇÃO' : 'LISTA ABERTA PARA INSCRIÇÃO';
       $('headlineStatus').style.color = !isOpen ? '#ffaaaa' : '#8af0ba';
-      $('keeperNotice').style.display = keepers === 0 ? 'block' : 'none';
       $('joinBtn').disabled = !isOpen;
       updateCountdown();
     } catch (error) {
