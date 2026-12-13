@@ -161,14 +161,14 @@ body{background-image:linear-gradient(180deg,rgba(2,8,20,.38),rgba(2,8,18,.72)),
 </section>
 <section class="card countdown-panel" aria-live="polite">
  <div id="headlineStatus" class="countdown-headline">LISTA ABERTA PARA INSCRIÇÃO</div>
- <div id="countdownLabel" class="countdown-label">TEMPO RESTANTE ATÉ DOMINGO ÀS 00:00</div>
+ <div id="countdownLabel" class="countdown-label">TEMPO RESTANTE ATÉ DOMINGO ÀS 23:57</div>
  <div class="countdown-grid">
   <div><strong id="cdDays">00</strong><span>DIAS</span></div>
   <div><strong id="cdHours">00</strong><span>HORAS</span></div>
   <div><strong id="cdMinutes">00</strong><span>MINUTOS</span></div>
   <div><strong id="cdSeconds">00</strong><span>SEGUNDOS</span></div>
  </div>
- <div id="scheduleMessage" class="countdown-foot">A lista fecha domingo às 00:00. A manutenção começa às 00:01 e reabre segunda-feira às 12:00.</div>
+ <div id="scheduleMessage" class="countdown-foot">A lista encerra domingo às 23:57. A limpeza acontece segunda-feira às 00:00 e reabre às 12:00.</div>
 </section>
 <div id="statusNotice" class="notice status-banner">Carregando conexão com o banco de dados...</div>
 <div id="capacityNotice" class="notice closed" style="display:none">🔒 LISTA CHEIA. Os jogadores não podem acrescentar novos nomes. ADMs podem acrescentar mais nomes acima da quantidade de 25 pessoas.</div>
@@ -233,8 +233,8 @@ window.supabaseReady.then(async () => {
     if (isOpen) {
       const daysUntilSunday = 7 - weekday;
       const sunday = new Date(localMidnightUtc + daysUntilSunday * 86400000);
-      target = fortalezaTarget({year:sunday.getUTCFullYear(), month:sunday.getUTCMonth()+1, day:sunday.getUTCDate()}, 0);
-      label = 'TEMPO RESTANTE ATÉ DOMINGO ÀS 00:00';
+      target = new Date(Date.UTC(sunday.getUTCFullYear(), sunday.getUTCMonth(), sunday.getUTCDate(), 2, 57, 0));
+      label = 'TEMPO RESTANTE ATÉ DOMINGO ÀS 23:57';
     } else {
       const addDays = weekday === 0 ? 1 : 0;
       const monday = new Date(localMidnightUtc + addDays * 86400000);
@@ -246,7 +246,7 @@ window.supabaseReady.then(async () => {
     ['cdDays','cdHours','cdMinutes','cdSeconds'].forEach((id,index) => { $(id).textContent = String(values[index]).padStart(2,'0'); });
     $('countdownLabel').textContent = label;
     $('scheduleMessage').textContent = isOpen
-      ? 'A lista fecha domingo às 00:00. A manutenção começa às 00:01 e a reabertura será segunda-feira às 12:00.'
+      ? 'A lista encerra domingo às 23:57. A limpeza acontece segunda-feira às 00:00 e a reabertura será às 12:00.'
       : 'Lista fechada para manutenção. Reabertura automática segunda-feira às 12:00.';
   }
   setInterval(updateCountdown, 1000);
