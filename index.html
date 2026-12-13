@@ -147,6 +147,25 @@ body{background-image:linear-gradient(180deg,rgba(2,8,20,.38),rgba(2,8,18,.72)),
 .location-link:hover{filter:brightness(1.08);transform:translateY(-1px)}
 @media(max-width:600px){.location-panel{flex-wrap:wrap}.location-info{flex:1 1 calc(100% - 55px)}.location-link{width:100%}}
 
+
+/* Efeitos permanentes nas três áreas de entrada. */
+#entryCategory{font-weight:950;letter-spacing:.45px;transition:background .25s,border-color .25s,box-shadow .25s,color .25s}
+#entryCategory.category-group{color:#caffdf;background:linear-gradient(120deg,#063b25,#087a43,#063b25);border:2px solid #36ff91;box-shadow:0 0 9px #19f77b,0 0 22px rgba(25,247,123,.65),inset 0 0 13px rgba(25,247,123,.22);animation:groupPulse 1.25s ease-in-out infinite}
+#entryCategory.category-adm{color:#fff;background:linear-gradient(120deg,#28313d,#aab8c9,#f8fbff,#66788e,#28313d);border:2px solid #f5fbff;box-shadow:0 0 10px #fff,0 0 24px rgba(210,232,255,.8),inset 0 0 14px rgba(255,255,255,.55);animation:diamondPulse 1.4s ease-in-out infinite}
+#entryCategory.category-guest{color:#fff;background:linear-gradient(120deg,#515a68,#fff,#cbd5e1,#fff,#515a68);border:2px solid #fff;box-shadow:0 0 10px #fff,0 0 24px rgba(255,255,255,.7),inset 0 0 14px rgba(255,255,255,.35);animation:whitePulse 1.5s ease-in-out infinite}
+@keyframes groupPulse{0%,100%{filter:brightness(.88);box-shadow:0 0 7px #19f77b,0 0 14px rgba(25,247,123,.4)}50%{filter:brightness(1.3);box-shadow:0 0 14px #19f77b,0 0 30px rgba(25,247,123,.85)}}
+@keyframes diamondPulse{0%,100%{filter:brightness(.9);box-shadow:0 0 8px #dcecff,0 0 17px rgba(210,232,255,.5)}50%{filter:brightness(1.35);box-shadow:0 0 16px #fff,0 0 32px rgba(210,232,255,.95)}}
+@keyframes whitePulse{0%,100%{filter:brightness(.9);box-shadow:0 0 8px #fff,0 0 16px rgba(255,255,255,.45)}50%{filter:brightness(1.3);box-shadow:0 0 15px #fff,0 0 30px rgba(255,255,255,.9)}}
+.goalkeeper-panel{border:2px solid #45c9ff;box-shadow:0 0 18px rgba(40,180,255,.25),inset 0 0 16px rgba(40,180,255,.06)}
+.goalkeeper-panel h2{color:#8bdcff!important}
+.remove-queue-panel{border:2px solid #ff263d;box-shadow:0 0 15px rgba(255,30,55,.3),inset 0 0 16px rgba(255,30,55,.08)}
+.remove-queue-panel h2{color:#ff6676!important}
+#removeQueueSelect{width:100%;min-height:50px;color:#fff;background:linear-gradient(110deg,#650b18,#b5122a,#650b18);border:2px solid #ff4359;font-weight:900;box-shadow:0 0 10px rgba(255,25,55,.75),0 0 24px rgba(255,25,55,.4);animation:removeFieldPulse 1.25s ease-in-out infinite}
+#removeQueueBtn{width:100%;min-height:50px;color:#fff;background:linear-gradient(120deg,#ff6676,#c90025,#ff334d);border:2px solid #ff9aa5;font-weight:1000;letter-spacing:.6px;box-shadow:0 0 12px rgba(255,25,55,.85),0 0 25px rgba(255,25,55,.45);animation:removeFieldPulse 1.25s ease-in-out infinite}
+#removeQueueBtn:disabled{opacity:.55;filter:grayscale(.5)}
+@keyframes removeFieldPulse{0%,100%{filter:brightness(.9);box-shadow:0 0 8px rgba(255,25,55,.5),0 0 14px rgba(255,25,55,.25)}50%{filter:brightness(1.3);box-shadow:0 0 16px rgba(255,25,55,.95),0 0 32px rgba(255,25,55,.6)}}
+@media(prefers-reduced-motion:reduce){#entryCategory,#removeQueueSelect,#removeQueueBtn{animation:none!important}}
+
 </style>
 </head>
 <body><main class="site-shell">
@@ -193,7 +212,9 @@ body{background-image:linear-gradient(180deg,rgba(2,8,20,.38),rgba(2,8,18,.72)),
  <div class="card"><div class="muted">🧤 Goleiros</div><div class="metric" id="keepers">0</div></div>
  <div class="card"><div class="muted">⚠️ Vagas disponíveis</div><div class="metric" id="vacancies">25</div></div>
 </section>
-<section class="panel queue-panel"><h2>📋 LISTA ATUAL</h2><div class="notice warn">📢 Para retirar seu nome da lista, solicite ao ADM Lins Fischer.</div><div class="actions" style="margin-bottom:14px"><button class="secondary" id="pdfBtn">Baixar lista em PDF</button><button class="secondary" id="refreshBtn">Atualizar lista</button></div><div id="queue" class="list"><div class="empty">Carregando jogadores...</div></div></section>
+<section class="panel queue-panel"><h2>📋 LISTA ATUAL</h2><div class="actions" style="margin-bottom:14px"><button class="secondary" id="pdfBtn">Baixar lista em PDF</button><button class="secondary" id="refreshBtn">Atualizar lista</button></div><div id="queue" class="list"><div class="empty">Carregando jogadores...</div></div></section>
+<section class="panel goalkeeper-panel"><h2>🧤 LISTA DE GOLEIROS</h2><div id="goalkeeperQueue" class="list"><div class="empty">Carregando goleiros...</div></div></section>
+<section class="panel remove-queue-panel"><h2>🔴 RETIRAR DA FILA</h2><div class="muted" style="margin-bottom:10px">Selecione um nome cadastrado para retirar somente essa pessoa da fila.</div><select id="removeQueueSelect" aria-label="Selecione o nome para retirar da fila"><option value="">Carregando nomes...</option></select><button id="removeQueueBtn" type="button" disabled style="margin-top:10px">✖ RETIRAR NOME DA FILA</button><div id="removeQueueResult" class="adm-result" aria-live="polite"></div></section>
 <div class="foot">Bora pra Pelada! • Esporte é vida! • Lista compartilhada e sincronizada pelo banco de dados • limite comum de 25 jogadores; ADMs podem acrescentar nomes extras</div>
 </main>
 <script>
@@ -559,7 +580,9 @@ window.supabaseReady.then(async () => {
       });
       updatePlayerSuggestions();
       isFull = players.length >= 25;
-      $('queue').innerHTML = players.length ? players.map((player, index) => `
+      const linePlayers = players.filter(player => !player.is_goalkeeper);
+      const goalkeeperPlayers = players.filter(player => player.is_goalkeeper);
+      const renderPlayer = (player, index, showKeeperTag = false) => `
         <div class="person">
           <div class="left">
             <div class="num">${index + 1}</div>
@@ -567,11 +590,22 @@ window.supabaseReady.then(async () => {
               <span class="name ${isAdm(player.player?.name) ? 'adm-name' : ''}">${escapeHtml(displayPlayerName(player.player?.name))}</span>
               ${player.player?.entry_category === 'ADM' || isAdm(player.player?.name) ? '<span class="adm-crown" title="Administrador" aria-label="Administrador">♛</span><span class="adm-tag">ADM</span>' : player.is_guest || player.player?.entry_category === 'Convidado' ? '<span class="adm-tag guest-tag">CONVIDADO</span>' : `<span class="player-initials" style="color:hsl(${Math.round(index * 360 / Math.max(players.length, 1))} 92% 70%)" title="Identificação do jogador">${escapeHtml((displayPlayerName(player.player?.name).trim().split(/\s+/)[0] || '').replace(/[^\p{L}]/gu,'').slice(0,3))}</span>`}
               ${isFull ? '<span class="full-lock" title="Lista cheia — inscrições comuns bloqueadas" aria-label="Lista cheia">🔒</span>' : ''}
-              ${player.is_goalkeeper ? '<span class="tag">🧤 GOLEIRO</span>' : ''}
+              ${showKeeperTag ? '<span class="tag">🧤 GOLEIRO</span>' : ''}
               <div class="muted">${new Intl.DateTimeFormat('pt-BR', {timeZone:'America/Fortaleza', day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'}).format(new Date(player.arrived_at))} • entrada na lista</div>
             </div>
           </div>
-        </div>`).join('') : '<div class="empty">Nenhum jogador na fila ainda.</div>';
+        </div>`;
+      $('queue').innerHTML = linePlayers.length ? linePlayers.map((player, index) => renderPlayer(player, index)).join('') : '<div class="empty">Nenhum jogador de linha na fila.</div>';
+      $('goalkeeperQueue').innerHTML = goalkeeperPlayers.length ? goalkeeperPlayers.map((player, index) => renderPlayer(player, index, true)).join('') : '<div class="empty">Nenhum goleiro na fila.</div>';
+      const removeSelect = $('removeQueueSelect');
+      const selectedRemoveId = removeSelect.value;
+      removeSelect.innerHTML = '<option value="">Selecione um nome cadastrado...</option>' + players.map(player => {
+        const playerName = displayPlayerName(player.player?.name);
+        const suffix = player.is_goalkeeper ? ' — GOLEIRO' : player.player?.entry_category === 'ADM' || isAdm(playerName) ? ' — ADM' : player.is_guest || player.player?.entry_category === 'Convidado' ? ' — CONVIDADO' : '';
+        return `<option value="${escapeHtml(player.id)}">${escapeHtml(playerName + suffix)}</option>`;
+      }).join('');
+      if (players.some(player => String(player.id) === selectedRemoveId)) removeSelect.value = selectedRemoveId;
+      $('removeQueueBtn').disabled = !players.length;
     } catch (error) {
       players = [];
       $('queue').innerHTML = '<div class="empty">Não foi possível carregar os jogadores. Verifique a conexão e toque em “Atualizar lista”.</div>';
@@ -599,7 +633,14 @@ window.supabaseReady.then(async () => {
     }
   }
 
+  function updateEntryCategoryEffect() {
+    const category = $('entryCategory').value;
+    $('entryCategory').classList.remove('category-group','category-adm','category-guest');
+    $('entryCategory').classList.add(category === 'ADM' ? 'category-adm' : category === 'Convidado' ? 'category-guest' : 'category-group');
+  }
+  updateEntryCategoryEffect();
   $('entryCategory').addEventListener('change', () => {
+    updateEntryCategoryEffect();
     const isAdmEntry = $('entryCategory').value === 'ADM';
     $('admCodeWrap').style.display = isAdmEntry ? 'block' : 'none';
     $('playerNameWrap').style.display = isAdmEntry ? 'none' : 'block';
@@ -685,6 +726,37 @@ window.supabaseReady.then(async () => {
     } finally {
       $('joinBtn').disabled = false;
       await loadStatus();
+    }
+  });
+
+
+  $('removeQueueSelect').addEventListener('change', () => {
+    $('removeQueueBtn').disabled = !$('removeQueueSelect').value;
+    $('removeQueueResult').textContent = '';
+  });
+  $('removeQueueBtn').addEventListener('click', async () => {
+    const selectedId = $('removeQueueSelect').value;
+    if (!selectedId) {
+      $('removeQueueResult').className = 'adm-result error';
+      $('removeQueueResult').textContent = 'Selecione um nome da fila.';
+      return;
+    }
+    const button = $('removeQueueBtn');
+    button.disabled = true;
+    $('removeQueueResult').className = 'adm-result';
+    $('removeQueueResult').textContent = 'Retirando nome da fila...';
+    try {
+      const {data, error} = await db.from('pelada_queue').delete().eq('id', selectedId).select('id');
+      if (error) throw error;
+      if (!data || !data.length) throw new Error('O banco não autorizou a remoção. Verifique as permissões de exclusão da tabela pelada_queue.');
+      $('removeQueueResult').className = 'adm-result success';
+      $('removeQueueResult').textContent = '✓ Nome retirado da fila.';
+      await Promise.all([loadQueue(), loadStatus()]);
+    } catch (error) {
+      $('removeQueueResult').className = 'adm-result error';
+      $('removeQueueResult').textContent = error.message || 'Não foi possível retirar o nome da fila.';
+    } finally {
+      button.disabled = !$('removeQueueSelect').value;
     }
   });
 
