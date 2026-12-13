@@ -52,7 +52,8 @@ window.supabaseReady = new Promise((resolve, reject) => {
 *{box-sizing:border-box}body{margin:0;background:linear-gradient(90deg,rgba(3,9,18,.52),rgba(3,9,18,.68)),url("fundo_pelada_4k.jpg") center center/cover scroll no-repeat;color:var(--white);font:15px system-ui,Arial,sans-serif;min-height:100vh}
 main{max-width:900px;margin:auto;padding:24px 16px 50px}.head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}
 .brand{display:flex;align-items:center;gap:12px}.logo{width:48px;height:48px;border-radius:14px;background:var(--green);color:#062015;display:grid;place-items:center;font-size:25px;font-weight:900}
-h1{font-size:24px;margin:0}.sub{color:var(--muted);font-size:13px}.clock{text-align:right;color:var(--green);font-weight:700}
+h1{font-size:24px;margin:0}.sub{color:var(--muted);font-size:13px}
+.brand-title{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.header-bell{display:inline-grid;place-items:center;width:38px;height:38px;padding:0;border:1px solid rgba(255,207,50,.75);border-radius:11px;background:linear-gradient(145deg,rgba(255,211,63,.22),rgba(5,18,35,.92));color:#ffd34a;font-size:20px;line-height:1;box-shadow:0 0 12px rgba(255,194,39,.25);vertical-align:middle}.header-bell:hover{filter:brightness(1.25);transform:translateY(-2px)}.header-bell:focus-visible{outline:2px solid #fff;outline-offset:3px}.clock{text-align:right;color:var(--green);font-weight:700}
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}.card,.panel{background:rgba(7,16,29,.88);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:16px;padding:17px}.metric{font-size:26px;font-weight:800}.muted{color:var(--muted);font-size:13px}
 .panel{margin:14px 0}.panel h2{font-size:17px;margin:0 0 14px}.form{display:grid;grid-template-columns:1fr 180px auto;gap:10px}.adm-check-form{display:grid;grid-template-columns:1fr 180px auto;gap:10px}.adm-name-wrap{position:relative;min-width:0}.adm-name-wrap input{width:100%;padding-right:42px}.adm-code-wrap{position:relative;grid-column:1/-1;min-width:0}.adm-code-wrap input{width:100%;padding-right:48px}.adm-code-status{position:absolute;right:13px;top:50%;transform:translateY(-50%);font-size:25px;line-height:1;font-weight:900;display:none;pointer-events:none}.adm-code-status.valid{display:block;color:#35d07f;text-shadow:0 0 10px rgba(53,208,127,.45)}.adm-code-status.invalid{display:block;color:#ff4d5e;text-shadow:0 0 10px rgba(255,77,94,.4)}.adm-code-status.checking{display:block;color:#ffd34a;font-size:17px}.adm-name-valid{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:#35d07f;font-size:22px;font-weight:900;display:none;pointer-events:none}.adm-name-valid.show{display:block}.adm-name-invalid{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:#ff4d5e;font-size:22px;font-weight:900;display:none;pointer-events:none}.adm-name-invalid.show{display:block}.adm-result{min-height:22px;margin-top:10px;font-weight:700}.adm-result.success{color:var(--gold)}.adm-result.error{color:#ffaaaa}
 .player-register-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}.player-register-row button{background:#1a2c43;color:#e8f1fc;border-color:#36506e}.player-register-result{font-size:13px;font-weight:700;color:#8af0ba}.player-register-result.error{color:#ffaaaa}
@@ -253,7 +254,7 @@ body{background-image:linear-gradient(180deg,rgba(2,8,20,.32),rgba(2,8,18,.68)),
 </head>
 <body><main class="site-shell">
 <header class="hero-head">
-  <div class="brand-lockup"><div class="brand-mark"><img src="/icon.svg" alt="Pelada Online 2027" width="100%" height="100%" style="display:block;object-fit:cover;border-radius:inherit"></div><div><div class="brand-kicker">JUNTOS PELO ESPORTE</div><h1>PELADA <span>ONLINE</span></h1><div class="sub">Lista automática • ordem de chegada</div></div></div>
+  <div class="brand-lockup"><div class="brand-mark"><img src="/icon.svg" alt="Pelada Online 2027" width="100%" height="100%" style="display:block;object-fit:cover;border-radius:inherit"></div><div><div class="brand-kicker">JUNTOS PELO ESPORTE</div><h1 class="brand-title">PELADA <span>ONLINE</span><button id="pushHeaderBtn" class="header-bell" type="button" aria-label="Ativar notificações" title="Ativar notificações">🔔</button></h1><div class="sub">Lista automática • ordem de chegada</div></div></div>
   <div class="hero-slogan">Amizade, Respeito<br><strong>e Futebol!</strong></div>
   <div class="clock"><div id="weekday" style="font-size:18px;text-transform:capitalize">Carregando dia da semana...</div><div id="clock">--/--/---- --:--:--</div><div class="sub">Horário de Natal – RN</div><div class="daily-verse" aria-live="polite"><div class="verse-label">✝ VERSÍCULO DO MOMENTO</div><div id="verseText">“O Senhor é meu pastor e nada me faltará.”</div><div id="verseRef" class="verse-ref">Salmos 23:1</div></div></div>
 </header>
@@ -441,6 +442,7 @@ window.supabaseReady.then(async () => {
     }
   }
   $('pushBtn')?.addEventListener('click', activatePushNotifications);
+  $('pushHeaderBtn')?.addEventListener('click', activatePushNotifications);
   updatePushButtonStatus();
 
   function updateClock() {
