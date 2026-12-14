@@ -223,7 +223,7 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
 </header>
 <section class="panel personal-name-panel" aria-label="Identificação neste aparelho">
   <label for="visitorName">SEU NOME</label>
-  <div class="personal-name-form"><input id="visitorName" type="text" maxlength="35" autocomplete="name" placeholder="Digite seu nome completo"><select id="visitorCategory" aria-label="Escolha seu grupo"><option value="Grupo">ZAP</option><option value="ADM">♛ ADM</option></select><button id="saveVisitorName" type="button">REGISTRAR NOME</button></div>
+  <div class="personal-name-form"><input id="visitorName" type="text" maxlength="35" autocomplete="name" placeholder="Digite seu nome completo"><select id="visitorCategory" aria-label="Escolha sua categoria"><option value="ZAP">ZAP</option><option value="ADM">♛ ADM</option></select><button id="saveVisitorName" type="button">REGISTRAR NOME</button></div>
   <div id="visitorNameFeedback" class="muted" role="status" aria-live="polite">Seu nome ficará salvo somente neste aparelho.</div>
   <div id="welcomeMessage" class="welcome-message" aria-live="polite" hidden></div>
   <div id="registrationApprovalStatus" class="muted" role="status" aria-live="polite"></div>
@@ -255,7 +255,7 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
     <option>Marcos Vinicius</option><option>Lins Fischer</option><option>Carlos Daniel</option>
     <option>Anderson Silva</option><option>Artur Vitor</option><option>Elieser Henrique</option><option>João Tenório</option>
    </select>
-   <select id="entryCategory" aria-label="Selecione a área de entrada"><option value="Grupo">👥 ZAP</option><option value="ADM">♛ ADM</option><option value="Convidado">⭐ Convidados</option></select>
+   <select id="entryCategory" aria-label="Selecione a área de entrada"><option value="ZAP">👥 ZAP</option><option value="ADM">♛ ADM</option><option value="Convidado">⭐ Convidados</option></select>
    <select id="role" aria-label="Escolha sua posição"><option value="false">Jogador de linha</option><option value="true">🧤 Goleiro</option></select>
    <button id="joinBtn" type="submit">➜ Entrar na Fila</button>
   </form>
@@ -288,7 +288,7 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
     .replace(/(^|[\s'-])(\p{L})/gu, (_, separator, letter) => separator + letter.toLocaleUpperCase('pt-BR'));
   const normalizeName = value => String(value || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
   const adminNameKeys = new Set(adminNames.map(normalizeName));
-  const renderWelcome = (name, category = 'Grupo') => {
+  const renderWelcome = (name, category = 'ZAP') => {
     welcome.replaceChildren();
     if (name) {
       welcome.append(document.createTextNode('Seja bem-vindo, '));
@@ -307,8 +307,8 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
     if (crypto.randomUUID) return crypto.randomUUID().replace(/-/g, '');
     return Array.from(crypto.getRandomValues(new Uint8Array(24)), b => b.toString(16).padStart(2, '0')).join('');
   };
-  const lockName = (name, category = 'Grupo') => {
-    const effectiveCategory = adminNameKeys.has(normalizeName(name)) ? 'ADM' : (['ADM','Convidado'].includes(category) ? category : 'Grupo');
+  const lockName = (name, category = 'ZAP') => {
+    const effectiveCategory = adminNameKeys.has(normalizeName(name)) ? 'ADM' : (['ADM','Convidado'].includes(category) ? category : 'ZAP');
     if (categoryInput) categoryInput.value = effectiveCategory;
     localStorage.setItem(categoryKey, effectiveCategory);
     input.value = name;
@@ -333,7 +333,7 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
       }
       window.PELADA_VISITOR_NAME = savedName;
       window.PELADA_OWNER_TOKEN = token;
-      lockName(savedName, localStorage.getItem(categoryKey) || 'Grupo');
+      lockName(savedName, localStorage.getItem(categoryKey) || 'ZAP');
     } else {
       feedback.textContent = 'Registre seu nome uma única vez neste aparelho. Depois ele ficará permanente.';
     }
@@ -384,7 +384,7 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
     }
     try {
       const token = createToken();
-      let category = ['ADM','Convidado'].includes(categoryInput?.value) ? categoryInput.value : 'Grupo';
+      let category = ['ADM','Convidado'].includes(categoryInput?.value) ? categoryInput.value : 'ZAP';
       const isRecognizedAdmin = adminNameKeys.has(normalizeName(name));
       if (category === 'ADM' && !isRecognizedAdmin) {
         feedback.textContent = 'A opção ADM é exclusiva dos nomes oficiais cadastrados como administradores.';
@@ -642,7 +642,7 @@ window.supabaseReady.then(async () => {
     return token;
   }
 
-  async function addPlayerToQueue(name, goalkeeper = false, category = 'Grupo', actorName = '') {
+  async function addPlayerToQueue(name, goalkeeper = false, category = 'ZAP', actorName = '') {
     const response = await fetch(`${SUPABASE_URL}/functions/v1/pelada-adm-entry`, {
       method: 'POST',
       headers: {'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`},
@@ -710,7 +710,7 @@ window.supabaseReady.then(async () => {
       (registrations.movements || []).forEach(movement => {
         const time = movement.occurred_at ? new Date(movement.occurred_at).getTime() : 0;
         const category = movement.entry_category === 'Convidado' ? 'CONVIDADO' : movement.entry_category === 'ADM' ? 'ADM' : 'ZAP';
-        const actorCategory = movement.actor_category === 'ADM' ? 'ADM' : movement.actor_category === 'Grupo' || movement.actor_category === 'ZAP' ? 'ZAP' : '';
+        const actorCategory = movement.actor_category === 'ADM' ? 'ADM' : movement.actor_category === 'ZAP' || movement.actor_category === 'ZAP' ? 'ZAP' : '';
         let description;
         if (movement.entry_category === 'Convidado' && actorCategory && movement.actor_name) {
           description = '<strong>Convidado adicionado:</strong> ' + escapeHtml(movement.person_name || 'Participante') +
@@ -725,7 +725,7 @@ window.supabaseReady.then(async () => {
       });
       (removals.logs || []).forEach(log => {
         const time = log.removed_at ? new Date(log.removed_at).getTime() : 0;
-        const actorCategory = log.actor_category === 'ADM' ? 'ADM' : log.actor_category === 'Grupo' || log.actor_category === 'ZAP' ? 'ZAP' : 'ADM';
+        const actorCategory = log.actor_category === 'ADM' ? 'ADM' : log.actor_category === 'ZAP' || log.actor_category === 'ZAP' ? 'ZAP' : 'ADM';
         events.push({time,html:'<strong>Nome retirado da fila:</strong> ' + escapeHtml(log.player_name || 'Participante') +
           ' por ' + escapeHtml(log.admin_name || 'Responsável') + ' (' + actorCategory + ')',stamp:log.removed_at});
       });
@@ -800,7 +800,7 @@ window.supabaseReady.then(async () => {
       const linePlayers = players.filter(player => !player.is_goalkeeper);
       const goalkeeperPlayers = players.filter(player => player.is_goalkeeper);
       const renderPlayer = (player, index, showKeeperTag = false) => {
-        const category = player.player?.entry_category || (player.is_guest ? 'Convidado' : 'Grupo');
+        const category = player.player?.entry_category || (player.is_guest ? 'Convidado' : 'ZAP');
         const adminPlayer = category === 'ADM' || isAdm(player.player?.name);
         const nameClass = adminPlayer ? 'adm-name' : category === 'Convidado' ? 'guest-name' : 'zap-name';
         return `
@@ -870,7 +870,7 @@ window.supabaseReady.then(async () => {
     let category = $('entryCategory').value;
     const hasSavedVisitor = Boolean(visitorName && ownerToken);
     const isApproved = window.PELADA_REGISTRATION_APPROVED === true;
-    $('entryCategory').querySelector('option[value="Grupo"]').disabled = !isApproved;
+    $('entryCategory').querySelector('option[value="ZAP"]').disabled = !isApproved;
     $('entryCategory').querySelector('option[value="ADM"]').disabled = !isApproved;
     if (!isApproved && category !== 'Convidado') {
       $('entryCategory').value = 'Convidado';
@@ -924,7 +924,7 @@ window.supabaseReady.then(async () => {
     submitNameRegistrationRequest(pending.name, pending.category, pending.token);
   }
   if (visitorName && ownerToken) {
-    submitNameRegistrationRequest(visitorName, localStorage.getItem('pelada_online_visitor_category_v1') || 'Grupo', ownerToken);
+    submitNameRegistrationRequest(visitorName, localStorage.getItem('pelada_online_visitor_category_v1') || 'ZAP', ownerToken);
   }
 
   updateEntryCategoryEffect();
@@ -937,7 +937,7 @@ window.supabaseReady.then(async () => {
     $('entryResult').textContent = '';
   });
   window.addEventListener('pelada:visitor-registered', () => {
-    const savedCategory = localStorage.getItem('pelada_online_visitor_category_v1') || 'Grupo';
+    const savedCategory = localStorage.getItem('pelada_online_visitor_category_v1') || 'ZAP';
     $('entryCategory').value = savedCategory;
     updateEntryCategoryEffect();
     updateSavedVisitorEntry();
@@ -975,7 +975,7 @@ window.supabaseReady.then(async () => {
         result.textContent = `✓ ${payload.name} entrou na fila como ADM.`;
         $('admNameSelect').value = '';
         $('role').value = 'false';
-        $('entryCategory').value = 'Grupo';
+        $('entryCategory').value = 'ZAP';
         updateEntryCategoryEffect();
         updateSavedVisitorEntry();
         await loadQueue();
@@ -1000,7 +1000,7 @@ window.supabaseReady.then(async () => {
       $('joinBtn').disabled = true;
       try {
         const registeredCategory = localStorage.getItem('pelada_online_visitor_category_v1') || '';
-        const actorName = visitorName && ownerToken && ['ADM','Grupo'].includes(registeredCategory) ? visitorName : '';
+        const actorName = visitorName && ownerToken && ['ADM','ZAP'].includes(registeredCategory) ? visitorName : '';
         if (!actorName) getGuestOwnerToken();
         await addPlayerToQueue(guestName, goalkeeper, 'Convidado', actorName);
         result.className = 'adm-result success';
@@ -1077,7 +1077,8 @@ window.supabaseReady.then(async () => {
         action:'public-remove-any-entry',
         server_id:'servidor-01',
         queue_id:selectedId,
-        actor_name:visitorName || 'Participante não identificado'
+        actor_name:visitorName || 'Participante não identificado',
+        owner_token:ownerToken
       };
       const response = await fetch(`${SUPABASE_URL}/functions/v1/pelada-adm-entry`, {
         method:'POST',
