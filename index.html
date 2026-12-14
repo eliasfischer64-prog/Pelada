@@ -708,6 +708,12 @@ window.supabaseReady.then(async () => {
         events.push({time:(record.decided_at ? new Date(record.decided_at).getTime() : requestedAt), html:'<strong>' + actorText + escapeHtml(record.display_name) + '</strong> (' + category + ') ' + stateText,
           stamp:record.decided_at || record.requested_at});
       });
+      (registrations.movements || []).forEach(movement => {
+        const time = movement.occurred_at ? new Date(movement.occurred_at).getTime() : 0;
+        const category = movement.entry_category === 'Convidado' ? 'CONVIDADO' : movement.entry_category === 'ADM' ? 'ADM' : 'ZAP';
+        const actionText = movement.entry_category === 'Convidado' ? ' entrou na fila como convidado' : ' entrou na fila';
+        events.push({time,html:'<strong>' + escapeHtml(movement.person_name || 'Participante') + '</strong>' + actionText + ' (' + category + ')',stamp:movement.occurred_at});
+      });
       (removals.logs || []).forEach(log => {
         const time = log.removed_at ? new Date(log.removed_at).getTime() : 0;
         events.push({time,html:'<strong>' + escapeHtml(log.admin_name || 'Responsável') + '</strong> retirou <strong>' + escapeHtml(log.player_name || 'Participante') + '</strong>',stamp:log.removed_at});
