@@ -746,7 +746,9 @@ window.supabaseReady.then(async () => {
         const category = movement.entry_category === 'Convidado' ? 'CONVIDADO' : movement.entry_category === 'ADM' ? 'ADM' : 'ZAP';
         const actorCategory = movement.actor_category === 'ADM' ? 'ADM' : movement.actor_category === 'ZAP' || movement.actor_category === 'ZAP' ? 'ZAP' : '';
         let description;
-        if (movement.entry_category === 'Convidado' && actorCategory && movement.actor_name) {
+        if (movement.event_type === 'entry_denied') {
+          description = '<strong>ENTRADA NEGADA:</strong> ' + escapeHtml(movement.person_name || 'Participante');
+        } else if (movement.entry_category === 'Convidado' && actorCategory && movement.actor_name) {
           description = '<strong>Convidado adicionado:</strong> ' + escapeHtml(movement.person_name || 'Participante') +
             ' por ' + escapeHtml(movement.actor_name) + ' (' + actorCategory + ')';
         } else if (movement.entry_category === 'Convidado') {
