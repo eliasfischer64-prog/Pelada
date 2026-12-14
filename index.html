@@ -913,6 +913,15 @@ window.supabaseReady.then(async () => {
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(payload.error || 'Não foi possível carregar os nomes ZAP.');
       approvedZapNames = Array.isArray(payload.names) ? payload.names : [];
+      // Revalida a autorização pelo cadastro aprovado no servidor, sem depender
+      // apenas da variável temporária da sessão do navegador.
+      const savedCategory = localStorage.getItem('pelada_online_visitor_category_v1') || '';
+      const ownApprovedZap = savedCategory === 'ZAP' && Boolean(visitorName && ownerToken) &&
+        approvedZapNames.some(item => normalizePersonName(item.display_name) === normalizePersonName(visitorName));
+      if (ownApprovedZap) {
+        window.PELADA_REGISTRATION_APPROVED = true;
+        if ($('entryCategory').value === 'Convidado') $('entryCategory').value = 'ZAP';
+      }
       updateSavedVisitorEntry();
       const select = $('savedVisitorSelect');
       if (visitorName && approvedZapNames.some(item => normalizePersonName(item.display_name) === normalizePersonName(visitorName))) {
@@ -938,20 +947,23 @@ window.supabaseReady.then(async () => {
     const isAdmEntry = category === 'ADM';
     const isGuestEntry = category === 'Convidado';
     $('admNameSelect').style.display = isAdmEntry ? 'block' : 'none';
-    $('savedVisitorSelect').style.display = (!isAdmEntry && !isGuestEntry && hasSavedVisitor) ? 'block' : 'none';
+    $('savedVisitorSelect').style.display = (!isAdmEntry && !isGuestEntry && isApproved) ? 'block' : 'none';
     $('playerNameWrap').style.display = isGuestEntry ? 'block' : 'none';
     $('playerName').required = isGuestEntry;
-    $('savedVisitorSelect').required = !isAdmEntry && !isGuestEntry && hasSavedVisitor;
+    $('savedVisitorSelect').required = !isAdmEntry && !isGuestEntry && isApproved;
     $('admNameSelect').required = isAdmEntry;
     $('playerName').placeholder = isGuestEntry ? 'Nome completo do convidado (nome e sobrenome)' : 'Nome do convidado adicional (opcional)';
-    if (hasSavedVisitor) {
+    if (isApproved) {
       const ownName = visitorName.trim();
-      const names = [...new Set([...(approvedZapNames || []).map(item => item.display_name), ownName].filter(Boolean))];
+      const names = [...new Set((approvedZapNames || []).map(item => item.display_name).filter(Boolean))];
       $('savedVisitorSelect').innerHTML = '<option value="">Selecione seu nome registrado</option>' +
         names.map(item => {
           const safe = String(item).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-          return '<option value="' + safe + '">' + safe + (normalizePersonName(item) === normalizePersonName(ownName) ? ' — meu nome salvo' : '') + '</option>';
+          return '<option value="' + safe + '">' + safe + (ownName && normalizePersonName(item) === normalizePersonName(ownName) ? ' — meu nome salvo' : '') + '</option>';
         }).join('');
+      if (ownName && names.some(item => normalizePersonName(item) === normalizePersonName(ownName))) {
+        $('savedVisitorSelect').value = ownName;
+      }
     }
     $('playerName').setCustomValidity('');
   }
