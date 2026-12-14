@@ -246,7 +246,7 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
 </section>
 <div id="statusNotice" class="notice status-banner">Carregando conexão com o banco de dados...</div>
 <section class="entry-grid">
- <section class="panel player-panel"><h2>⚽ ENTRADA DO ZAP</h2>
+ <section class="panel player-panel"><h2 id="entryPanelTitle">⚽ ENTRADA DO ZAP</h2>
   <form id="joinForm" class="form player-form">
    <select id="savedVisitorSelect" aria-label="Selecione seu nome registrado" style="display:none"><option value="">Selecione seu nome registrado</option></select>
    <div id="playerNameWrap" class="player-name-wrap"><input id="playerName" list="playerNameSuggestions" maxlength="60" minlength="2" placeholder="Nome do convidado adicional (opcional)" autocomplete="off"><span class="player-ball" aria-hidden="true">⚽</span><span id="playerNameStatus" class="player-name-status" aria-live="polite" aria-label="Aguardando nome completo"></span><datalist id="playerNameSuggestions"></datalist></div>
@@ -891,6 +891,8 @@ window.supabaseReady.then(async () => {
     const category = $('entryCategory').value;
     const panel = document.querySelector('.entry-grid .player-panel');
     const effectClass = category === 'ADM' ? 'adm' : category === 'Convidado' ? 'guest' : 'group';
+    const title = $('entryPanelTitle');
+    if (title) title.textContent = category === 'ADM' ? '♛ ENTRADA DE ADM' : category === 'Convidado' ? '⭐ ENTRADA DE CONVIDADO' : '⚽ ENTRADA DO ZAP';
     $('entryCategory').classList.remove('category-group','category-adm','category-guest');
     $('entryCategory').classList.add('category-' + effectClass);
     if (panel) {
