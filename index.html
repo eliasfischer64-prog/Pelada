@@ -949,23 +949,23 @@ window.supabaseReady.then(async () => {
     const isAdmEntry = category === 'ADM';
     const isGuestEntry = category === 'Convidado';
     $('admNameSelect').style.display = isAdmEntry ? 'block' : 'none';
-    $('savedVisitorSelect').style.display = (!isAdmEntry && !isGuestEntry && isApproved) ? 'block' : 'none';
+    // A relação de nomes aprovados é pública; a autorização para entrar na fila
+    // continua sendo validada pelo cadastro e pelo token do próprio participante.
+    $('savedVisitorSelect').style.display = isAdmEntry ? 'none' : 'block';
     $('playerNameWrap').style.display = isGuestEntry ? 'block' : 'none';
     $('playerName').required = isGuestEntry;
-    $('savedVisitorSelect').required = !isAdmEntry && !isGuestEntry && isApproved;
+    $('savedVisitorSelect').required = category === 'ZAP' && isApproved;
     $('admNameSelect').required = isAdmEntry;
     $('playerName').placeholder = isGuestEntry ? 'Nome completo do convidado (nome e sobrenome)' : 'Nome do convidado adicional (opcional)';
-    if (isApproved) {
-      const ownName = visitorName.trim();
-      const names = [...new Set((approvedZapNames || []).map(item => item.display_name).filter(Boolean))];
-      $('savedVisitorSelect').innerHTML = '<option value="">Selecione seu nome registrado</option>' +
-        names.map(item => {
-          const safe = String(item).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-          return '<option value="' + safe + '">' + safe + (ownName && normalizePersonName(item) === normalizePersonName(ownName) ? ' — meu nome salvo' : '') + '</option>';
-        }).join('');
-      if (ownName && names.some(item => normalizePersonName(item) === normalizePersonName(ownName))) {
-        $('savedVisitorSelect').value = ownName;
-      }
+    const ownName = visitorName.trim();
+    const names = [...new Set((approvedZapNames || []).map(item => item.display_name).filter(Boolean))];
+    $('savedVisitorSelect').innerHTML = '<option value="">Selecione seu nome registrado</option>' +
+      names.map(item => {
+        const safe = String(item).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        return '<option value="' + safe + '">' + safe + (ownName && normalizePersonName(item) === normalizePersonName(ownName) ? ' — meu nome salvo' : '') + '</option>';
+      }).join('');
+    if (ownName && names.some(item => normalizePersonName(item) === normalizePersonName(ownName))) {
+      $('savedVisitorSelect').value = ownName;
     }
     $('playerName').setCustomValidity('');
   }
