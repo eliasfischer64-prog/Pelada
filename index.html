@@ -284,8 +284,8 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
   const feedback = document.getElementById('visitorNameFeedback');
   if (!input || !button || !welcome || !feedback) return;
   const adminNames = ['Marcos Vinicius','Lins Fischer','Carlos Daniel','Anderson Silva','Artur Vitor','Elieser Henrique','João Tenório'];
-  const capitalizeNameWords = value => String(value || '').trim().replace(/\\s+/g, ' ').toLocaleLowerCase('pt-BR')
-    .replace(/(^|[\\s'-])(\\p{L})/gu, (_, separator, letter) => separator + letter.toLocaleUpperCase('pt-BR'));
+  const capitalizeNameWords = value => String(value || '').trim().replace(/\s+/g, ' ').toLocaleLowerCase('pt-BR')
+    .replace(/(^|[\s'-])(\p{L})/gu, (_, separator, letter) => separator + letter.toLocaleUpperCase('pt-BR'));
   const normalizeName = value => String(value || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
   const adminNameKeys = new Set(adminNames.map(normalizeName));
   const renderWelcome = (name, category = 'Grupo') => {
@@ -347,7 +347,14 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
     window.PELADA_VISITOR_NAME = name;
     window.PELADA_OWNER_TOKEN = token;
     lockName(name, category);
-    if (sendRequest) window.dispatchEvent(new CustomEvent('pelada:visitor-registration-requested', {detail:{name,category,token}}));
+    if (sendRequest) {
+      const detail = {name,category,token};
+      if (window.PELADA_REGISTRATION_HANDLER_READY) {
+        window.dispatchEvent(new CustomEvent('pelada:visitor-registration-requested', {detail}));
+      } else {
+        window.PELADA_PENDING_REGISTRATION = detail;
+      }
+    }
   };
   window.addEventListener('pelada:visitor-registration-failed', event => {
     localStorage.removeItem(storageKey);
@@ -892,6 +899,12 @@ window.supabaseReady.then(async () => {
     const detail = event.detail || {};
     submitNameRegistrationRequest(detail.name, detail.category, detail.token);
   });
+  window.PELADA_REGISTRATION_HANDLER_READY = true;
+  if (window.PELADA_PENDING_REGISTRATION) {
+    const pending = window.PELADA_PENDING_REGISTRATION;
+    window.PELADA_PENDING_REGISTRATION = null;
+    submitNameRegistrationRequest(pending.name, pending.category, pending.token);
+  }
   if (visitorName && ownerToken) {
     submitNameRegistrationRequest(visitorName, localStorage.getItem('pelada_online_visitor_category_v1') || 'Grupo', ownerToken);
   }
@@ -1122,6 +1135,12 @@ window.supabaseReady.then(async () => {
   await Promise.all([loadQueue(), loadStatus(), loadPlayerNameCatalog(), loadRemovalHistory()]);
   setInterval(() => { if (!document.hidden) { loadStatus(); loadRemovalHistory(); } }, 30000);
 }).catch(error => {
+  if (window.PELADA_PENDING_REGISTRATION) {
+    window.PELADA_PENDING_REGISTRATION = null;
+    window.dispatchEvent(new CustomEvent('pelada:visitor-registration-failed', {
+      detail:{message:'Não foi possível iniciar a conexão com o banco. Atualize a página e tente novamente.'}
+    }));
+  }
   const notice = document.getElementById('statusNotice');
   if (notice) {
     notice.className = 'notice closed';
