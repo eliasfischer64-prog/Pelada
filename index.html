@@ -269,7 +269,7 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
 </section>
 <section class="panel queue-panel"><h2>📋 LISTA ATUAL</h2><div class="actions" style="margin-bottom:14px"><button class="secondary" id="copyNamesBtn" type="button">COPIAR NOMES</button><span id="copyNamesResult" class="muted" role="status" aria-live="polite"></span><button class="secondary" id="refreshBtn">Atualizar lista</button></div><div id="queue" class="list"><div class="empty">Carregando jogadores...</div></div></section>
 <section class="panel goalkeeper-panel"><h2>🧤 LISTA DE GOLEIROS</h2><div id="goalkeeperQueue" class="list"><div class="empty">Carregando goleiros...</div></div></section>
-<section class="panel remove-queue-panel"><h2>🔴 RETIRAR DA FILA</h2><div class="muted" style="margin-bottom:10px">Qualquer pessoa pode retirar qualquer nome da fila. A retirada fica registrada na MOVIMENTAÇÃO DA FILA.</div><select id="removeQueueSelect" aria-label="Selecione o nome para retirar da fila"><option value="">Carregando nomes...</option></select><button id="removeQueueBtn" type="button" disabled style="margin-top:10px">✖ RETIRAR NOME DA FILA</button><div id="removeQueueResult" class="adm-result" aria-live="polite"></div><div class="removal-history"><h3>📋 MOVIMENTAÇÃO DA FILA</h3><div class="muted">Registros de nomes e retiradas da fila, com data e hora.</div><div id="removalHistoryList" class="removal-history-list"><div class="empty">Carregando movimentações...</div></div></div></section>
+<section class="panel remove-queue-panel"><h2>🔴 RETIRAR DA FILA</h2><div class="muted" id="removeQueuePermission" style="margin-bottom:10px">Carregando suas permissões de retirada...</div><select id="removeQueueSelect" aria-label="Selecione o nome para retirar da fila"><option value="">Carregando nomes...</option></select><button id="removeQueueBtn" type="button" disabled style="margin-top:10px">✖ RETIRAR NOME DA FILA</button><div id="removeQueueResult" class="adm-result" aria-live="polite"></div><div class="removal-history"><h3>📋 MOVIMENTAÇÃO DA FILA</h3><div class="muted">Registros de nomes e retiradas da fila, com data e hora.</div><div id="removalHistoryList" class="removal-history-list"><div class="empty">Carregando movimentações...</div></div></div></section>
 <div class="foot">Bora pra Pelada! • Esporte é vida! • Lista compartilhada e sincronizada pelo banco de dados</div>
 </main>
 <script>
@@ -672,16 +672,38 @@ window.supabaseReady.then(async () => {
       ownedIds = new Set((payload.entries || []).map(row => String(row.id)));
     }
     const current = Array.isArray(players) ? players : [];
-    select.innerHTML = '<option value="">Selecione uma pessoa que está na fila...</option>' + current.map(row => {
+    const savedCategory = localStorage.getItem('pelada_online_visitor_category_v1') || '';
+    const actorCategory = visitorName && ownerToken && ['ADM','ZAP','Grupo'].includes(savedCategory)
+      ? (savedCategory === 'ADM' ? 'ADM' : 'ZAP') : '';
+    const canRemoveRow = row => {
+      const category = String(row.player?.entry_category || (row.is_guest ? 'Convidado' : 'ZAP'));
+      const isAdmPlayer = category === 'ADM' || isAdm(row.player?.name);
+      const targetCategory = isAdmPlayer ? 'ADM' : (row.is_guest || category === 'Convidado' ? 'Convidado' : 'ZAP');
+      return actorCategory === 'ADM' || (actorCategory === 'ZAP' && targetCategory !== 'ADM');
+    };
+    const allowedRows = current.filter(canRemoveRow);
+    const permission = $('removeQueuePermission');
+    if (permission) {
+      permission.textContent = !actorCategory
+        ? 'Para retirar nomes, registre seu nome como ADM ou ZAP neste aparelho.'
+        : actorCategory === 'ADM'
+          ? `Acesso ADM: pode retirar qualquer categoria, inclusive outros ADMs. ${allowedRows.length} pessoa(s) disponível(is).`
+          : `Acesso ZAP: pode retirar somente ZAP e Convidados. ADMs ficam protegidos. ${allowedRows.length} pessoa(s) disponível(is).`;
+    }
+    select.innerHTML = '<option value="">Selecione uma pessoa autorizada...</option>' + allowedRows.map(row => {
       const personName = displayPlayerName(row.player?.name || 'Participante');
-      const isAdmPlayer = row.player?.entry_category === 'ADM' || isAdm(personName);
-      const suffix = isAdmPlayer ? ' — ADM' : row.is_goalkeeper ? ' — GOLEIRO' : row.is_guest || row.player?.entry_category === 'Convidado' ? ' — CONVIDADO' : ' — ZAP';
+      const category = String(row.player?.entry_category || (row.is_guest ? 'Convidado' : 'ZAP'));
+      const isAdmPlayer = category === 'ADM' || isAdm(personName);
+      const suffix = isAdmPlayer ? ' — ADM' : row.is_guest || category === 'Convidado' ? ' — CONVIDADO' : row.is_goalkeeper ? ' — ZAP • GOLEIRO' : ' — ZAP';
       const isOwned = ownedIds.has(String(row.id));
       return `<option value="${escapeHtml(row.id)}" data-name="${escapeHtml(personName)}" data-owned="${isOwned ? 'true' : 'false'}">${escapeHtml(personName + suffix + (isOwned ? ' • SEU' : ''))}</option>`;
     }).join('');
-    if (current.some(row => String(row.id) === selected)) select.value = selected;
-    $('removeQueueBtn').disabled = !select.value;
-    if (!current.length) select.innerHTML = '<option value="">A fila está vazia</option>';
+    if (allowedRows.some(row => String(row.id) === selected)) select.value = selected;
+    $('removeQueueBtn').disabled = !actorCategory || !select.value;
+    if (!allowedRows.length) {
+      select.innerHTML = `<option value="">${current.length ? 'Nenhuma pessoa disponível para sua permissão' : 'A fila está vazia'}</option>`;
+      $('removeQueueBtn').disabled = true;
+    }
   }
 
   async function loadRemovalHistory() {
