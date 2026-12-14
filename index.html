@@ -701,7 +701,7 @@ window.supabaseReady.then(async () => {
       const events = [];
       (registrations.records || []).forEach(record => {
         const requestedAt = record.requested_at ? new Date(record.requested_at).getTime() : 0;
-        const category = record.entry_category === 'Convidado' ? 'CONVIDADO' : 'ZAP';
+        const category = record.entry_category === 'ADM' ? 'ADM' : record.entry_category === 'Convidado' ? 'CONVIDADO' : 'ZAP';
         const stateText = record.status === 'approved' ? 'foi registrado automaticamente' : 'está com cadastro ' + (record.status || 'atualizado');
         const actorText = 'Registro de ';
         events.push({time:(record.decided_at ? new Date(record.decided_at).getTime() : requestedAt), html:'<strong>' + actorText + escapeHtml(record.display_name) + '</strong> (' + category + ') ' + stateText,
