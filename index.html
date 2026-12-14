@@ -1018,9 +1018,8 @@ window.supabaseReady.then(async () => {
     window.PELADA_PENDING_REGISTRATION = null;
     submitNameRegistrationRequest(pending.name, pending.category, pending.token);
   }
-  if (visitorName && ownerToken) {
-    submitNameRegistrationRequest(visitorName, localStorage.getItem('pelada_online_visitor_category_v1') || 'ZAP', ownerToken);
-  }
+  // Não reenviar cadastro ao abrir o site: isso atualizava a movimentação
+  // como "Nome Registrado" em toda visita. O envio ocorre somente por ação explícita.
 
   updateEntryCategoryEffect();
   updateSavedVisitorEntry();
