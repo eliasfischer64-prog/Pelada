@@ -349,6 +349,23 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
     lockName(name, category);
     if (sendRequest) window.dispatchEvent(new CustomEvent('pelada:visitor-registration-requested', {detail:{name,category,token}}));
   };
+  window.addEventListener('pelada:visitor-registration-failed', event => {
+    localStorage.removeItem(storageKey);
+    localStorage.removeItem(tokenKey);
+    localStorage.removeItem(categoryKey);
+    window.PELADA_VISITOR_NAME = '';
+    window.PELADA_OWNER_TOKEN = '';
+    input.readOnly = false;
+    button.disabled = false;
+    button.textContent = 'REGISTRAR NOME';
+    const form = input.closest('.personal-name-form');
+    const label = document.querySelector('label[for="visitorName"]');
+    if (form) form.hidden = false;
+    if (label) label.hidden = false;
+    welcome.hidden = true;
+    feedback.hidden = false;
+    feedback.textContent = event.detail?.message || 'Não foi possível registrar este nome. Tente novamente.';
+  });
   button.addEventListener('click', () => {
     if (localStorage.getItem(storageKey)) return;
     const name = input.value.trim().replace(/\s+/g, ' ');
@@ -866,7 +883,9 @@ window.supabaseReady.then(async () => {
       status.textContent = '✓ Nome registrado! A entrada ' + (category === 'ADM' ? 'ADM' : 'ZAP') + ' está liberada, sem aprovação.';
       window.dispatchEvent(new CustomEvent('pelada:visitor-registered'));
     } catch (error) {
-      status.textContent = 'Não foi possível enviar o pedido: ' + (error.message || 'verifique a conexão.');
+      const message = error.message || 'verifique a conexão.';
+      status.textContent = 'Não foi possível enviar o pedido: ' + message;
+      window.dispatchEvent(new CustomEvent('pelada:visitor-registration-failed', {detail:{message}}));
     }
   }
   window.addEventListener('pelada:visitor-registration-requested', event => {
