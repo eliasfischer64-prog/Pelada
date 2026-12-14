@@ -939,6 +939,9 @@ window.supabaseReady.then(async () => {
     const savedCategory = localStorage.getItem('pelada_online_visitor_category_v1') || '';
     const isApproved = window.PELADA_REGISTRATION_APPROVED === true;
     const canAddGuests = hasSavedVisitor && isApproved && ['ADM','ZAP'].includes(savedCategory);
+    // Cadastros já aprovados não precisam mais do campo de nome completo na tela de entrada.
+    const personalNamePanel = document.querySelector('.personal-name-panel');
+    if (personalNamePanel) personalNamePanel.style.display = (hasSavedVisitor && isApproved && ['ADM','ZAP'].includes(savedCategory)) ? 'none' : '';
     $('entryCategory').querySelector('option[value="Convidado"]').disabled = !canAddGuests;
     $('entryCategory').querySelector('option[value="ZAP"]').disabled = !isApproved;
     $('entryCategory').querySelector('option[value="ADM"]').disabled = !isApproved;
