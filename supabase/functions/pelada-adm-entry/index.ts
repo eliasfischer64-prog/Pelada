@@ -24,7 +24,8 @@ const autoApprovedZapNameList = [
   "Samuel Vinicios",
   "Anderson Vitor",
   "Pedro Neves",
-  "Allyson Franca"
+  "Allyson Franca",
+  "José"
 ];
 const autoApprovedZapNames = new Set(autoApprovedZapNameList.map(norm));
 
