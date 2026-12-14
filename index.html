@@ -1268,13 +1268,20 @@ window.supabaseReady.then(async () => {
     }
   }
   $('zapAdminLoad').addEventListener('click',loadZapAdminAccess);
+  function clearZapAdminLists() {
+    $('zapPendingList').replaceChildren();
+    $('zapApprovedList').replaceChildren();
+    $('zapAdminResult').textContent = 'Clique em “CARREGAR CADASTROS ZAP” para consultar novamente.';
+  }
   $('zapAdminClose').addEventListener('click', () => {
+    clearZapAdminLists();
     $('zapAdminTools').hidden = true;
     $('zapAdminReopen').hidden = false;
   });
   $('zapAdminReopen').addEventListener('click', () => {
     $('zapAdminTools').hidden = false;
     $('zapAdminReopen').hidden = true;
+    clearZapAdminLists();
   });
   const zapAdminIdentity = $('zapAdminIdentity');
   if (zapAdminIdentity) zapAdminIdentity.textContent = window.PELADA_VISITOR_NAME && localStorage.getItem('pelada_online_visitor_category_v1') === 'ADM'
