@@ -702,21 +702,32 @@ window.supabaseReady.then(async () => {
       const events = [];
       (registrations.records || []).forEach(record => {
         const requestedAt = record.requested_at ? new Date(record.requested_at).getTime() : 0;
-        const category = record.entry_category === 'ADM' ? 'ADM' : record.entry_category === 'Convidado' ? 'CONVIDADO' : 'ZAP';
-        const stateText = record.status === 'approved' ? 'foi registrado automaticamente' : 'está com cadastro ' + (record.status || 'atualizado');
-        const actorText = 'Registro de ';
-        events.push({time:(record.decided_at ? new Date(record.decided_at).getTime() : requestedAt), html:'<strong>' + actorText + escapeHtml(record.display_name) + '</strong> (' + category + ') ' + stateText,
+        const category = record.entry_category === 'ADM' ? 'ADM' : 'ZAP';
+        events.push({time:(record.decided_at ? new Date(record.decided_at).getTime() : requestedAt),
+          html:'<strong>Nome registrado:</strong> ' + escapeHtml(record.display_name) + ' (' + category + ')',
           stamp:record.decided_at || record.requested_at});
       });
       (registrations.movements || []).forEach(movement => {
         const time = movement.occurred_at ? new Date(movement.occurred_at).getTime() : 0;
         const category = movement.entry_category === 'Convidado' ? 'CONVIDADO' : movement.entry_category === 'ADM' ? 'ADM' : 'ZAP';
-        const actionText = movement.entry_category === 'Convidado' ? ' entrou na fila como convidado' : ' entrou na fila';
-        events.push({time,html:'<strong>' + escapeHtml(movement.person_name || 'Participante') + '</strong>' + actionText + ' (' + category + ')',stamp:movement.occurred_at});
+        const actorCategory = movement.actor_category === 'ADM' ? 'ADM' : movement.actor_category === 'Grupo' || movement.actor_category === 'ZAP' ? 'ZAP' : '';
+        let description;
+        if (movement.entry_category === 'Convidado' && actorCategory && movement.actor_name) {
+          description = '<strong>Convidado adicionado:</strong> ' + escapeHtml(movement.person_name || 'Participante') +
+            ' por ' + escapeHtml(movement.actor_name) + ' (' + actorCategory + ')';
+        } else if (movement.entry_category === 'Convidado') {
+          description = '<strong>Convidado entrou na fila:</strong> ' + escapeHtml(movement.person_name || 'Participante');
+        } else {
+          description = '<strong>Entrada do próprio participante:</strong> ' + escapeHtml(movement.person_name || 'Participante') +
+            ' (' + category + ')';
+        }
+        events.push({time,html:description,stamp:movement.occurred_at});
       });
       (removals.logs || []).forEach(log => {
         const time = log.removed_at ? new Date(log.removed_at).getTime() : 0;
-        events.push({time,html:'<strong>' + escapeHtml(log.admin_name || 'Responsável') + '</strong> retirou <strong>' + escapeHtml(log.player_name || 'Participante') + '</strong>',stamp:log.removed_at});
+        const actorCategory = log.actor_category === 'ADM' ? 'ADM' : log.actor_category === 'Grupo' || log.actor_category === 'ZAP' ? 'ZAP' : 'ADM';
+        events.push({time,html:'<strong>Nome retirado da fila:</strong> ' + escapeHtml(log.player_name || 'Participante') +
+          ' por ' + escapeHtml(log.admin_name || 'Responsável') + ' (' + actorCategory + ')',stamp:log.removed_at});
       });
       events.sort((a,b)=>b.time-a.time);
       if (!events.length) { container.innerHTML = '<div class="empty">Nenhuma movimentação registrada ainda.</div>'; return; }
