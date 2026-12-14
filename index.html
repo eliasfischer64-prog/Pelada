@@ -642,13 +642,14 @@ window.supabaseReady.then(async () => {
     return token;
   }
 
-  async function addPlayerToQueue(name, goalkeeper = false, category = 'Grupo') {
+  async function addPlayerToQueue(name, goalkeeper = false, category = 'Grupo', actorName = '') {
     const response = await fetch(`${SUPABASE_URL}/functions/v1/pelada-adm-entry`, {
       method: 'POST',
       headers: {'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`},
       body: JSON.stringify({
         action:'public-entry', server_id:'servidor-01', name,
-        is_goalkeeper:goalkeeper, entry_category:category, owner_token:ownerToken
+        is_goalkeeper:goalkeeper, entry_category:category, owner_token:ownerToken,
+        actor_name: actorName || undefined
       })
     });
     const payload = await response.json().catch(() => ({}));
@@ -981,10 +982,14 @@ window.supabaseReady.then(async () => {
       }
       $('joinBtn').disabled = true;
       try {
-        getGuestOwnerToken();
-        await addPlayerToQueue(guestName, goalkeeper, 'Convidado');
+        const registeredCategory = localStorage.getItem('pelada_online_visitor_category_v1') || '';
+        const actorName = visitorName && ownerToken && ['ADM','Grupo'].includes(registeredCategory) ? visitorName : '';
+        if (!actorName) getGuestOwnerToken();
+        await addPlayerToQueue(guestName, goalkeeper, 'Convidado', actorName);
         result.className = 'adm-result success';
-        result.textContent = `✓ ${guestName} entrou diretamente na lista de CONVIDADOS, sem aprovação.`;
+        result.textContent = actorName
+          ? `✓ ${guestName} entrou na lista de CONVIDADOS, adicionado por ${actorName}.`
+          : `✓ ${guestName} entrou diretamente na lista de CONVIDADOS, sem aprovação.`;
         $('playerName').value = '';
         $('role').value = 'false';
         await Promise.all([loadQueue(), loadRemovalHistory()]);
