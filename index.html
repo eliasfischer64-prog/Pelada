@@ -270,8 +270,9 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
 <section class="panel queue-panel"><h2>📋 LISTA ATUAL</h2><div class="actions" style="margin-bottom:14px"><button class="secondary" id="copyNamesBtn" type="button">COPIAR NOMES</button><span id="copyNamesResult" class="muted" role="status" aria-live="polite"></span><button class="secondary" id="refreshBtn">Atualizar lista</button></div><div id="queue" class="list"><div class="empty">Carregando jogadores...</div></div></section>
 <section class="panel goalkeeper-panel"><h2>🧤 LISTA DE GOLEIROS</h2><div id="goalkeeperQueue" class="list"><div class="empty">Carregando goleiros...</div></div></section>
 <section class="panel remove-queue-panel"><h2>🔴 RETIRAR DA FILA</h2><div class="muted" id="removeQueuePermission" style="margin-bottom:10px">Carregando suas permissões de retirada...</div><select id="removeQueueSelect" aria-label="Selecione o nome para retirar da fila"><option value="">Carregando nomes...</option></select><button id="removeQueueBtn" type="button" disabled style="margin-top:10px">✖ RETIRAR NOME DA FILA</button><div id="removeQueueResult" class="adm-result" aria-live="polite"></div>
-<div class="zap-admin-tools" aria-label="Aprovação e gestão de cadastros ZAP">
-  <h3>🛡️ APROVAÇÃO E GESTÃO DE ZAP</h3>
+<button id="zapAdminReopen" class="secondary" type="button" hidden style="width:100%;margin-top:12px">🛡️ ABRIR APROVAÇÃO E GESTÃO</button>
+<div class="zap-admin-tools" id="zapAdminTools" aria-label="Aprovação e gestão de cadastros ZAP">
+  <h3 style="display:flex;align-items:center;justify-content:space-between;gap:10px"><span>🛡️ APROVAÇÃO E GESTÃO DE ZAP</span><button id="zapAdminClose" type="button" aria-label="Fechar aprovação e gestão" title="Fechar" style="width:38px;height:38px;min-height:38px;padding:0;flex:0 0 38px;border-radius:50%;background:#7b2634;color:#fff;border:1px solid #ff8b9b;font-size:22px;line-height:1">×</button></h3>
   <div class="muted">Área exclusiva para ADMs já registrados e aprovados neste aparelho. Não é necessário PIN.</div>
   <div id="zapAdminIdentity" class="muted"></div>
   <button id="zapAdminLoad" type="button">CARREGAR CADASTROS ZAP</button>
@@ -1267,6 +1268,14 @@ window.supabaseReady.then(async () => {
     }
   }
   $('zapAdminLoad').addEventListener('click',loadZapAdminAccess);
+  $('zapAdminClose').addEventListener('click', () => {
+    $('zapAdminTools').hidden = true;
+    $('zapAdminReopen').hidden = false;
+  });
+  $('zapAdminReopen').addEventListener('click', () => {
+    $('zapAdminTools').hidden = false;
+    $('zapAdminReopen').hidden = true;
+  });
   const zapAdminIdentity = $('zapAdminIdentity');
   if (zapAdminIdentity) zapAdminIdentity.textContent = window.PELADA_VISITOR_NAME && localStorage.getItem('pelada_online_visitor_category_v1') === 'ADM'
     ? 'ADM registrado neste aparelho: ' + window.PELADA_VISITOR_NAME
