@@ -942,13 +942,11 @@ window.supabaseReady.then(async () => {
     // Cadastros já aprovados não precisam mais do campo de nome completo na tela de entrada.
     const personalNamePanel = document.querySelector('.personal-name-panel');
     if (personalNamePanel) personalNamePanel.style.display = (hasSavedVisitor && isApproved && ['ADM','ZAP'].includes(savedCategory)) ? 'none' : '';
-    $('entryCategory').querySelector('option[value="Convidado"]').disabled = !canAddGuests;
-    $('entryCategory').querySelector('option[value="ZAP"]').disabled = !isApproved;
-    $('entryCategory').querySelector('option[value="ADM"]').disabled = !isApproved;
-    if (!isApproved && category !== 'Convidado') {
-      $('entryCategory').value = 'Convidado';
-      category = 'Convidado';
-    }
+    // Deixa a categoria selecionável; as permissões continuam verificadas
+    // no envio, para que escolher uma opção não conceda acesso automaticamente.
+    $('entryCategory').querySelector('option[value="Convidado"]').disabled = false;
+    $('entryCategory').querySelector('option[value="ZAP"]').disabled = false;
+    $('entryCategory').querySelector('option[value="ADM"]').disabled = false;
     const isAdmEntry = category === 'ADM';
     const isGuestEntry = category === 'Convidado';
     $('admNameSelect').style.display = isAdmEntry ? 'block' : 'none';
@@ -1118,6 +1116,12 @@ window.supabaseReady.then(async () => {
     if (!ownerToken || !visitorName) {
       result.className = 'adm-result error';
       result.textContent = 'Registre seu nome no campo SEU NOME, acima do local da pelada, antes de entrar na fila.';
+      return;
+    }
+    const registeredCategory = localStorage.getItem('pelada_online_visitor_category_v1') || '';
+    if (category === 'ZAP' && (registeredCategory !== 'ZAP' || !window.PELADA_REGISTRATION_APPROVED)) {
+      result.className = 'adm-result error';
+      result.textContent = 'Seu cadastro ZAP ainda precisa ser aprovado por um ADM antes de entrar na fila.';
       return;
     }
     const selectedName = $('savedVisitorSelect').value;
