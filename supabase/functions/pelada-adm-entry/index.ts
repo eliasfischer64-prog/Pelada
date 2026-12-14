@@ -692,8 +692,8 @@ Deno.serve(async (req) => {
       if (error) throw error;
       const byName = new Map<string, { display_name: string; decided_at: string | null }>();
       for (const item of data || []) {
-        // José Dantas foi solicitado para remoção da seleção pública do ZAP.
-        if (["José", "José Dantas"].includes(norm(item.display_name))) continue;
+        // José voltou a ficar visível na seleção pública; José Dantas permanece oculto conforme solicitação anterior.
+        if (norm(item.display_name) === "jose dantas") continue;
         byName.set(norm(item.display_name), {
           display_name: item.display_name,
           decided_at: item.decided_at || null
