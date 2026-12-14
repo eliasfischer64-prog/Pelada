@@ -235,14 +235,14 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
 </section>
 <section class="card countdown-panel" aria-live="polite">
  <div id="headlineStatus" class="countdown-headline">LISTA ABERTA PARA INSCRIÇÃO</div>
- <div id="countdownLabel" class="countdown-label">TEMPO RESTANTE ATÉ SÁBADO ÀS 21:00</div>
+ <div id="countdownLabel" class="countdown-label">PRAZO PARA ENTRAR NA LISTA — DOMINGO ÀS 09:00</div>
  <div class="countdown-grid">
   <div><strong id="cdDays">00</strong><span>DIAS</span></div>
   <div><strong id="cdHours">00</strong><span>HORAS</span></div>
   <div><strong id="cdMinutes">00</strong><span>MINUTOS</span></div>
   <div><strong id="cdSeconds">00</strong><span>SEGUNDOS</span></div>
  </div>
- <div id="scheduleMessage" class="countdown-foot">Prazo máximo para entrar na lista: sábado às 21:00. A limpeza automática acontece domingo às 00:00. A lista reabre segunda-feira às 09:00.</div>
+ <div id="scheduleMessage" class="countdown-foot">Prazo máximo para entrar na lista: domingo às 09:00. A limpeza automática acontece domingo às 12:00. A lista reabre segunda-feira às 12:00.</div>
 </section>
 <div id="statusNotice" class="notice status-banner">Carregando conexão com o banco de dados...</div>
 <section class="entry-grid">
@@ -440,21 +440,21 @@ window.supabaseReady.then(async () => {
     let target;
     let label;
     if (isOpen) {
-      const daysUntilSaturday = (6 - weekday + 7) % 7;
-      const saturday = new Date(localMidnightUtc + daysUntilSaturday * 86400000);
-      target = fortalezaTarget({year:saturday.getUTCFullYear(), month:saturday.getUTCMonth()+1, day:saturday.getUTCDate()}, 21);
-      label = 'TEMPO RESTANTE ATÉ SÁBADO ÀS 21:00';
+      const daysUntilSunday = (7 - weekday) % 7;
+      const sunday = new Date(localMidnightUtc + daysUntilSunday * 86400000);
+      target = fortalezaTarget({year:sunday.getUTCFullYear(), month:sunday.getUTCMonth()+1, day:sunday.getUTCDate()}, 9);
+      label = 'PRAZO PARA ENTRAR NA LISTA — DOMINGO ÀS 09:00';
     } else {
-      const addDays = weekday === 0 ? 1 : weekday === 6 ? 2 : 0;
-      const monday = new Date(localMidnightUtc + addDays * 86400000);
-      target = fortalezaTarget({year:monday.getUTCFullYear(), month:monday.getUTCMonth()+1, day:monday.getUTCDate()}, 9);
-      label = 'TEMPO ATÉ A REABERTURA — SEGUNDA-FEIRA ÀS 09:00';
+      const daysUntilMonday = (8 - weekday) % 7;
+      const monday = new Date(localMidnightUtc + daysUntilMonday * 86400000);
+      target = fortalezaTarget({year:monday.getUTCFullYear(), month:monday.getUTCMonth()+1, day:monday.getUTCDate()}, 12);
+      label = 'TEMPO ATÉ A REABERTURA — SEGUNDA-FEIRA ÀS 12:00';
     }
     const totalSeconds = Math.max(0, Math.floor((target.getTime() - now.getTime()) / 1000));
     const values = [Math.floor(totalSeconds/86400), Math.floor((totalSeconds%86400)/3600), Math.floor((totalSeconds%3600)/60), totalSeconds%60];
     ['cdDays','cdHours','cdMinutes','cdSeconds'].forEach((id,index) => { $(id).textContent = String(values[index]).padStart(2,'0'); });
     $('countdownLabel').textContent = label;
-    $('scheduleMessage').textContent = 'Prazo máximo para entrar na lista: sábado às 21:00. A limpeza automática acontece domingo às 00:00. A lista reabre segunda-feira às 09:00.';
+    $('scheduleMessage').textContent = 'Prazo máximo para entrar na lista: domingo às 09:00. A limpeza automática acontece domingo às 12:00. A lista reabre segunda-feira às 12:00.';
   }
   setInterval(() => { if (!document.hidden) updateCountdown(); }, 1000);
   updateCountdown();
