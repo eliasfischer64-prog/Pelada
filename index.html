@@ -314,6 +314,7 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
     welcome.classList.toggle('adm-welcome', !!name && adminNameKeys.has(normalizeName(name)));
     welcome.hidden = !name;
   };
+  window.PELADA_RENDER_WELCOME = renderWelcome;
   const createToken = () => {
     if (crypto.randomUUID) return crypto.randomUUID().replace(/-/g, '');
     return Array.from(crypto.getRandomValues(new Uint8Array(24)), b => b.toString(16).padStart(2, '0')).join('');
@@ -945,11 +946,23 @@ window.supabaseReady.then(async () => {
       window.PELADA_REGISTRATION_APPROVED = payload.status === 'approved';
       if (payload.status === 'pending') {
         status.textContent = '⏳ Cadastro ZAP enviado. Aguarde a aprovação de um ADM para liberar seu acesso.';
+        const welcome = document.getElementById('welcomeMessage');
+        if (welcome) {
+          welcome.textContent = '⭐ Acesso atualizado: sua categoria atual é Convidado. As permissões de ZAP ficam suspensas até uma nova aprovação de ADM.';
+          welcome.classList.remove('adm-welcome');
+          welcome.classList.add('guest-welcome');
+          welcome.hidden = false;
+        }
+        window.PELADA_REGISTRATION_APPROVED = false;
         window.dispatchEvent(new CustomEvent('pelada:visitor-registration-pending'));
         return;
       }
       if (payload.status !== 'approved') throw new Error('O cadastro ainda não foi aprovado.');
-      status.textContent = '✓ Nome registrado e aprovado! Seu acesso ZAP está liberado.';
+      localStorage.setItem('pelada_online_visitor_category_v1', category);
+      if (typeof window.PELADA_RENDER_WELCOME === 'function') window.PELADA_RENDER_WELCOME(name, category);
+      status.textContent = category === 'ADM'
+        ? '✓ Nome registrado e aprovado! Seu acesso ADM está liberado.'
+        : '✓ Nome registrado e aprovado! Seu acesso ZAP está liberado.';
       window.dispatchEvent(new CustomEvent('pelada:visitor-registered'));
     } catch (error) {
       const message = error.message || 'verifique a conexão.';
