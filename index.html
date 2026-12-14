@@ -300,14 +300,16 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
   const renderWelcome = (name, category = 'ZAP') => {
     welcome.replaceChildren();
     if (name) {
-      welcome.append(document.createTextNode('Seja bem-vindo, '));
+      const isAdmin = adminNameKeys.has(normalizeName(name));
+      welcome.append(document.createTextNode(isAdmin ? '🛡️ Seja bem-vindo, ADM ' : 'Seja bem-vindo, '));
       const nameSpan = document.createElement('span');
       nameSpan.className = 'welcome-name';
       nameSpan.textContent = name;
-      if (!adminNameKeys.has(normalizeName(name))) {
+      if (!isAdmin) {
         nameSpan.classList.add(category === 'Convidado' ? 'welcome-guest' : 'welcome-zap');
       }
       welcome.append(nameSpan);
+      if (isAdmin) welcome.append(document.createTextNode('! Seu acesso administrativo está reconhecido neste dispositivo.'));
     }
     welcome.classList.toggle('adm-welcome', !!name && adminNameKeys.has(normalizeName(name)));
     welcome.hidden = !name;
