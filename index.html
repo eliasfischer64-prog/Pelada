@@ -278,7 +278,6 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
   <button id="zapAdminLoad" type="button">CARREGAR CADASTROS ZAP</button>
   <div id="zapAdminResult" class="adm-result" aria-live="polite"></div>
   <div id="zapPendingList" class="zap-admin-list"></div>
-  <div id="zapApprovedList" class="zap-admin-list"></div>
 </div><div class="removal-history"><h3>📋 MOVIMENTAÇÃO DA FILA</h3><div class="muted">Registros de nomes e retiradas da fila, com data e hora.</div><div id="removalHistoryList" class="removal-history-list"><div class="empty">Carregando movimentações...</div></div></div></section>
 <div class="foot">Bora pra Pelada! • Esporte é vida! • Lista compartilhada e sincronizada pelo banco de dados</div>
 </main>
@@ -1210,10 +1209,8 @@ window.supabaseReady.then(async () => {
   async function loadZapAdminAccess() {
     const result = $('zapAdminResult');
     const pendingList = $('zapPendingList');
-    const approvedList = $('zapApprovedList');
     result.textContent = 'Validando ADM e carregando cadastros...';
     pendingList.replaceChildren();
-    approvedList.replaceChildren();
     try {
       const data = await zapAdminCall('list-zap-access');
       result.textContent = '✓ Acesso ADM confirmado: ' + data.admin;
@@ -1242,26 +1239,6 @@ window.supabaseReady.then(async () => {
           catch(e){result.textContent=e.message;reject.disabled=false;}
         });
         actions.append(approve,reject); card.append(name,date,actions); pendingList.append(card);
-      });
-      const approvedTitle = document.createElement('div');
-      approvedTitle.className='zap-admin-section-title';
-      approvedTitle.textContent='ZAP APROVADOS — REMOVER CATEGORIA (' + (data.approved || []).length + ')';
-      approvedList.append(approvedTitle);
-      if (!(data.approved || []).length) {
-        const empty = document.createElement('div'); empty.className='muted'; empty.textContent='Nenhum cadastro ZAP aprovado.'; approvedList.append(empty);
-      }
-      (data.approved || []).forEach(item => {
-        const card=document.createElement('div');card.className='zap-admin-card';
-        const name=document.createElement('strong');name.textContent=item.display_name;
-        const actions=document.createElement('div');actions.className='zap-admin-actions';
-        const revoke=document.createElement('button');revoke.type='button';revoke.className='revoke';revoke.textContent='REMOVER DA CATEGORIA ZAP';
-        revoke.addEventListener('click',async()=>{
-          if(!window.confirm('Remover o acesso ZAP de '+item.display_name+'? A pessoa também será retirada da fila, caso esteja nela.')) return;
-          revoke.disabled=true;
-          try{await zapAdminCall('revoke-zap-access',{target_name:item.display_name});await Promise.all([loadZapAdminAccess(),loadQueue(),loadRemovalHistory()]);}
-          catch(e){result.textContent=e.message;revoke.disabled=false;}
-        });
-        actions.append(revoke);card.append(name,actions);approvedList.append(card);
       });
     } catch(error) {
       result.textContent='Não foi possível carregar: ' + (error.message || 'erro desconhecido');
