@@ -891,7 +891,10 @@ window.supabaseReady.then(async () => {
   function updateSavedVisitorEntry() {
     let category = $('entryCategory').value;
     const hasSavedVisitor = Boolean(visitorName && ownerToken);
+    const savedCategory = localStorage.getItem('pelada_online_visitor_category_v1') || '';
     const isApproved = window.PELADA_REGISTRATION_APPROVED === true;
+    const canAddGuests = hasSavedVisitor && isApproved && ['ADM','ZAP'].includes(savedCategory);
+    $('entryCategory').querySelector('option[value="Convidado"]').disabled = !canAddGuests;
     $('entryCategory').querySelector('option[value="ZAP"]').disabled = !isApproved;
     $('entryCategory').querySelector('option[value="ADM"]').disabled = !isApproved;
     if (!isApproved && category !== 'Convidado') {
@@ -1022,13 +1025,11 @@ window.supabaseReady.then(async () => {
       $('joinBtn').disabled = true;
       try {
         const registeredCategory = localStorage.getItem('pelada_online_visitor_category_v1') || '';
-        const actorName = visitorName && ownerToken && ['ADM','ZAP'].includes(registeredCategory) ? visitorName : '';
-        if (!actorName) getGuestOwnerToken();
+        const actorName = visitorName && ownerToken && ['ADM','ZAP'].includes(registeredCategory) && window.PELADA_REGISTRATION_APPROVED === true ? visitorName : '';
+        if (!actorName) throw new Error('Somente ADM ou ZAP com nome registrado e aprovado pode adicionar convidados.');
         await addPlayerToQueue(guestName, goalkeeper, 'Convidado', actorName);
         result.className = 'adm-result success';
-        result.textContent = actorName
-          ? `✓ ${guestName} entrou na lista de CONVIDADOS, adicionado por ${actorName}.`
-          : `✓ ${guestName} entrou diretamente na lista de CONVIDADOS, sem aprovação.`;
+        result.textContent = `✓ ${guestName} entrou na lista de CONVIDADOS, adicionado por ${actorName}.`;
         $('playerName').value = '';
         $('role').value = 'false';
         await Promise.all([loadQueue(), loadRemovalHistory()]);
