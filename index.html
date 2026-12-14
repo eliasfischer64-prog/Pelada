@@ -284,6 +284,8 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
   const feedback = document.getElementById('visitorNameFeedback');
   if (!input || !button || !welcome || !feedback) return;
   const adminNames = ['Marcos Vinicius','Lins Fischer','Carlos Daniel','Anderson Silva','Artur Vitor','Elieser Henrique','João Tenório'];
+  const capitalizeNameWords = value => String(value || '').trim().replace(/\\s+/g, ' ').toLocaleLowerCase('pt-BR')
+    .replace(/(^|[\\s'-])(\\p{L})/gu, (_, separator, letter) => separator + letter.toLocaleUpperCase('pt-BR'));
   const normalizeName = value => String(value || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
   const adminNameKeys = new Set(adminNames.map(normalizeName));
   const renderWelcome = (name, category = 'Grupo') => {
