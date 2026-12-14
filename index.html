@@ -952,7 +952,7 @@ window.supabaseReady.then(async () => {
     $('admNameSelect').style.display = isAdmEntry ? 'block' : 'none';
     // A relação de nomes aprovados é pública; a autorização para entrar na fila
     // continua sendo validada pelo cadastro e pelo token do próprio participante.
-    $('savedVisitorSelect').style.display = isAdmEntry ? 'none' : 'block';
+    $('savedVisitorSelect').style.display = category === 'ZAP' ? 'block' : 'none';
     $('playerNameWrap').style.display = isGuestEntry ? 'block' : 'none';
     $('playerName').required = isGuestEntry;
     $('savedVisitorSelect').required = category === 'ZAP' && isApproved;
