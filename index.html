@@ -902,6 +902,26 @@ window.supabaseReady.then(async () => {
     }
   }
   updateEntryCategoryEffect();
+  let approvedZapNames = [];
+  async function loadApprovedZapNames() {
+    try {
+      const response = await fetch(SUPABASE_URL + '/functions/v1/pelada-adm-entry', {
+        method:'POST',
+        headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer ' + SUPABASE_KEY},
+        body:JSON.stringify({action:'list-approved-zap-names',server_id:'servidor-01'})
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload.error || 'Não foi possível carregar os nomes ZAP.');
+      approvedZapNames = Array.isArray(payload.names) ? payload.names : [];
+      updateSavedVisitorEntry();
+      const select = $('savedVisitorSelect');
+      if (visitorName && approvedZapNames.some(item => normalizePersonName(item.display_name) === normalizePersonName(visitorName))) {
+        select.value = visitorName;
+      }
+    } catch (error) {
+      console.warn('Falha ao carregar nomes ZAP aprovados:', error);
+    }
+  }
   function updateSavedVisitorEntry() {
     let category = $('entryCategory').value;
     const hasSavedVisitor = Boolean(visitorName && ownerToken);
@@ -925,9 +945,13 @@ window.supabaseReady.then(async () => {
     $('admNameSelect').required = isAdmEntry;
     $('playerName').placeholder = isGuestEntry ? 'Nome completo do convidado (nome e sobrenome)' : 'Nome do convidado adicional (opcional)';
     if (hasSavedVisitor) {
+      const ownName = visitorName.trim();
+      const names = [...new Set([...(approvedZapNames || []).map(item => item.display_name), ownName].filter(Boolean))];
       $('savedVisitorSelect').innerHTML = '<option value="">Selecione seu nome registrado</option>' +
-        '<option value="' + visitorName.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;') + '">' +
-        visitorName.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + ' — meu nome salvo</option>';
+        names.map(item => {
+          const safe = String(item).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+          return '<option value="' + safe + '">' + safe + (normalizePersonName(item) === normalizePersonName(ownName) ? ' — meu nome salvo' : '') + '</option>';
+        }).join('');
     }
     $('playerName').setCustomValidity('');
   }
@@ -986,6 +1010,7 @@ window.supabaseReady.then(async () => {
 
   updateEntryCategoryEffect();
   updateSavedVisitorEntry();
+  loadApprovedZapNames();
   $('entryCategory').addEventListener('change', () => {
     updateEntryCategoryEffect();
     updateSavedVisitorEntry();
@@ -998,7 +1023,7 @@ window.supabaseReady.then(async () => {
     $('entryCategory').value = savedCategory;
     updateEntryCategoryEffect();
     updateSavedVisitorEntry();
-    $('savedVisitorSelect').value = visitorName;
+    loadApprovedZapNames().then(() => { $('savedVisitorSelect').value = visitorName; });
   });
 
   $('joinForm').addEventListener('submit', async event => {
