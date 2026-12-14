@@ -272,9 +272,8 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
 <section class="panel remove-queue-panel"><h2>🔴 RETIRAR DA FILA</h2><div class="muted" id="removeQueuePermission" style="margin-bottom:10px">Carregando suas permissões de retirada...</div><select id="removeQueueSelect" aria-label="Selecione o nome para retirar da fila"><option value="">Carregando nomes...</option></select><button id="removeQueueBtn" type="button" disabled style="margin-top:10px">✖ RETIRAR NOME DA FILA</button><div id="removeQueueResult" class="adm-result" aria-live="polite"></div>
 <div class="zap-admin-tools" aria-label="Aprovação e gestão de cadastros ZAP">
   <h3>🛡️ APROVAÇÃO E GESTÃO DE ZAP</h3>
-  <div class="muted">Área exclusiva para ADM. Informe seu nome e PIN administrativo de 8 dígitos para carregar os cadastros.</div>
-  <input id="zapAdminName" type="text" autocomplete="off" placeholder="Nome do ADM">
-  <input id="zapAdminPin" type="password" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="PIN administrativo de 8 dígitos">
+  <div class="muted">Área exclusiva para ADMs já registrados e aprovados neste aparelho. Não é necessário PIN.</div>
+  <div id="zapAdminIdentity" class="muted"></div>
   <button id="zapAdminLoad" type="button">CARREGAR CADASTROS ZAP</button>
   <div id="zapAdminResult" class="adm-result" aria-live="polite"></div>
   <div id="zapPendingList" class="zap-admin-list"></div>
@@ -1139,13 +1138,15 @@ window.supabaseReady.then(async () => {
   });
 
   async function zapAdminCall(action, extra = {}) {
-    const adminName = $('zapAdminName').value.trim();
-    const adminPin = $('zapAdminPin').value.trim();
-    if (adminName.length < 2 || !/^\d{8}$/.test(adminPin)) throw new Error('Informe nome do ADM e PIN de 8 dígitos.');
+    const adminName = String(window.PELADA_VISITOR_NAME || '').trim();
+    const ownerToken = String(window.PELADA_OWNER_TOKEN || '');
+    const savedCategory = localStorage.getItem('pelada_online_visitor_category_v1') || '';
+    if (adminName.length < 2 || savedCategory !== 'ADM' || !/^[a-f0-9-]{32,64}$/i.test(ownerToken))
+      throw new Error('Registre seu nome como ADM neste aparelho antes de acessar esta área.');
     const response = await fetch(SUPABASE_URL + '/functions/v1/pelada-adm-entry', {
       method:'POST',
       headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer ' + SUPABASE_KEY},
-      body:JSON.stringify({action,server_id:'servidor-01',name:adminName,pin:adminPin,...extra})
+      body:JSON.stringify({action,server_id:'servidor-01',name:adminName,owner_token:ownerToken,...extra})
     });
     const payload = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(payload.error || 'Não foi possível concluir a operação.');
@@ -1212,7 +1213,10 @@ window.supabaseReady.then(async () => {
     }
   }
   $('zapAdminLoad').addEventListener('click',loadZapAdminAccess);
-  $('zapAdminPin').addEventListener('input',()=>{$('zapAdminPin').value=$('zapAdminPin').value.replace(/\D/g,'').slice(0,8);});
+  const zapAdminIdentity = $('zapAdminIdentity');
+  if (zapAdminIdentity) zapAdminIdentity.textContent = window.PELADA_VISITOR_NAME && localStorage.getItem('pelada_online_visitor_category_v1') === 'ADM'
+    ? 'ADM registrado neste aparelho: ' + window.PELADA_VISITOR_NAME
+    : 'Nenhum ADM registrado neste aparelho.';
   $('refreshBtn').addEventListener('click', loadQueue);
 
 
