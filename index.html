@@ -762,8 +762,7 @@ window.supabaseReady.then(async () => {
       (removals.logs || []).forEach(log => {
         const time = log.removed_at ? new Date(log.removed_at).getTime() : 0;
         const actorCategory = log.actor_category === 'ADM' ? 'ADM' : log.actor_category === 'ZAP' || log.actor_category === 'ZAP' ? 'ZAP' : 'ADM';
-        events.push({time,html:'<strong>Nome retirado da fila:</strong> ' + escapeHtml(log.player_name || 'Participante') +
-          ' por ' + escapeHtml(log.admin_name || 'Responsável') + ' (' + actorCategory + ')',stamp:log.removed_at});
+        events.push({time,html:'<strong>' + escapeHtml(log.admin_name || 'Responsável') + ' retirou ' + escapeHtml(log.player_name || 'Participante') + ' da fila</strong> (' + actorCategory + ')',stamp:log.removed_at});
       });
       events.sort((a,b)=>b.time-a.time);
       if (!events.length) { container.innerHTML = '<div class="empty">Nenhuma movimentação registrada ainda.</div>'; return; }
