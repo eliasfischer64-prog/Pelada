@@ -825,7 +825,7 @@ window.supabaseReady.then(async () => {
       approvedZapRegistrationDates.clear();
       (payload.records || []).forEach(record => {
         if (record.entry_category !== 'ZAP' || !record.requested_at) return;
-        approvedZapRegistrationDates.set(normalizePersonName(record.display_name), record.requested_at);
+        approvedZapRegistrationDates.set(normalizePersonName(record.display_name), { requestedAt: record.requested_at, absenceDays: Number(record.level_absence_days || 0) });
       });
     } catch (error) {
       console.warn('Níveis dos participantes temporariamente indisponíveis:', error);
@@ -833,10 +833,11 @@ window.supabaseReady.then(async () => {
   }
 
   function getApprovedZapLevel(playerName) {
-    const registeredAt = approvedZapRegistrationDates.get(normalizePersonName(playerName));
-    if (!registeredAt) return null;
-    const registered = new Date(registeredAt);
+    const progress = approvedZapRegistrationDates.get(normalizePersonName(playerName));
+    if (!progress || !progress.requestedAt) return null;
+    const registered = new Date(progress.requestedAt);
     if (Number.isNaN(registered.getTime())) return null;
+    registered.setTime(registered.getTime() + Math.max(0, progress.absenceDays) * 86400000);
     const now = new Date();
     const dateParts = date => {
       const parts = new Intl.DateTimeFormat('en-US', {timeZone:'America/Fortaleza',year:'numeric',month:'numeric'}).formatToParts(date);
@@ -851,10 +852,19 @@ window.supabaseReady.then(async () => {
   function getLevelPalette(level) {
     if (!Number.isInteger(level) || level < 1 || level > 100) return null;
     const hue = ((level - 1) * 137.508) % 360;
+    const border = level >= 90 && level <= 99 ? '#FFD700'
+      : level >= 80 && level <= 89 ? '#C0C0C0'
+      : level >= 70 && level <= 79 ? '#CD7F32'
+      : 'hsl(' + hue + ' 88% 68%)';
+    const glow = level >= 90 && level <= 99 ? 'rgba(255,215,0,.9)'
+      : level >= 80 && level <= 89 ? 'rgba(220,225,235,.9)'
+      : level >= 70 && level <= 79 ? 'rgba(205,127,50,.9)'
+      : border;
     return {
       name: 'hsl(' + hue + ' 86% 74%)',
       badge: 'hsl(' + hue + ' 78% 43%)',
-      border: 'hsl(' + hue + ' 88% 68%)'
+      border,
+      glow
     };
   }
 
@@ -867,7 +877,7 @@ window.supabaseReady.then(async () => {
   function getLevelBadgeHtml(level) {
     const palette = getLevelPalette(level);
     if (!palette) return '';
-    return '<span class="queue-level-badge" style="--level-bg:' + palette.badge + ';--level-border:' + palette.border + '" title="Nível mensal do cadastro aprovado">Nível ' + level + '</span>';
+    return '<span class="queue-level-badge" style="--level-bg:' + palette.badge + ';--level-border:' + palette.border + ';--level-glow:' + palette.glow + '" title="Nível mensal do cadastro aprovado">Nível ' + level + '</span>';
   }
 
   async function fetchQueue() {
