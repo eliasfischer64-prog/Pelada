@@ -866,7 +866,7 @@ window.supabaseReady.then(async () => {
       const stops = [];
       for (let i = 0; i < count; i++) {
         const center = ((i + 1) / (count + 1)) * 100;
-        const half = 0.8;
+        const half = 1.3;
         stops.push(base + ' ' + Math.max(0, center - half).toFixed(2) + '%');
         stops.push(line + ' ' + center.toFixed(2) + '%');
         stops.push(line + ' ' + (center + half).toFixed(2) + '%');
