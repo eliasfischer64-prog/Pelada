@@ -834,8 +834,15 @@ window.supabaseReady.then(async () => {
       if (!response.ok) throw new Error(payload.error || 'Não foi possível consultar os cadastros aprovados.');
       approvedZapRegistrationDates.clear();
       (payload.records || []).forEach(record => {
-        if (record.entry_category !== 'ZAP' || !record.requested_at) return;
-        approvedZapRegistrationDates.set(normalizePersonName(record.display_name), { requestedAt: record.requested_at, absenceDays: Number(record.level_absence_days || 0) });
+        if (record.status !== 'approved' || record.entry_category !== 'ZAP' || !record.requested_at) return;
+        approvedZapRegistrationDates.set(normalizePersonName(record.display_name), {
+          requestedAt: record.requested_at,
+          absenceDays: Number(record.level_absence_days || 0),
+          adminLevelOverride: Number.isInteger(Number(record.admin_level_override)) && Number(record.admin_level_override) >= 1 && Number(record.admin_level_override) <= 100
+            ? Number(record.admin_level_override) : null,
+          adminLevelUpdatedAt: record.admin_level_updated_at || null,
+          adminLevelUpdatedBy: record.admin_level_updated_by || null
+        });
       });
     } catch (error) {
       console.warn('Níveis dos participantes temporariamente indisponíveis:', error);
@@ -845,6 +852,10 @@ window.supabaseReady.then(async () => {
   function getApprovedZapLevel(playerName, promotionReductionDays = 0) {
     const progress = approvedZapRegistrationDates.get(normalizePersonName(playerName));
     if (!progress || !progress.requestedAt) return null;
+    // Um nível definido manualmente pelo ADM tem prioridade sobre a progressão automática.
+    if (Number.isInteger(progress.adminLevelOverride) && progress.adminLevelOverride >= 1 && progress.adminLevelOverride <= 100) {
+      return progress.adminLevelOverride;
+    }
     const registered = new Date(progress.requestedAt);
     if (Number.isNaN(registered.getTime())) return null;
     registered.setTime(registered.getTime() + (progress.absenceDays - Math.max(0, Number(promotionReductionDays) || 0)) * 86400000);
@@ -1443,6 +1454,11 @@ window.supabaseReady.then(async () => {
 
   db.channel('pelada-live-queue')
     .on('postgres_changes', {event:'*', schema:'public', table:'pelada_queue'}, loadQueue)
+    // O painel administrativo grava o nível em pelada_name_access; o trigger do banco
+    // publica um sinal em pelada_live_updates para atualizar a fila sem recarregar a página.
+    .on('postgres_changes', {event:'INSERT', schema:'public', table:'pelada_live_updates', filter:'server_id=eq.servidor-01'}, payload => {
+      if (payload.new?.source_table === 'pelada_name_access') loadQueue();
+    })
     .subscribe();
 
   await Promise.all([loadQueue(), loadStatus(), loadPlayerNameCatalog(), loadRemovalHistory()]);
