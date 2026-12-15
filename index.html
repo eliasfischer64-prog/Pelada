@@ -842,12 +842,12 @@ window.supabaseReady.then(async () => {
     }
   }
 
-  function getApprovedZapLevel(playerName) {
+  function getApprovedZapLevel(playerName, promotionReductionDays = 0) {
     const progress = approvedZapRegistrationDates.get(normalizePersonName(playerName));
     if (!progress || !progress.requestedAt) return null;
     const registered = new Date(progress.requestedAt);
     if (Number.isNaN(registered.getTime())) return null;
-    registered.setTime(registered.getTime() + progress.absenceDays * 86400000);
+    registered.setTime(registered.getTime() + (progress.absenceDays - Math.max(0, Number(promotionReductionDays) || 0)) * 86400000);
     const now = new Date();
     const dateParts = date => {
       const parts = new Intl.DateTimeFormat('en-US', {timeZone:'America/Fortaleza',year:'numeric',month:'numeric'}).formatToParts(date);
@@ -926,7 +926,7 @@ window.supabaseReady.then(async () => {
     if (level === 100) {
       return '<span class="level-100-crown" role="img" aria-label="Nível 100 — coroa prateada brilhante">♛</span>';
     }
-    return '<span class="queue-level-badge ' + palette.tier + '" style="--level-bg:' + palette.badge + ';--level-border:' + palette.border + ';--level-glow:' + palette.glow + '" title="Nível por tempo de cadastro, com atraso por ausência">Nível ' + level + '</span>';
+    return '<span class="queue-level-badge ' + palette.tier + '" style="--level-bg:' + palette.badge + ';--level-border:' + palette.border + ';--level-glow:' + palette.glow + '" title="Nível ZAP: tempo de cadastro, atraso por ausência e redução de promoção conforme posição na fila">Nível ' + level + '</span>';
   }
 
   async function fetchQueue() {
@@ -955,7 +955,8 @@ window.supabaseReady.then(async () => {
       const renderPlayer = (player, index, showKeeperTag = false) => {
         const category = player.player?.entry_category || (player.is_guest ? 'Convidado' : 'ZAP');
         const adminPlayer = category === 'ADM' || isAdm(player.player?.name);
-        const zapLevel = !adminPlayer && category === 'ZAP' ? getApprovedZapLevel(player.player?.name) : null;
+        const promotionReductionDays = !adminPlayer && category === 'ZAP' ? Math.max(0, 5 - index) : 0;
+        const zapLevel = !adminPlayer && category === 'ZAP' ? getApprovedZapLevel(player.player?.name, promotionReductionDays) : null;
         const nameClass = adminPlayer ? 'adm-name' : category === 'Convidado' ? 'guest-name' : 'zap-name';
         const nameStyle = !adminPlayer && category === 'ZAP' ? ' style="' + getLevelNameStyle(zapLevel) + '"' : '';
         return `
@@ -965,6 +966,7 @@ window.supabaseReady.then(async () => {
             <div>
               <span class="name ${nameClass}"${nameStyle}>${escapeHtml(displayPlayerName(player.player?.name))}</span>
               ${!adminPlayer && category === 'ZAP' ? getLevelBadgeHtml(zapLevel) : ''}
+              ${!adminPlayer && category === 'ZAP' && promotionReductionDays > 0 ? '<span class="queue-promotion-reduction" title="Redução de ' + promotionReductionDays + ' dia(s) no prazo de promoção">-' + promotionReductionDays + ' dia(s)</span>' : ''}
               ${adminPlayer ? '<span class="adm-crown" title="Administrador" aria-label="Administrador">♛</span><span class="adm-tag">ADM</span>' : category === 'Convidado' ? '<span class="queue-category-tag guest-tag">CON</span>' : '<span class="queue-category-tag group-tag">ZAP</span>'}
               ${showKeeperTag ? '<span class="tag">🧤 GOLEIRO</span>' : ''}
               <div class="muted">${new Intl.DateTimeFormat('pt-BR', {timeZone:'America/Fortaleza', day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'}).format(new Date(player.arrived_at))} • entrada na lista</div>
@@ -1540,4 +1542,9 @@ window.supabaseReady.then(async () => {
   50%{border-color:#fff;box-shadow:0 0 8px #fff,0 0 17px var(--level-glow),0 0 25px var(--level-border),inset 0 0 8px rgba(255,255,255,.5);filter:brightness(1.35)}
 }
 @media(prefers-reduced-motion:reduce){.queue-level-badge.level-tier-bronze,.queue-level-badge.level-tier-silver,.queue-level-badge.level-tier-gold{animation:none}}
+</style>
+
+
+<style>
+.queue-promotion-reduction{display:inline-block;margin-left:5px;padding:2px 6px;border-radius:6px;border:1px solid rgba(57,232,121,.65);background:rgba(28,190,91,.14);color:#39e879;font-size:10px;font-weight:900;vertical-align:middle;white-space:nowrap}
 </style>
