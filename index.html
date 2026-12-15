@@ -858,24 +858,24 @@ window.supabaseReady.then(async () => {
     return Math.max(1, (current.year - start.year) * 12 + current.month - start.month + 1);
   }
 
-  // Paleta determinística: 100 matizes exclusivos, espaçados pelo ângulo áureo.
+  // Paleta de níveis definida pelo administrador, em faixas de dez níveis.
   function getLevelPalette(level) {
     if (!Number.isInteger(level) || level < 1 || level > 100) return null;
-    const hue = ((level - 1) * 137.508) % 360;
-    const border = level >= 90 && level <= 99 ? '#FFD700'
-      : level >= 80 && level <= 89 ? '#C0C0C0'
-      : level >= 70 && level <= 79 ? '#CD7F32'
-      : 'hsl(' + hue + ' 88% 68%)';
-    const glow = level >= 90 && level <= 99 ? 'rgba(255,215,0,.9)'
-      : level >= 80 && level <= 89 ? 'rgba(220,225,235,.9)'
-      : level >= 70 && level <= 79 ? 'rgba(205,127,50,.9)'
-      : border;
-    return {
-      name: 'hsl(' + hue + ' 86% 74%)',
-      badge: 'hsl(' + hue + ' 78% 43%)',
-      border,
-      glow
-    };
+    if (level === 100) return {name:'#eaf2ff',badge:'transparent',border:'#c0cce0',glow:'rgba(220,230,245,.95)',tier:'level-tier-100'};
+    const tiers = [
+      {min:1,max:10,name:'#ffffff',badge:'#f5f7fa',border:'#ffffff',glow:'rgba(255,255,255,.45)',tier:'level-tier-white'},
+      {min:11,max:20,name:'#bfc5ce',badge:'#737b86',border:'#c5cbd4',glow:'rgba(190,198,210,.35)',tier:'level-tier-gray'},
+      {min:21,max:30,name:'#45a6ff',badge:'#075db5',border:'#45a6ff',glow:'rgba(40,145,255,.5)',tier:'level-tier-blue'},
+      {min:31,max:40,name:'#ffe45c',badge:'#d5a900',border:'#ffe45c',glow:'rgba(255,220,55,.45)',tier:'level-tier-yellow'},
+      {min:41,max:50,name:'#ff9b43',badge:'#b84d08',border:'#ff9b43',glow:'rgba(255,125,40,.45)',tier:'level-tier-orange'},
+      {min:51,max:60,name:'#5be28a',badge:'#087b3c',border:'#5be28a',glow:'rgba(45,220,115,.45)',tier:'level-tier-green'},
+      {min:61,max:70,name:'#c58aff',badge:'#6324a5',border:'#c58aff',glow:'rgba(175,100,255,.5)',tier:'level-tier-purple'},
+      {min:71,max:80,name:'#d2a078',badge:'#55321f',border:'#cd7f32',glow:'rgba(205,127,50,.95)',tier:'level-tier-bronze'},
+      {min:81,max:90,name:'#f2f4f7',badge:'#090b10',border:'#c0c0c0',glow:'rgba(220,225,235,.95)',tier:'level-tier-silver'},
+      {min:91,max:99,name:'#ffffff',badge:'linear-gradient(110deg,#b51220 0%,#b51220 34%,#fff 34%,#fff 66%,#b51220 66%,#b51220 100%)',border:'#ffd700',glow:'rgba(255,215,0,.98)',tier:'level-tier-gold'}
+    ];
+    const tier = tiers.find(item => level >= item.min && level <= item.max);
+    return {...tier};
   }
 
   function getLevelNameStyle(level) {
@@ -890,7 +890,7 @@ window.supabaseReady.then(async () => {
     if (level === 100) {
       return '<span class="level-100-crown" role="img" aria-label="Nível 100 — coroa prateada brilhante">♛</span>';
     }
-    return '<span class="queue-level-badge" style="--level-bg:' + palette.badge + ';--level-border:' + palette.border + ';--level-glow:' + palette.glow + '" title="Nível por tempo de cadastro, com atraso por ausência">Nível ' + level + '</span>';
+    return '<span class="queue-level-badge ' + palette.tier + '" style="--level-bg:' + palette.badge + ';--level-border:' + palette.border + ';--level-glow:' + palette.glow + '" title="Nível por tempo de cadastro, com atraso por ausência">Nível ' + level + '</span>';
   }
 
   async function fetchQueue() {
@@ -1483,4 +1483,25 @@ window.supabaseReady.then(async () => {
 .personal-name-form input{flex:1;min-width:0}.personal-name-form input[readonly]{border-color:rgba(255,207,50,.55);opacity:.9}.personal-name-form button:disabled{opacity:.8;background:#263a50;color:#ffe08a;border-color:#52677f}
 .personal-name-form button{white-space:nowrap}
 .personal-name-panel .welcome-message{display:block;width:100%;max-width:none;padding:14px 12px;font-size:22px;line-height:1.3;border-radius:14px}.personal-name-panel .welcome-message[hidden]{display:none}@media(max-width:520px){.personal-name-form{flex-direction:column}.personal-name-form button{width:100%}.welcome-message{font-size:15px;max-width:180px;padding:6px 10px}.personal-name-panel .welcome-message{max-width:none;font-size:19px;padding:12px 9px}}
+</style>
+
+
+<style>
+/* Faixas oficiais de cores dos níveis do Site Pelada. */
+.queue-level-badge.level-tier-white{color:#17202b;text-shadow:none;border-color:#fff}
+.queue-level-badge.level-tier-gray{color:#fff}
+.queue-level-badge.level-tier-bronze,
+.queue-level-badge.level-tier-silver,
+.queue-level-badge.level-tier-gold{
+  animation:levelTierBorderBlink 1.15s ease-in-out infinite;
+  box-shadow:0 0 5px var(--level-border),0 0 12px var(--level-glow),inset 0 0 5px rgba(255,255,255,.22);
+}
+.queue-level-badge.level-tier-bronze{color:#fff4e8;text-shadow:0 1px 3px #211207}
+.queue-level-badge.level-tier-silver{color:#fff;text-shadow:0 1px 3px #000}
+.queue-level-badge.level-tier-gold{color:#fff;text-shadow:0 1px 3px #58000a}
+@keyframes levelTierBorderBlink{
+  0%,100%{border-color:var(--level-border);box-shadow:0 0 4px var(--level-border),0 0 9px var(--level-glow),inset 0 0 4px rgba(255,255,255,.18);filter:brightness(1)}
+  50%{border-color:#fff;box-shadow:0 0 8px #fff,0 0 17px var(--level-glow),0 0 25px var(--level-border),inset 0 0 8px rgba(255,255,255,.5);filter:brightness(1.35)}
+}
+@media(prefers-reduced-motion:reduce){.queue-level-badge.level-tier-bronze,.queue-level-badge.level-tier-silver,.queue-level-badge.level-tier-gold{animation:none}}
 </style>
