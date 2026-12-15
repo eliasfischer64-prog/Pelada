@@ -847,6 +847,13 @@ window.supabaseReady.then(async () => {
     return Math.max(1, (current.year - start.year) * 12 + current.month - start.month + 1);
   }
 
+  function getLevelNameStyle(level) {
+    if (!level) return 'color:#f4f7fb;text-shadow:none';
+    const hue = ((level - 1) * 137.508) % 360;
+    const color = level <= 100 ? 'hsl(' + hue + ' 82% 72%)' : '#c4d0df';
+    return 'color:' + color + ';text-shadow:0 0 8px ' + color + '66';
+  }
+
   function getLevelBadgeHtml(level) {
     if (!level) return '';
     const hue = ((level - 1) * 137.508) % 360;
@@ -881,14 +888,16 @@ window.supabaseReady.then(async () => {
       const renderPlayer = (player, index, showKeeperTag = false) => {
         const category = player.player?.entry_category || (player.is_guest ? 'Convidado' : 'ZAP');
         const adminPlayer = category === 'ADM' || isAdm(player.player?.name);
+        const zapLevel = !adminPlayer && category === 'ZAP' ? getApprovedZapLevel(player.player?.name) : null;
         const nameClass = adminPlayer ? 'adm-name' : category === 'Convidado' ? 'guest-name' : 'zap-name';
+        const nameStyle = !adminPlayer && category === 'ZAP' ? ' style="' + getLevelNameStyle(zapLevel) + '"' : '';
         return `
         <div class="person">
           <div class="left">
             <div class="num ${adminPlayer ? 'adm-position-num' : ''}">${index + 1}</div>
             <div>
-              <span class="name ${nameClass}">${escapeHtml(displayPlayerName(player.player?.name))}</span>
-              ${!adminPlayer && category === 'ZAP' ? getLevelBadgeHtml(getApprovedZapLevel(player.player?.name)) : ''}
+              <span class="name ${nameClass}"${nameStyle}>${escapeHtml(displayPlayerName(player.player?.name))}</span>
+              ${!adminPlayer && category === 'ZAP' ? getLevelBadgeHtml(zapLevel) : ''}
               ${adminPlayer ? '<span class="adm-crown" title="Administrador" aria-label="Administrador">♛</span><span class="adm-tag">ADM</span>' : category === 'Convidado' ? '<span class="queue-category-tag guest-tag">CON</span>' : '<span class="queue-category-tag group-tag">ZAP</span>'}
               ${showKeeperTag ? '<span class="tag">🧤 GOLEIRO</span>' : ''}
               <div class="muted">${new Intl.DateTimeFormat('pt-BR', {timeZone:'America/Fortaleza', day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'}).format(new Date(player.arrived_at))} • entrada na lista</div>
