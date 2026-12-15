@@ -1179,7 +1179,9 @@ window.supabaseReady.then(async () => {
       $('joinBtn').disabled = true;
       try {
         const registeredCategory = localStorage.getItem('pelada_online_visitor_category_v1') || '';
-        const actorName = visitorName && ownerToken && ['ADM','ZAP'].includes(registeredCategory) && window.PELADA_REGISTRATION_APPROVED === true ? visitorName : '';
+        // A autorização definitiva é conferida no servidor pelo status aprovado e pelo vínculo do aparelho.
+        // Não depender da flag temporária da página: ela podia ocultar ZAP/ADM já aprovados.
+        const actorName = visitorName && ownerToken && ['ADM','ZAP'].includes(registeredCategory) ? visitorName : '';
         if (!actorName) throw new Error('Somente ADM ou ZAP com nome registrado e aprovado pode adicionar convidados.');
         await addPlayerToQueue(guestName, goalkeeper, 'Convidado', actorName);
         result.className = 'adm-result success';
