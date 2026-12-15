@@ -847,7 +847,7 @@ window.supabaseReady.then(async () => {
     if (!progress || !progress.requestedAt) return null;
     const registered = new Date(progress.requestedAt);
     if (Number.isNaN(registered.getTime())) return null;
-    registered.setTime(registered.getTime() + Math.max(0, progress.absenceDays) * 86400000);
+    registered.setTime(registered.getTime() + progress.absenceDays * 86400000);
     const now = new Date();
     const dateParts = date => {
       const parts = new Intl.DateTimeFormat('en-US', {timeZone:'America/Fortaleza',year:'numeric',month:'numeric'}).formatToParts(date);
