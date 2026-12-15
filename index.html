@@ -103,6 +103,10 @@ button.secondary:hover:not(:disabled){box-shadow:0 8px 22px rgba(0,0,0,.28);bord
 .player-initials{display:inline-block;margin-left:8px;font-size:12px;font-weight:1000;letter-spacing:1.1px;line-height:1.35;vertical-align:middle;text-transform:uppercase;text-shadow:0 0 8px currentColor,0 1px 3px rgba(0,0,0,.85);filter:saturate(1.2)}
 @media(prefers-reduced-motion:reduce){.adm-crown{animation:none}}
 
+/* Nível 100: coroa prateada, no mesmo estilo do símbolo dos ADMs. */
+.level-100-crown{display:inline-flex;align-items:center;justify-content:center;margin-left:8px;font-size:23px;line-height:1;font-weight:1000;color:#eaf2ff;-webkit-text-fill-color:#eaf2ff;text-shadow:0 0 3px #fff,0 0 8px #dce6f5,0 0 15px rgba(220,230,245,.95),0 0 24px rgba(192,204,224,.8);animation:level100SilverBlink 1.15s ease-in-out infinite}
+@keyframes level100SilverBlink{0%,100%{opacity:1;filter:brightness(1);transform:scale(1)}50%{opacity:.48;filter:brightness(1.8);transform:scale(1.12)}}
+@media(prefers-reduced-motion:reduce){.level-100-crown{animation:none;opacity:1}}
 /* Identidade visual dos ADMs na fila: nome cromado com brilho e símbolo dourado. */
 .adm-crown{display:inline-flex;align-items:center;justify-content:center;margin-left:7px;color:#ffd23f;font-size:19px;font-weight:1000;line-height:1;vertical-align:middle;-webkit-text-fill-color:#ffd23f;text-shadow:0 0 4px #fff1a6,0 0 10px rgba(255,194,35,.95),0 0 18px rgba(255,177,0,.62);animation:admCrownGlow 1.8s ease-in-out infinite alternate}
 @keyframes admChromeShine{0%{background-position:100% 50%;filter:brightness(.92)}50%{filter:brightness(1.18)}100%{background-position:-120% 50%;filter:brightness(1)}}
@@ -877,6 +881,9 @@ window.supabaseReady.then(async () => {
   function getLevelBadgeHtml(level) {
     const palette = getLevelPalette(level);
     if (!palette) return '';
+    if (level === 100) {
+      return '<span class="level-100-crown" role="img" aria-label="Nível 100 — coroa prateada brilhante">♛</span>';
+    }
     return '<span class="queue-level-badge" style="--level-bg:' + palette.badge + ';--level-border:' + palette.border + ';--level-glow:' + palette.glow + '" title="Nível por tempo de cadastro, com atraso por ausência">Nível ' + level + '</span>';
   }
 
