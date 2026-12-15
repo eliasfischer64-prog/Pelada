@@ -966,7 +966,7 @@ window.supabaseReady.then(async () => {
             <div>
               <span class="name ${nameClass}"${nameStyle}>${escapeHtml(displayPlayerName(player.player?.name))}</span>
               ${!adminPlayer && category === 'ZAP' ? getLevelBadgeHtml(zapLevel) : ''}
-              ${!adminPlayer && category === 'ZAP' && promotionReductionDays > 0 ? '<span class="queue-promotion-reduction" title="Redução de ' + promotionReductionDays + ' dia(s) no prazo de promoção">-' + promotionReductionDays + ' dia(s)</span>' : ''}
+              
               ${adminPlayer ? '<span class="adm-crown" title="Administrador" aria-label="Administrador">♛</span><span class="adm-tag">ADM</span>' : category === 'Convidado' ? '<span class="queue-category-tag guest-tag">CON</span>' : '<span class="queue-category-tag group-tag">ZAP</span>'}
               ${showKeeperTag ? '<span class="tag">🧤 GOLEIRO</span>' : ''}
               <div class="muted">${new Intl.DateTimeFormat('pt-BR', {timeZone:'America/Fortaleza', day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'}).format(new Date(player.arrived_at))} • entrada na lista</div>
