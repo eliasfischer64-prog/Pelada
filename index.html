@@ -858,24 +858,56 @@ window.supabaseReady.then(async () => {
     return Math.max(1, (current.year - start.year) * 12 + current.month - start.month + 1);
   }
 
-  // Paleta de níveis definida pelo administrador, em faixas de dez níveis.
+  // Paleta oficial atualizada dos níveis do Site Pelada.
   function getLevelPalette(level) {
     if (!Number.isInteger(level) || level < 1 || level > 100) return null;
     if (level === 100) return {name:'#eaf2ff',badge:'transparent',border:'#c0cce0',glow:'rgba(220,230,245,.95)',tier:'level-tier-100'};
+    const stripedBadge = (base, line, count) => {
+      const stops = [];
+      for (let i = 0; i < count; i++) {
+        const center = ((i + 1) / (count + 1)) * 100;
+        const half = 0.8;
+        stops.push(base + ' ' + Math.max(0, center - half).toFixed(2) + '%');
+        stops.push(line + ' ' + center.toFixed(2) + '%');
+        stops.push(line + ' ' + (center + half).toFixed(2) + '%');
+      }
+      return 'linear-gradient(90deg,' + base + ' 0%,' + stops.join(',') + ',' + base + ' 100%)';
+    };
     const tiers = [
-      {min:1,max:10,name:'#ffffff',badge:'#f5f7fa',border:'#ffffff',glow:'rgba(255,255,255,.45)',tier:'level-tier-white'},
-      {min:11,max:20,name:'#bfc5ce',badge:'#737b86',border:'#c5cbd4',glow:'rgba(190,198,210,.35)',tier:'level-tier-gray'},
-      {min:21,max:30,name:'#45a6ff',badge:'#075db5',border:'#45a6ff',glow:'rgba(40,145,255,.5)',tier:'level-tier-blue'},
-      {min:31,max:40,name:'#ffe45c',badge:'#d5a900',border:'#ffe45c',glow:'rgba(255,220,55,.45)',tier:'level-tier-yellow'},
-      {min:41,max:50,name:'#ff9b43',badge:'#b84d08',border:'#ff9b43',glow:'rgba(255,125,40,.45)',tier:'level-tier-orange'},
-      {min:51,max:60,name:'#5be28a',badge:'#087b3c',border:'#5be28a',glow:'rgba(45,220,115,.45)',tier:'level-tier-green'},
-      {min:61,max:70,name:'#c58aff',badge:'#6324a5',border:'#c58aff',glow:'rgba(175,100,255,.5)',tier:'level-tier-purple'},
-      {min:71,max:80,name:'#d2a078',badge:'#55321f',border:'#cd7f32',glow:'rgba(205,127,50,.95)',tier:'level-tier-bronze'},
-      {min:81,max:90,name:'#f2f4f7',badge:'#090b10',border:'#c0c0c0',glow:'rgba(220,225,235,.95)',tier:'level-tier-silver'},
-      {min:91,max:99,name:'#ffffff',badge:'linear-gradient(110deg,#b51220 0%,#b51220 34%,#fff 34%,#fff 66%,#b51220 66%,#b51220 100%)',border:'#ffd700',glow:'rgba(255,215,0,.98)',tier:'level-tier-gold'}
+      {min:1,max:5,name:'#ffffff',badge:'#f5f7fa',border:'#ffffff',glow:'rgba(255,255,255,.45)',tier:'level-tier-white'},
+      {min:6,max:6,name:'#ffffff',badge:stripedBadge('#f5f7fa','#111827',1),border:'#ffffff',glow:'rgba(255,255,255,.45)',tier:'level-tier-white'},
+      {min:7,max:7,name:'#ffffff',badge:stripedBadge('#f5f7fa','#111827',2),border:'#ffffff',glow:'rgba(255,255,255,.45)',tier:'level-tier-white'},
+      {min:8,max:8,name:'#ffffff',badge:stripedBadge('#f5f7fa','#111827',3),border:'#ffffff',glow:'rgba(255,255,255,.45)',tier:'level-tier-white'},
+      {min:9,max:9,name:'#ffffff',badge:stripedBadge('#f5f7fa','#111827',4),border:'#ffffff',glow:'rgba(255,255,255,.45)',tier:'level-tier-white'},
+      {min:10,max:15,name:'#bfc5ce',badge:'#737b86',border:'#c5cbd4',glow:'rgba(190,198,210,.35)',tier:'level-tier-gray'},
+      {min:16,max:16,name:'#bfc5ce',badge:stripedBadge('#737b86','#ffffff',1),border:'#c5cbd4',glow:'rgba(190,198,210,.35)',tier:'level-tier-gray'},
+      {min:17,max:17,name:'#bfc5ce',badge:stripedBadge('#737b86','#ffffff',2),border:'#c5cbd4',glow:'rgba(190,198,210,.35)',tier:'level-tier-gray'},
+      {min:18,max:18,name:'#bfc5ce',badge:stripedBadge('#737b86','#ffffff',3),border:'#c5cbd4',glow:'rgba(190,198,210,.35)',tier:'level-tier-gray'},
+      {min:19,max:19,name:'#bfc5ce',badge:stripedBadge('#737b86','#ffffff',4),border:'#c5cbd4',glow:'rgba(190,198,210,.35)',tier:'level-tier-gray'},
+      {min:20,max:25,name:'#45a6ff',badge:'#075db5',border:'#45a6ff',glow:'rgba(40,145,255,.5)',tier:'level-tier-blue'},
+      {min:26,max:26,name:'#45a6ff',badge:stripedBadge('#075db5','#ffffff',1),border:'#45a6ff',glow:'rgba(40,145,255,.5)',tier:'level-tier-blue'},
+      {min:27,max:27,name:'#45a6ff',badge:stripedBadge('#075db5','#ffffff',2),border:'#45a6ff',glow:'rgba(40,145,255,.5)',tier:'level-tier-blue'},
+      {min:28,max:28,name:'#45a6ff',badge:stripedBadge('#075db5','#ffffff',3),border:'#45a6ff',glow:'rgba(40,145,255,.5)',tier:'level-tier-blue'},
+      {min:29,max:29,name:'#45a6ff',badge:stripedBadge('#075db5','#ffffff',4),border:'#45a6ff',glow:'rgba(40,145,255,.5)',tier:'level-tier-blue'},
+      {min:30,max:35,name:'#ffe45c',badge:'#d5a900',border:'#ffe45c',glow:'rgba(255,220,55,.45)',tier:'level-tier-yellow'},
+      {min:36,max:36,name:'#ffe45c',badge:stripedBadge('#d5a900','#111827',1),border:'#ffe45c',glow:'rgba(255,220,55,.45)',tier:'level-tier-yellow'},
+      {min:37,max:37,name:'#ffe45c',badge:stripedBadge('#d5a900','#111827',2),border:'#ffe45c',glow:'rgba(255,220,55,.45)',tier:'level-tier-yellow'},
+      {min:38,max:38,name:'#ffe45c',badge:stripedBadge('#d5a900','#111827',3),border:'#ffe45c',glow:'rgba(255,220,55,.45)',tier:'level-tier-yellow'},
+      {min:39,max:39,name:'#ffe45c',badge:stripedBadge('#d5a900','#111827',4),border:'#ffe45c',glow:'rgba(255,220,55,.45)',tier:'level-tier-yellow'},
+      {min:40,max:45,name:'#ff9b43',badge:'#b84d08',border:'#ff9b43',glow:'rgba(255,125,40,.45)',tier:'level-tier-orange'},
+      {min:46,max:46,name:'#ff9b43',badge:stripedBadge('#b84d08','#111827',1),border:'#ff9b43',glow:'rgba(255,125,40,.45)',tier:'level-tier-orange'},
+      {min:47,max:47,name:'#ff9b43',badge:stripedBadge('#b84d08','#111827',2),border:'#ff9b43',glow:'rgba(255,125,40,.45)',tier:'level-tier-orange'},
+      {min:48,max:48,name:'#ff9b43',badge:stripedBadge('#b84d08','#111827',3),border:'#ff9b43',glow:'rgba(255,125,40,.45)',tier:'level-tier-orange'},
+      {min:49,max:49,name:'#ff9b43',badge:stripedBadge('#b84d08','#111827',4),border:'#ff9b43',glow:'rgba(255,125,40,.45)',tier:'level-tier-orange'},
+      {min:50,max:59,name:'#5be28a',badge:'#087b3c',border:'#cd7f32',glow:'rgba(205,127,50,.98)',tier:'level-tier-bronze'},
+      {min:60,max:69,name:'#c58aff',badge:'#6324a5',border:'#cd7f32',glow:'rgba(205,127,50,.98)',tier:'level-tier-bronze'},
+      {min:70,max:79,name:'#d2a078',badge:'#55321f',border:'#c0c0c0',glow:'rgba(220,225,235,.98)',tier:'level-tier-silver'},
+      {min:80,max:89,name:'#f2f4f7',badge:'#090b10',border:'#c0c0c0',glow:'rgba(220,225,235,.98)',tier:'level-tier-silver'},
+      {min:90,max:95,name:'#ffffff',badge:'#b51220',border:'#ffd700',glow:'rgba(255,215,0,.98)',tier:'level-tier-gold'},
+      {min:96,max:99,name:'#ffffff',badge:'linear-gradient(110deg,#ef3340 0%,#ff9f1c 18%,#ffe45c 36%,#35c46a 54%,#168bff 72%,#8b4de8 90%,#ef3340 100%)',border:'#ffd700',glow:'rgba(255,215,0,.98)',tier:'level-tier-gold'}
     ];
     const tier = tiers.find(item => level >= item.min && level <= item.max);
-    return {...tier};
+    return tier ? {...tier} : null;
   }
 
   function getLevelNameStyle(level) {
