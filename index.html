@@ -899,11 +899,15 @@ window.supabaseReady.then(async () => {
       {min:47,max:47,name:'#ff9b43',badge:stripedBadge('#b84d08','#111827',2),border:'#ff9b43',glow:'rgba(255,125,40,.45)',tier:'level-tier-orange'},
       {min:48,max:48,name:'#ff9b43',badge:stripedBadge('#b84d08','#111827',3),border:'#ff9b43',glow:'rgba(255,125,40,.45)',tier:'level-tier-orange'},
       {min:49,max:49,name:'#ff9b43',badge:stripedBadge('#b84d08','#111827',4),border:'#ff9b43',glow:'rgba(255,125,40,.45)',tier:'level-tier-orange'},
-      {min:50,max:59,name:'#5be28a',badge:'#087b3c',border:'#cd7f32',glow:'rgba(205,127,50,.98)',tier:'level-tier-bronze'},
-      {min:60,max:69,name:'#c58aff',badge:'#6324a5',border:'#cd7f32',glow:'rgba(205,127,50,.98)',tier:'level-tier-bronze'},
-      {min:70,max:79,name:'#d2a078',badge:'#55321f',border:'#c0c0c0',glow:'rgba(220,225,235,.98)',tier:'level-tier-silver'},
-      {min:80,max:89,name:'#f2f4f7',badge:'#090b10',border:'#c0c0c0',glow:'rgba(220,225,235,.98)',tier:'level-tier-silver'},
-      {min:90,max:95,name:'#ffffff',badge:'#b51220',border:'#ffd700',glow:'rgba(255,215,0,.98)',tier:'level-tier-gold'},
+      {min:50,max:55,name:'#5be28a',badge:'#087b3c',border:'#5be28a',glow:'rgba(45,220,115,.45)',tier:'level-tier-green'},
+      {min:56,max:59,name:'#5be28a',badge:'#087b3c',border:'#cd7f32',glow:'rgba(205,127,50,.98)',tier:'level-tier-bronze'},
+      {min:60,max:65,name:'#c58aff',badge:'#6324a5',border:'#c58aff',glow:'rgba(175,100,255,.5)',tier:'level-tier-purple'},
+      {min:66,max:69,name:'#c58aff',badge:'#6324a5',border:'#cd7f32',glow:'rgba(205,127,50,.98)',tier:'level-tier-bronze'},
+      {min:70,max:75,name:'#d2a078',badge:'#55321f',border:'#cd7f32',glow:'rgba(205,127,50,.45)',tier:'level-tier-brown'},
+      {min:76,max:79,name:'#d2a078',badge:'#55321f',border:'#c0c0c0',glow:'rgba(220,225,235,.98)',tier:'level-tier-silver'},
+      {min:80,max:85,name:'#f2f4f7',badge:'#090b10',border:'#c0c0c0',glow:'rgba(0,0,0,.35)',tier:'level-tier-black'},
+      {min:86,max:89,name:'#f2f4f7',badge:'#090b10',border:'#c0c0c0',glow:'rgba(220,225,235,.98)',tier:'level-tier-silver'},
+      {min:90,max:95,name:'#ffffff',badge:'#b51220',border:'#b51220',glow:'rgba(181,18,32,.45)',tier:'level-tier-red'},
       {min:96,max:99,name:'#ffffff',badge:'linear-gradient(110deg,#ef3340 0%,#ff9f1c 18%,#ffe45c 36%,#35c46a 54%,#168bff 72%,#8b4de8 90%,#ef3340 100%)',border:'#ffd700',glow:'rgba(255,215,0,.98)',tier:'level-tier-gold'}
     ];
     const tier = tiers.find(item => level >= item.min && level <= item.max);
