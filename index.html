@@ -847,19 +847,27 @@ window.supabaseReady.then(async () => {
     return Math.max(1, (current.year - start.year) * 12 + current.month - start.month + 1);
   }
 
-  function getLevelNameStyle(level) {
-    if (!level) return 'color:#f4f7fb;text-shadow:none';
+  // Paleta determinística: 100 matizes exclusivos, espaçados pelo ângulo áureo.
+  function getLevelPalette(level) {
+    if (!Number.isInteger(level) || level < 1 || level > 100) return null;
     const hue = ((level - 1) * 137.508) % 360;
-    const color = level <= 100 ? 'hsl(' + hue + ' 82% 72%)' : '#c4d0df';
-    return 'color:' + color + ';text-shadow:0 0 8px ' + color + '66';
+    return {
+      name: 'hsl(' + hue + ' 86% 74%)',
+      badge: 'hsl(' + hue + ' 78% 43%)',
+      border: 'hsl(' + hue + ' 88% 68%)'
+    };
+  }
+
+  function getLevelNameStyle(level) {
+    const palette = getLevelPalette(level);
+    if (!palette) return 'color:#c4d0df;text-shadow:none';
+    return 'color:' + palette.name + ';text-shadow:0 0 8px ' + palette.name + '66';
   }
 
   function getLevelBadgeHtml(level) {
-    if (!level) return '';
-    const hue = ((level - 1) * 137.508) % 360;
-    const background = level <= 100 ? 'hsl(' + hue + ' 72% 38%)' : '#34465d';
-    const border = level <= 100 ? 'hsl(' + hue + ' 82% 66%)' : '#71839a';
-    return '<span class="queue-level-badge" style="--level-bg:' + background + ';--level-border:' + border + '" title="Nível mensal do cadastro aprovado">Nível ' + level + '</span>';
+    const palette = getLevelPalette(level);
+    if (!palette) return '';
+    return '<span class="queue-level-badge" style="--level-bg:' + palette.badge + ';--level-border:' + palette.border + '" title="Nível mensal do cadastro aprovado">Nível ' + level + '</span>';
   }
 
   async function fetchQueue() {
