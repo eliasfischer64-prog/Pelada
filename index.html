@@ -230,6 +230,7 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
   <div class="hero-slogan">Amizade, Respeito<br><strong>e Futebol!</strong></div>
   <div class="clock"><div id="weekday" style="font-size:18px;text-transform:capitalize">Carregando dia da semana...</div><div id="clock">--/--/---- --:--:--</div><div class="sub">Horário de Natal – RN</div><div class="daily-verse" aria-live="polite"><div class="verse-label">✝ VERSÍCULO DO MOMENTO</div><div id="verseText">“O Senhor é meu pastor e nada me faltará.”</div><div id="verseRef" class="verse-ref">Salmos 23:1</div></div></div>
 </header>
+<section class="panel" style="text-align:center;padding:12px 16px;margin:0 0 14px"><a href="/guia.html" style="display:inline-block;color:#ffe08a;font-weight:900;text-decoration:none;padding:8px 14px;border:1px solid rgba(255,205,80,.55);border-radius:10px;background:rgba(32,24,8,.35)">📘 ABRIR GUIA COMPLETO DE UTILIZAÇÃO</a></section>
 <section class="panel personal-name-panel" aria-label="Identificação neste aparelho">
   <label for="visitorName">SEU NOME</label>
   <div class="personal-name-form"><input id="visitorName" type="text" maxlength="35" autocomplete="name" placeholder="Digite seu nome completo"><select id="visitorCategory" aria-label="Escolha sua categoria"><option value="ZAP">ZAP</option><option value="ADM">♛ ADM</option></select><button id="saveVisitorName" type="button">REGISTRAR NOME</button></div>
@@ -251,7 +252,7 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
   <div><strong id="cdMinutes">00</strong><span>MINUTOS</span></div>
   <div><strong id="cdSeconds">00</strong><span>SEGUNDOS</span></div>
  </div>
- <div id="scheduleMessage" class="countdown-foot">Prazo máximo para entrar na lista: domingo às 09:00. A limpeza automática acontece domingo às 12:00. A lista reabre segunda-feira às 12:00.</div>
+ <div id="scheduleMessage" class="countdown-foot">A lista encerra e é reiniciada aos domingos às 09:00. As inscrições reabrem às segundas-feiras às 12:00. Não há exigência de encaminhar pedidos de remoção ao ADM Lins Fischer.</div>
 </section>
 <div id="statusNotice" class="notice status-banner">Carregando conexão com o banco de dados...</div>
 <section class="entry-grid">
@@ -475,7 +476,7 @@ window.supabaseReady.then(async () => {
     const values = [Math.floor(totalSeconds/86400), Math.floor((totalSeconds%86400)/3600), Math.floor((totalSeconds%3600)/60), totalSeconds%60];
     ['cdDays','cdHours','cdMinutes','cdSeconds'].forEach((id,index) => { $(id).textContent = String(values[index]).padStart(2,'0'); });
     $('countdownLabel').textContent = label;
-    $('scheduleMessage').textContent = 'Prazo máximo para entrar na lista: domingo às 09:00. A limpeza automática acontece domingo às 12:00. A lista reabre segunda-feira às 12:00.';
+    $('scheduleMessage').textContent = 'A lista encerra e é reiniciada aos domingos às 09:00. As inscrições reabrem às segundas-feiras às 12:00. Não há exigência de encaminhar pedidos de remoção ao ADM Lins Fischer.';
   }
   setInterval(() => { if (!document.hidden) updateCountdown(); }, 1000);
   updateCountdown();
