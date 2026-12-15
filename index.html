@@ -877,7 +877,7 @@ window.supabaseReady.then(async () => {
   function getLevelBadgeHtml(level) {
     const palette = getLevelPalette(level);
     if (!palette) return '';
-    return '<span class="queue-level-badge" style="--level-bg:' + palette.badge + ';--level-border:' + palette.border + ';--level-glow:' + palette.glow + '" title="Nível mensal do cadastro aprovado">Nível ' + level + '</span>';
+    return '<span class="queue-level-badge" style="--level-bg:' + palette.badge + ';--level-border:' + palette.border + ';--level-glow:' + palette.glow + '" title="Nível por tempo de cadastro, com atraso por ausência">Nível ' + level + '</span>';
   }
 
   async function fetchQueue() {
