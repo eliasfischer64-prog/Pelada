@@ -997,19 +997,6 @@ window.supabaseReady.then(async () => {
       updatePlayerSuggestions();
       const linePlayers = players.filter(player => !player.is_goalkeeper);
       const goalkeeperPlayers = players.filter(player => player.is_goalkeeper);
-      // Prévia visual recalculada a cada leitura/realtime da fila; não grava pontos no banco.
-      const eligibleForPreview = players.filter(player => {
-        const name = player.player?.name;
-        const category = String(player.player?.entry_category || (player.is_guest ? 'Convidado' : 'ZAP')).toUpperCase();
-        return category === 'ZAP' && !isAdm(name) && approvedZapRegistrationDates.has(normalizePersonName(name));
-      });
-      const firstFourPreviewIds = new Set(eligibleForPreview.slice(0, 4).map(player => player.id));
-      const queuePreviewPoints = new Map();
-      eligibleForPreview.slice(0, 4).forEach(player => queuePreviewPoints.set(player.id, -2));
-      eligibleForPreview.filter(player => !player.is_goalkeeper && !firstFourPreviewIds.has(player.id)).slice(-4)
-        .forEach(player => queuePreviewPoints.set(player.id, 2));
-      eligibleForPreview.filter(player => player.is_goalkeeper)
-        .forEach(player => queuePreviewPoints.set(player.id, (queuePreviewPoints.get(player.id) || 0) - 1));
       const renderPlayer = (player, index, showKeeperTag = false) => {
         const category = player.player?.entry_category || (player.is_guest ? 'Convidado' : 'ZAP');
         const adminPlayer = category === 'ADM' || isAdm(player.player?.name);
@@ -1027,7 +1014,6 @@ window.supabaseReady.then(async () => {
               
               ${adminPlayer ? '<span class="adm-crown" title="Administrador" aria-label="Administrador">♛</span><span class="adm-tag">ADM</span>' : category === 'Convidado' ? '<span class="queue-category-tag guest-tag">CON</span>' : '<span class="queue-category-tag group-tag">ZAP</span>'}
               ${showKeeperTag ? '<span class="tag">🧤 GOLEIRO</span>' : ''}
-              ${queuePreviewPoints.has(player.id) ? '<div class="queue-points-preview">Prévia: ' + (queuePreviewPoints.get(player.id) > 0 ? '+' : '') + queuePreviewPoints.get(player.id) + ' ponto(s)</div>' : ''}
               <div class="muted">${new Intl.DateTimeFormat('pt-BR', {timeZone:'America/Fortaleza', day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'}).format(new Date(player.arrived_at))} • entrada na lista</div>
             </div>
           </div>
@@ -1613,6 +1599,3 @@ window.supabaseReady.then(async () => {
 .queue-promotion-reduction{display:inline-block;margin-left:5px;padding:2px 6px;border-radius:6px;border:1px solid rgba(57,232,121,.65);background:rgba(28,190,91,.14);color:#39e879;font-size:10px;font-weight:900;vertical-align:middle;white-space:nowrap}
 </style>
 
-<style>
-.queue-points-preview{display:inline-block;margin-top:5px;padding:3px 8px;border:1px solid rgba(90,190,255,.55);border-radius:7px;background:rgba(20,115,175,.14);color:#9bdcff;font-size:11px;font-weight:850;white-space:nowrap}
-</style>
