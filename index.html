@@ -237,6 +237,7 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
   <div id="visitorNameFeedback" class="muted" role="status" aria-live="polite">Seu nome ficará salvo somente neste aparelho.</div>
   <div id="welcomeMessage" class="welcome-message" aria-live="polite" hidden></div>
   <div id="registrationApprovalStatus" class="muted" role="status" aria-live="polite"></div>
+  <button id="retryZapRegistration" type="button" hidden style="margin-top:10px;padding:10px 16px;border:1px solid #d9b65d;border-radius:10px;background:#33280d;color:#ffe08a;font-weight:800;cursor:pointer">REENVIAR CADASTRO ZAP</button>
 </section>
 <section class="panel location-panel" aria-label="Localização da pelada">
  <div class="location-icon" aria-hidden="true">📍</div>
@@ -301,6 +302,7 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
   const button = document.getElementById('saveVisitorName');
   const welcome = document.getElementById('welcomeMessage');
   const feedback = document.getElementById('visitorNameFeedback');
+  const retryButton = document.getElementById('retryZapRegistration');
   if (!input || !button || !welcome || !feedback) return;
   const adminNames = ['Marcos Vinicius','Lins Fischer','Carlos Daniel','Anderson Silva','Artur Vitor','Elieser Henrique','João Tenório'];
   const capitalizeNameWords = value => String(value || '').trim().replace(/\s+/g, ' ').toLocaleLowerCase('pt-BR')
@@ -332,6 +334,7 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
   const lockName = (name, category = 'ZAP') => {
     const effectiveCategory = adminNameKeys.has(normalizeName(name)) ? 'ADM' : (['ADM','Convidado'].includes(category) ? category : 'ZAP');
     if (categoryInput) categoryInput.value = effectiveCategory;
+    if (retryButton) retryButton.hidden = effectiveCategory !== 'ZAP';
     localStorage.setItem(categoryKey, effectiveCategory);
     input.value = name;
     input.readOnly = true;
@@ -394,6 +397,25 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
     welcome.hidden = true;
     feedback.hidden = false;
     feedback.textContent = event.detail?.message || 'Não foi possível registrar este nome. Tente novamente.';
+  });
+  if (retryButton) retryButton.addEventListener('click', () => {
+    const savedName = (localStorage.getItem(storageKey) || '').trim();
+    const savedToken = localStorage.getItem(tokenKey) || '';
+    const savedCategory = localStorage.getItem(categoryKey) || 'ZAP';
+    if (!savedName || !/^[a-f0-9-]{32,64}$/i.test(savedToken) || savedCategory !== 'ZAP') {
+      const status = document.getElementById('registrationApprovalStatus');
+      if (status) status.textContent = 'Não foi possível recuperar os dados do cadastro neste aparelho. Atualize a página.';
+      return;
+    }
+    retryButton.disabled = true;
+    retryButton.textContent = 'REENVIANDO...';
+    const detail = {name:savedName,category:'ZAP',token:savedToken};
+    if (window.PELADA_REGISTRATION_HANDLER_READY) {
+      window.dispatchEvent(new CustomEvent('pelada:visitor-registration-requested', {detail}));
+    } else {
+      window.PELADA_PENDING_REGISTRATION = detail;
+    }
+    setTimeout(() => { retryButton.disabled = false; retryButton.textContent = 'REENVIAR CADASTRO ZAP'; }, 5000);
   });
   button.addEventListener('click', () => {
     if (localStorage.getItem(storageKey)) return;
