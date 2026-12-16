@@ -281,6 +281,15 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
  <div class="card"><div class="muted">👥 Lista atual</div><div class="metric" id="count">0</div></div>
  <div class="card"><div class="muted">🧤 Goleiros</div><div class="metric" id="keepers">0</div></div>
 </section>
+<section class="panel scoring-rules-panel" aria-label="Regras de pontuação">
+ <h2>⚽ REGRAS DE PONTUAÇÃO E NÍVEIS</h2>
+ <div class="muted">
+  <p><strong>Últimos 4 jogadores de linha:</strong> +2 pontos para cada um no fechamento semanal. Cada ponto positivo acrescenta 1 dia ao prazo de promoção. Não existe benefício para os primeiros da fila.</p>
+  <p><strong>Goleiros:</strong> −1 ponto para cada goleiro elegível, independentemente da posição. Cada ponto negativo antecipa 1 dia da promoção.</p>
+  <p><strong>ADMs:</strong> não recebem pontos, mesmo quando também são goleiros. Se um ADM ocupar uma posição que pontuaria, a oportunidade é repassada ao próximo participante elegível. ADMs não entram na contagem dos últimos 4 jogadores de linha.</p>
+  <p><strong>Contabilização:</strong> uma vez por semana, considerando participantes ZAP aprovados e não convidados que entraram na janela oficial. O saldo é sincronizado com o gerenciamento.</p>
+ </div>
+</section>
 <section class="panel queue-panel"><h2>📋 LISTA ATUAL</h2><div class="actions" style="margin-bottom:14px"><button class="secondary" id="copyNamesBtn" type="button">COPIAR NOMES</button><span id="copyNamesResult" class="muted" role="status" aria-live="polite"></span><button class="secondary" id="refreshBtn">Atualizar lista</button></div><div id="queue" class="list"><div class="empty">Carregando jogadores...</div></div></section>
 <section class="panel goalkeeper-panel"><h2>🧤 LISTA DE GOLEIROS</h2><div id="goalkeeperQueue" class="list"><div class="empty">Carregando goleiros...</div></div></section>
 <section class="panel remove-queue-panel"><h2>🔴 RETIRAR DA FILA</h2><div class="muted" id="removeQueuePermission" style="margin-bottom:10px">Carregando suas permissões de retirada...</div><select id="removeQueueSelect" aria-label="Selecione o nome para retirar da fila"><option value="">Carregando nomes...</option></select><button id="removeQueueBtn" type="button" disabled style="margin-top:10px">✖ RETIRAR NOME DA FILA</button><div id="removeQueueResult" class="adm-result" aria-live="polite"></div>
