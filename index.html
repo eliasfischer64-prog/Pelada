@@ -1747,3 +1747,16 @@ window.supabaseReady.then(async () => {
 .queue-promotion-reduction{display:inline-block;margin-left:5px;padding:2px 6px;border-radius:6px;border:1px solid rgba(57,232,121,.65);background:rgba(28,190,91,.14);color:#39e879;font-size:10px;font-weight:900;vertical-align:middle;white-space:nowrap}
 </style>
 
+
+<style>
+/* Brilho pulsante suave nas coroas dos campeões. */
+.champion-crown-inline{animation:championCrownPulse 2.4s ease-in-out infinite;transform-origin:center;transition:filter .25s ease,transform .25s ease}
+.champion-crown-inline:hover,.champion-crown-inline:focus-visible{animation:championCrownActivate .85s ease-in-out infinite alternate;filter:brightness(1.55) drop-shadow(0 0 12px var(--crown-glow));transform:scale(1.12)}
+.public-champion-crown-symbol{animation:championCrownModalGlow 1.8s ease-in-out infinite alternate}
+.public-champion-crown-symbol.jesus-thorn-crown{animation:championJesusCrownGlow 2s ease-in-out infinite alternate}
+@keyframes championCrownPulse{0%,100%{filter:brightness(.96) drop-shadow(0 0 4px var(--crown-glow))}50%{filter:brightness(1.28) drop-shadow(0 0 11px var(--crown-glow))}}
+@keyframes championCrownActivate{from{filter:brightness(1.2) drop-shadow(0 0 8px var(--crown-glow))}to{filter:brightness(1.8) drop-shadow(0 0 18px var(--crown-glow))}}
+@keyframes championCrownModalGlow{from{filter:brightness(1) drop-shadow(0 0 9px var(--champion-glow));transform:scale(1)}to{filter:brightness(1.45) drop-shadow(0 0 24px var(--champion-glow));transform:scale(1.055)}}
+@keyframes championJesusCrownGlow{from{filter:brightness(1) drop-shadow(0 0 10px #e34d30) drop-shadow(0 0 18px #b51f2a)}to{filter:brightness(1.35) drop-shadow(0 0 18px #ffcf70) drop-shadow(0 0 30px #d52e35)}}
+@media(prefers-reduced-motion:reduce){.champion-crown-inline,.champion-crown-inline:hover,.public-champion-crown-symbol,.public-champion-crown-symbol.jesus-thorn-crown{animation:none!important;transition:none!important}}
+</style>
