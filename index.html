@@ -724,14 +724,14 @@ window.supabaseReady.then(async () => {
     });
     const payload = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(payload.error || 'Não foi possível consultar as coroas dos campeões.');
-    const counts = new Map();
     championCrownByName = new Map();
-    (payload.champions || []).forEach(winner => {
+    (payload.champions || []).forEach((winner, index) => {
       const key = normalizePersonName(winner.normalized_name || winner.display_name);
       if (!key) return;
-      const wins = (counts.get(key) || 0) + 1;
-      counts.set(key, wins);
-      championCrownByName.set(key, { wins, tier:getChampionCrownTier(wins), season_start:winner.season_start });
+      const awardNumber = index + 1;
+      const awards = championCrownByName.get(key) || [];
+      awards.push({ number:awardNumber, tier:getChampionCrownTier(awardNumber), season_start:winner.season_start });
+      championCrownByName.set(key, awards);
     });
   }
   function showPublicChampionCrownEffect(championName, wins) {
@@ -1128,8 +1128,8 @@ window.supabaseReady.then(async () => {
         const zapLevel = !adminPlayer && category === 'ZAP' ? getApprovedZapLevel(player.player?.name, promotionReductionDays) : null;
         const nameClass = adminPlayer ? 'adm-name' : category === 'Convidado' ? 'guest-name' : 'zap-name';
         const nameStyle = !adminPlayer && category === 'ZAP' ? ' style="' + getLevelNameStyle(zapLevel) + '"' : '';
-        const champion = championCrownByName.get(normalizePersonName(player.player?.name));
-        const championCrownHtml = champion ? '<button type="button" class="champion-crown-inline" style="--crown-color:' + champion.tier.color + ';--crown-glow:' + champion.tier.glow + '" data-champion-name="' + escapeHtml(displayPlayerName(player.player?.name)) + '" data-champion-wins="' + champion.wins + '" aria-label="Coroa ' + champion.tier.name + ' número ' + champion.wins + '; clique para ver a conquista"><span>♛</span><small>' + champion.wins + '</small></button>' : '';
+        const championAwards = championCrownByName.get(normalizePersonName(player.player?.name)) || [];
+        const championCrownHtml = championAwards.map(award => '<button type="button" class="champion-crown-inline" style="--crown-color:' + award.tier.color + ';--crown-glow:' + award.tier.glow + '" data-champion-name="' + escapeHtml(displayPlayerName(player.player?.name)) + '" data-champion-wins="' + award.number + '" aria-label="Coroa ' + award.tier.name + ' número ' + award.number + '; clique para ver a conquista"><span>♛</span><small>' + award.number + '</small></button>').join('');
         return `
         <div class="person">
           <div class="left">
