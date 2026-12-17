@@ -1192,11 +1192,16 @@ window.supabaseReady.then(async () => {
         const suffix = isAdminPlayer ? ' — ADM' : player.is_goalkeeper ? ' — GOLEIRO' : player.is_guest || player.player?.entry_category === 'Convidado' ? ' — CONVIDADO' : '';
         return `<option value="${escapeHtml(player.id)}" data-name="${escapeHtml(playerName)}" >${escapeHtml(playerName + suffix)}</option>`;
       }).join('');
-      await refreshOwnedEntries();
+      // A lista pública já foi carregada e renderizada. Falhas apenas no painel
+      // auxiliar de remoção não podem apagar nem ocultar os nomes da fila.
+      try {
+        await refreshOwnedEntries();
+      } catch (ownedError) {
+        console.warn('Painel de remoção indisponível; mantendo a fila visível:', ownedError);
+      }
     } catch (error) {
-      players = [];
-      $('queue').innerHTML = '<div class="empty">Não foi possível carregar os jogadores. Verifique a conexão e toque em “Atualizar lista”.</div>';
       console.error('Erro ao carregar fila Supabase:', error);
+      $('queue').innerHTML = '<div class="empty">Não foi possível atualizar a fila. Os dados existentes foram preservados; tente Atualizar lista.</div>';
     }
   }
 
