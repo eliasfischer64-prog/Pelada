@@ -776,6 +776,12 @@ window.supabaseReady.then(async () => {
     const phrase = document.createElement('p');
     phrase.className = 'public-champion-crown-phrase';
     phrase.textContent = tier.phrase;
+    if (Number(wins) >= 10) {
+      const milestone = document.createElement('p');
+      milestone.className = 'public-champion-crown-milestone';
+      milestone.textContent = 'MARCO MÁXIMO DAS 10 COROAS • As dez coroas conquistadas permanecem no histórico. O campeão continua participando dos próximos ciclos trimestrais e pode registrar novas conquistas.';
+      card.append(milestone);
+    }
     const close = document.createElement('button');
     close.type = 'button';
     close.className = 'public-champion-crown-close';
