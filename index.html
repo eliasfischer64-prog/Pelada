@@ -223,8 +223,28 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
 #zapAdminTools,
 .removal-history { display: none !important; }
 </style>
+<style>
+#site-maintenance-overlay[hidden]{display:none!important}
+#site-maintenance-overlay{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at top,#17452c,#06140f 72%);color:#f4fff4;text-align:center}
+#site-maintenance-overlay .maintenance-card{width:min(100%,480px);padding:32px 24px;border:1px solid rgba(184,243,107,.35);border-radius:22px;background:rgba(5,22,14,.94);box-shadow:0 24px 80px rgba(0,0,0,.48)}
+#site-maintenance-overlay .maintenance-ball{font-size:48px;margin-bottom:12px}
+#site-maintenance-overlay .maintenance-kicker{color:#b8f36b;font-weight:900;letter-spacing:.18em;font-size:12px}
+#site-maintenance-overlay h1{font-size:clamp(25px,6vw,36px);line-height:1.15;margin:12px 0}
+#site-maintenance-overlay p{line-height:1.6;color:#e0eee2}
+#site-maintenance-overlay span{display:block;margin-top:18px;color:#b8f36b;font-size:13px;font-weight:700}
+</style>
 </head>
-<body><main class="site-shell">
+<body>
+<div id="site-maintenance-overlay" hidden role="alert" aria-live="assertive">
+  <div class="maintenance-card">
+    <div class="maintenance-ball" aria-hidden="true">⚽</div>
+    <p class="maintenance-kicker">PELADA ONLINE</p>
+    <h1>Site temporariamente desligado</h1>
+    <p>Estamos em manutenção. O acesso à fila será liberado assim que um ADM ligar o site novamente.</p>
+    <span>Seus dados e seu histórico permanecem preservados.</span>
+  </div>
+</div>
+<main class="site-shell">
 <header class="hero-head">
   <div class="brand-lockup"><div class="brand-emblem-wrap"><div class="brand-mark"><img src="/icon.svg" alt="Escudo Pelada Online 2027 com bola e coroa" width="48" height="48" decoding="async" fetchpriority="high"></div></div><div><div class="brand-kicker">JUNTOS PELO ESPORTE</div><h1>PELADA <span>ONLINE</span></h1><div class="sub">Lista automática • ordem de chegada</div></div></div>
   <div class="hero-slogan">Amizade, Respeito<br><strong>e Futebol!</strong></div>
@@ -458,6 +478,23 @@ window.supabaseReady.then(async () => {
     refreshOwnedEntries().catch(error => console.warn('Não foi possível atualizar os cadastros deste aparelho:', error));
   });
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  const maintenanceOverlay = document.getElementById('site-maintenance-overlay');
+  async function refreshPublicSiteAvailability() {
+    try {
+      const response = await fetch(SUPABASE_URL + '/functions/v1/pelada-adm-entry', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer ' + SUPABASE_KEY},
+        body: JSON.stringify({action:'site-status',server_id:'servidor-01'})
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || 'Não foi possível consultar o status.');
+      if (maintenanceOverlay) maintenanceOverlay.hidden = result.active === true;
+    } catch (error) {
+      console.warn('Não foi possível atualizar o status de disponibilidade:', error);
+    }
+  }
+  await refreshPublicSiteAvailability();
+  setInterval(refreshPublicSiteAvailability, 10000);
   window.PELADA_REGISTRATION_APPROVED = false;
   let players = [], isOpen = false;
   const $ = id => document.getElementById(id);
