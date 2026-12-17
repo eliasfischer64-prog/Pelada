@@ -1137,7 +1137,9 @@ window.supabaseReady.then(async () => {
       for (let from = 0; ; from += pageSize) {
         const {data, error} = await db.from('pelada_queue')
           .select('id,is_goalkeeper,is_guest,arrived_at,player:pelada_players(name,entry_category)')
+          .eq('server_id', 'servidor-01')
           .order('arrived_at', {ascending:true})
+          .order('id', {ascending:true})
           .range(from, from + pageSize - 1);
         if (error) throw error;
         const page = data || [];
