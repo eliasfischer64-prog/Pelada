@@ -369,6 +369,14 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
     if (crypto.randomUUID) return crypto.randomUUID().replace(/-/g, '');
     return Array.from(crypto.getRandomValues(new Uint8Array(24)), b => b.toString(16).padStart(2, '0')).join('');
   };
+  const tokenCookieName = 'pelada_owner_token_backup';
+  const readTokenCookie = () => {
+    const item = document.cookie.split('; ').find(part => part.startsWith(tokenCookieName + '='));
+    return item ? decodeURIComponent(item.slice(tokenCookieName.length + 1)) : '';
+  };
+  const persistToken = token => {
+    document.cookie = tokenCookieName + '=' + encodeURIComponent(token) + '; Path=/; Max-Age=31536000; SameSite=Lax; Secure';
+  };
   const lockName = (name, category = 'ZAP') => {
     const effectiveCategory = adminNameKeys.has(normalizeName(name)) ? 'ADM' : (['ADM','Convidado'].includes(category) ? category : 'ZAP');
     if (categoryInput) categoryInput.value = effectiveCategory;
@@ -388,12 +396,11 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
   };
   try {
     const savedName = (localStorage.getItem(storageKey) || '').trim();
-    let token = localStorage.getItem(tokenKey) || '';
+    let token = localStorage.getItem(tokenKey) || readTokenCookie();
     if (savedName) {
-      if (!/^[a-f0-9]{32,64}$/i.test(token)) {
-        token = createToken();
-        localStorage.setItem(tokenKey, token);
-      }
+      if (!/^[a-f0-9-]{32,64}$/i.test(token)) token = createToken();
+      localStorage.setItem(tokenKey, token);
+      persistToken(token);
       window.PELADA_VISITOR_NAME = savedName;
       window.PELADA_OWNER_TOKEN = token;
       lockName(savedName, localStorage.getItem(categoryKey) || 'ZAP');
@@ -407,6 +414,7 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
     localStorage.setItem(categoryKey, category);
     localStorage.setItem(storageKey, name);
     localStorage.setItem(tokenKey, token);
+    persistToken(token);
     window.PELADA_VISITOR_NAME = name;
     window.PELADA_OWNER_TOKEN = token;
     lockName(name, category);
