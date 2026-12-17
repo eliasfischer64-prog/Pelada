@@ -1264,7 +1264,13 @@ window.supabaseReady.then(async () => {
     // no envio, para que escolher uma opção não conceda acesso automaticamente.
     $('entryCategory').querySelector('option[value="Convidado"]').disabled = false;
     $('entryCategory').querySelector('option[value="ZAP"]').disabled = false;
-    $('entryCategory').querySelector('option[value="ADM"]').disabled = false;
+    // Um cadastro ZAP não pode cair no fluxo de entrada ADM por seleção antiga
+    // ou estado preservado no navegador. ADM só fica disponível para cadastro ADM.
+    $('entryCategory').querySelector('option[value="ADM"]').disabled = savedCategory !== 'ADM';
+    if (savedCategory === 'ZAP' && category === 'ADM') {
+      $('entryCategory').value = 'ZAP';
+      category = 'ZAP';
+    }
     const isAdmEntry = category === 'ADM';
     const isGuestEntry = category === 'Convidado';
     $('admNameSelect').style.display = isAdmEntry ? 'block' : 'none';
@@ -1361,7 +1367,12 @@ window.supabaseReady.then(async () => {
 
   $('joinForm').addEventListener('submit', async event => {
     event.preventDefault();
-    const category = $('entryCategory').value;
+    let category = $('entryCategory').value;
+    const savedRegisteredCategory = localStorage.getItem('pelada_online_visitor_category_v1') || '';
+    if (savedRegisteredCategory === 'ZAP' && category === 'ADM') {
+      category = 'ZAP';
+      $('entryCategory').value = 'ZAP';
+    }
     const goalkeeper = $('role').value === 'true';
     const result = $('entryResult');
     if (category === 'ADM') {
