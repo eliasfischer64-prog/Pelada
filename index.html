@@ -233,6 +233,21 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
 #site-maintenance-overlay p{line-height:1.6;color:#e0eee2}
 #site-maintenance-overlay span{display:block;margin-top:18px;color:#b8f36b;font-size:13px;font-weight:700}
 </style>
+<style>
+.champion-crown-inline{display:inline-flex;vertical-align:middle;align-items:center;gap:2px;margin:0 5px 2px 0;padding:2px 5px;border:1px solid color-mix(in srgb,var(--crown-color) 72%,transparent);border-radius:8px;background:rgba(5,12,25,.78);color:var(--crown-color);font-weight:900;line-height:1;cursor:pointer;filter:drop-shadow(0 0 5px var(--crown-glow));}
+.champion-crown-inline span{font-size:21px;text-shadow:0 0 8px var(--crown-glow);}
+.champion-crown-inline small{font-size:10px;}
+.public-champion-crown-backdrop{position:fixed;inset:0;z-index:10050;display:grid;place-items:center;padding:20px;background:rgba(2,8,22,.84);backdrop-filter:blur(7px);}
+.public-champion-crown-card{width:min(430px,94vw);padding:30px 22px;text-align:center;border:1px solid var(--champion-color);border-radius:22px;background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--champion-color) 28%,transparent),transparent 65%),linear-gradient(145deg,#142033,#050b18);box-shadow:0 0 30px var(--champion-glow),inset 0 0 25px var(--champion-glow);animation:publicCrownRise .55s cubic-bezier(.2,.8,.2,1);}
+.public-champion-crown-symbol{color:var(--champion-color);font-size:64px;line-height:1.1;text-shadow:0 0 14px var(--champion-color),0 0 35px var(--champion-glow);}
+.public-champion-crown-card h2{margin:8px 0;color:var(--champion-color);font-size:clamp(28px,8vw,42px);letter-spacing:.12em;text-shadow:0 0 16px var(--champion-glow);}
+.public-champion-crown-name{color:#fff;font-weight:850;font-size:18px;overflow-wrap:anywhere;}
+.public-champion-crown-caption{color:#cbd5e1;font-size:11px;letter-spacing:.08em;}
+.public-champion-crown-phrase{margin:18px auto;color:#fff;font-weight:700;line-height:1.55;max-width:330px;}
+.public-champion-crown-close{padding:10px 22px;border:1px solid var(--champion-color);border-radius:999px;background:var(--champion-glow);color:#fff;font-weight:800;}
+@keyframes publicCrownRise{from{opacity:0;transform:translateY(20px) scale(.85)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.public-champion-crown-card{animation:none}}
+</style>
 </head>
 <body>
 <div id="site-maintenance-overlay" hidden role="alert" aria-live="assertive">
@@ -497,6 +512,7 @@ window.supabaseReady.then(async () => {
   setInterval(refreshPublicSiteAvailability, 10000);
   window.PELADA_REGISTRATION_APPROVED = false;
   let players = [], isOpen = false;
+  let championCrownByName = new Map();
   const $ = id => document.getElementById(id);
 
   function updateClock() {
@@ -684,6 +700,85 @@ window.supabaseReady.then(async () => {
     return String(value || '').trim().replace(/\s+ADM$/i, '')
       .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
       .toLocaleLowerCase('pt-BR').replace(/\s+/g, ' ');
+  }
+
+  const CHAMPION_CROWN_TIERS = [
+    { name:'BRONZE', color:'#b87945', glow:'rgba(184,121,69,.82)', phrase:'Toda grande história começa com uma conquista. O primeiro passo abre o caminho para a grandeza!' },
+    { name:'PRATA', color:'#c0c7d0', glow:'rgba(192,199,208,.82)', phrase:'A perseverança transforma esforço em reconhecimento. Cada desafio fortalece sua trajetória!' },
+    { name:'OURO', color:'#e7b83f', glow:'rgba(231,184,63,.84)', phrase:'A dedicação transforma desafios em vitórias. Seu brilho é resultado de compromisso!' },
+    { name:'PLATINA', color:'#e2e8f0', glow:'rgba(226,232,240,.86)', phrase:'Poucos alcançam esse nível. A excelência é construída conquista após conquista!' },
+    { name:'DIAMANTE', color:'#75cfff', glow:'rgba(117,207,255,.88)', phrase:'Uma conquista rara, uma trajetória extraordinária e um legado que merece ser lembrado!' },
+    { name:'LENDÁRIO', color:'#258bff', glow:'rgba(37,139,255,.9)', phrase:'O tempo passa, os desafios mudam, mas uma lenda permanece para sempre!' },
+    { name:'MESTRE', color:'#16a765', glow:'rgba(22,167,101,.86)', phrase:'A grandeza não vem de um único feito, mas da dedicação em cada conquista!' },
+    { name:'SUPREMO', color:'#9255d5', glow:'rgba(146,85,213,.88)', phrase:'A excelência é construída com disciplina, determinação e respeito!' },
+    { name:'CELESTIAL', color:'#e34d50', glow:'rgba(227,77,80,.88)', phrase:'Poucos chegam tão longe. Sua conquista revela uma trajetória extraordinária!' }
+  ];
+  function getChampionCrownTier(wins) {
+    return CHAMPION_CROWN_TIERS[Math.min(Math.max(1, Number(wins) || 1), CHAMPION_CROWN_TIERS.length) - 1];
+  }
+  async function refreshPublicChampionCrowns() {
+    const response = await fetch(`${SUPABASE_URL}/functions/v1/pelada-adm-entry`, {
+      method:'POST',
+      headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`},
+      body:JSON.stringify({action:'public-champion-crowns',server_id:'servidor-01'})
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(payload.error || 'Não foi possível consultar as coroas dos campeões.');
+    const counts = new Map();
+    championCrownByName = new Map();
+    (payload.champions || []).forEach(winner => {
+      const key = normalizePersonName(winner.normalized_name || winner.display_name);
+      if (!key) return;
+      const wins = (counts.get(key) || 0) + 1;
+      counts.set(key, wins);
+      championCrownByName.set(key, { wins, tier:getChampionCrownTier(wins), season_start:winner.season_start });
+    });
+  }
+  function showPublicChampionCrownEffect(championName, wins) {
+    const tier = getChampionCrownTier(wins);
+    document.querySelector('.public-champion-crown-backdrop')?.remove();
+    const backdrop = document.createElement('div');
+    backdrop.className = 'public-champion-crown-backdrop';
+    backdrop.setAttribute('role','dialog');
+    backdrop.setAttribute('aria-modal','true');
+    backdrop.setAttribute('aria-label',tier.name);
+    const card = document.createElement('div');
+    card.className = 'public-champion-crown-card';
+    card.style.setProperty('--champion-color',tier.color);
+    card.style.setProperty('--champion-glow',tier.glow);
+    const crown = document.createElement('div');
+    crown.className = 'public-champion-crown-symbol';
+    crown.textContent = '♛';
+    const title = document.createElement('h2');
+    title.textContent = tier.name;
+    const name = document.createElement('p');
+    name.className = 'public-champion-crown-name';
+    name.textContent = championName;
+    const caption = document.createElement('p');
+    caption.className = 'public-champion-crown-caption';
+    caption.textContent = 'CONQUISTA TRIMESTRAL Nº ' + wins + ' • CAMPEÃO PERMANENTE';
+    const phrase = document.createElement('p');
+    phrase.className = 'public-champion-crown-phrase';
+    phrase.textContent = tier.phrase;
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'public-champion-crown-close';
+    close.textContent = 'FECHAR';
+    const dismiss = () => backdrop.remove();
+    close.addEventListener('click',dismiss);
+    backdrop.addEventListener('click',event => { if(event.target===backdrop) dismiss(); });
+    card.append(crown,title,name,caption,phrase,close);
+    backdrop.append(card);
+    document.body.append(backdrop);
+    close.focus();
+  }
+  function bindPublicChampionCrownButtons(root) {
+    root.querySelectorAll('.champion-crown-inline').forEach(button => {
+      button.addEventListener('click',event => {
+        event.stopPropagation();
+        showPublicChampionCrownEffect(button.dataset.championName || 'Campeão',Number(button.dataset.championWins));
+      });
+    });
   }
 
   function isAdm(playerName) {
@@ -1017,6 +1112,7 @@ window.supabaseReady.then(async () => {
         if (page.length < pageSize) break;
       }
       players = allPlayers;
+      try { await refreshPublicChampionCrowns(); } catch (crownError) { console.warn('Coroas dos campeões indisponíveis:', crownError); }
       await refreshApprovedZapLevels();
       players.forEach(item => {
         const playerName = item.player?.name;
@@ -1032,12 +1128,14 @@ window.supabaseReady.then(async () => {
         const zapLevel = !adminPlayer && category === 'ZAP' ? getApprovedZapLevel(player.player?.name, promotionReductionDays) : null;
         const nameClass = adminPlayer ? 'adm-name' : category === 'Convidado' ? 'guest-name' : 'zap-name';
         const nameStyle = !adminPlayer && category === 'ZAP' ? ' style="' + getLevelNameStyle(zapLevel) + '"' : '';
+        const champion = championCrownByName.get(normalizePersonName(player.player?.name));
+        const championCrownHtml = champion ? '<button type="button" class="champion-crown-inline" style="--crown-color:' + champion.tier.color + ';--crown-glow:' + champion.tier.glow + '" data-champion-name="' + escapeHtml(displayPlayerName(player.player?.name)) + '" data-champion-wins="' + champion.wins + '" aria-label="Coroa ' + champion.tier.name + ' número ' + champion.wins + '; clique para ver a conquista"><span>♛</span><small>' + champion.wins + '</small></button>' : '';
         return `
         <div class="person">
           <div class="left">
             <div class="num ${adminPlayer ? 'adm-position-num' : ''}">${index + 1}</div>
             <div>
-              <span class="name ${nameClass}"${nameStyle}>${escapeHtml(displayPlayerName(player.player?.name))}</span>
+              ${championCrownHtml}<span class="name ${nameClass}"${nameStyle}>${escapeHtml(displayPlayerName(player.player?.name))}</span>
               ${!adminPlayer && category === 'ZAP' ? getLevelBadgeHtml(zapLevel) : ''}
               
               ${adminPlayer ? '<span class="adm-crown" title="Administrador" aria-label="Administrador">♛</span><span class="adm-tag">ADM</span>' : category === 'Convidado' ? '<span class="queue-category-tag guest-tag">CON</span>' : '<span class="queue-category-tag group-tag">ZAP</span>'}
@@ -1049,6 +1147,8 @@ window.supabaseReady.then(async () => {
       };
       $('queue').innerHTML = linePlayers.length ? linePlayers.map((player, index) => renderPlayer(player, index)).join('') : '<div class="empty">Nenhum jogador de linha na fila.</div>';
       $('goalkeeperQueue').innerHTML = goalkeeperPlayers.length ? goalkeeperPlayers.map((player, index) => renderPlayer(player, index, true)).join('') : '<div class="empty">Nenhum goleiro na fila.</div>';
+      bindPublicChampionCrownButtons($('queue'));
+      bindPublicChampionCrownButtons($('goalkeeperQueue'));
       const removeSelect = $('removeQueueSelect');
       const selectedRemoveId = removeSelect.value;
       removeSelect.innerHTML = '<option value="">Selecione um nome cadastrado...</option>' + players.map(player => {
