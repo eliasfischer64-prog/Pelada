@@ -1243,9 +1243,10 @@ window.supabaseReady.then(async () => {
       }
       updateSavedVisitorEntry();
       const select = $('savedVisitorSelect');
-      if (visitorName && approvedZapNames.some(item => normalizePersonName(item.display_name) === normalizePersonName(visitorName))) {
-        select.value = visitorName;
-      }
+      const matchedApprovedName = approvedZapNames.find(item =>
+        normalizePersonName(item.display_name) === normalizePersonName(visitorName)
+      )?.display_name;
+      if (matchedApprovedName) select.value = matchedApprovedName;
     } catch (error) {
       console.warn('Falha ao carregar nomes ZAP aprovados:', error);
     }
@@ -1282,9 +1283,10 @@ window.supabaseReady.then(async () => {
         const safe = String(item).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
         return '<option value="' + safe + '">' + safe + (ownName && normalizePersonName(item) === normalizePersonName(ownName) ? ' — meu nome salvo' : '') + '</option>';
       }).join('');
-    if (ownName && names.some(item => normalizePersonName(item) === normalizePersonName(ownName))) {
-      $('savedVisitorSelect').value = ownName;
-    }
+    const matchedOwnName = names.find(item =>
+      normalizePersonName(item) === normalizePersonName(ownName)
+    );
+    if (matchedOwnName) $('savedVisitorSelect').value = matchedOwnName;
     $('playerName').setCustomValidity('');
   }
   async function submitNameRegistrationRequest(name, category, token) {
