@@ -523,18 +523,21 @@ window.supabaseReady.then(async () => {
   setInterval(refreshPublicSiteAvailability, 10000);
   window.PELADA_REGISTRATION_APPROVED = false;
   let players = [], isOpen = false;
+  // O relógio do site usa o horário retornado pelo banco, mantendo todos os aparelhos alinhados.
+  let serverClockOffsetMs = 0;
+  function getSynchronizedNow() { return new Date(Date.now() + serverClockOffsetMs); }
   let championCrownByName = new Map();
   const $ = id => document.getElementById(id);
 
   function updateClock() {
-    const now = new Date();
+    const now = getSynchronizedNow();
     $('weekday').textContent = new Intl.DateTimeFormat('pt-BR', {timeZone:'America/Fortaleza', weekday:'long'}).format(now);
     $('clock').textContent = new Intl.DateTimeFormat('pt-BR', {timeZone:'America/Fortaleza', day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit', second:'2-digit'}).format(now);
   }
   setInterval(() => { if (!document.hidden) updateClock(); }, 1000);
   updateClock();
 
-  function fortalezaParts(date = new Date()) {
+  function fortalezaParts(date = getSynchronizedNow()) {
     const parts = new Intl.DateTimeFormat('en-GB', {timeZone:'America/Fortaleza', year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', second:'2-digit', hourCycle:'h23'}).formatToParts(date);
     const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
     return {year:Number(values.year), month:Number(values.month), day:Number(values.day), hour:Number(values.hour), minute:Number(values.minute), second:Number(values.second)};
@@ -544,7 +547,7 @@ window.supabaseReady.then(async () => {
     return new Date(Date.UTC(parts.year, parts.month - 1, parts.day, hour + 3, 0, 0));
   }
   function updateCountdown() {
-    const now = new Date();
+    const now = getSynchronizedNow();
     const local = fortalezaParts(now);
     const localMidnightUtc = Date.UTC(local.year, local.month - 1, local.day, 3, 0, 0);
     const weekday = new Date(localMidnightUtc).getUTCDay();
@@ -604,7 +607,12 @@ window.supabaseReady.then(async () => {
   setInterval(() => { if (!document.hidden) showVerse(); }, 15000);
   document.addEventListener('visibilitychange', () => {
     document.body.classList.toggle('page-hidden', document.hidden);
-    if (!document.hidden) { updateClock(); updateCountdown(); }
+    if (!document.hidden) {
+      updateClock();
+      updateCountdown();
+      loadStatus();
+      loadQueue();
+    }
   });
 
   // Formata automaticamente cada palavra com inicial maiúscula nos campos de nome.
@@ -987,6 +995,8 @@ window.supabaseReady.then(async () => {
       if (error) throw error;
       const status = Array.isArray(data) ? data[0] : data;
       if (!status) throw new Error('O servidor não retornou o status da lista.');
+      const authoritativeTime = Date.parse(status.server_time || '');
+      if (Number.isFinite(authoritativeTime)) serverClockOffsetMs = authoritativeTime - Date.now();
       isOpen = !!status.is_open;
       const count = Number(status.player_count || 0);
       const keepers = Number(status.goalkeeper_count || 0);
@@ -1537,7 +1547,7 @@ window.supabaseReady.then(async () => {
   function updateSundayDates() {
     const output = $('sundayDates');
     if (!output) return;
-    const now = new Date();
+    const now = getSynchronizedNow();
     const parts = new Intl.DateTimeFormat('en-US', {timeZone:'America/Fortaleza',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now);
     const part = type => Number(parts.find(item => item.type === type)?.value);
     const today = new Date(Date.UTC(part('year'), part('month') - 1, part('day')));
@@ -1606,7 +1616,9 @@ window.supabaseReady.then(async () => {
     .subscribe();
 
   await Promise.all([loadQueue(), loadStatus(), loadPlayerNameCatalog(), loadRemovalHistory()]);
-  setInterval(() => { if (!document.hidden) { loadStatus(); loadRemovalHistory(); } }, 30000);
+  // Atualiza o estado da abertura/fechamento a cada 5 segundos; o relógio e a contagem seguem a cada segundo.
+  setInterval(() => { if (!document.hidden) loadStatus(); }, 5000);
+  setInterval(() => { if (!document.hidden) loadRemovalHistory(); }, 30000);
 }).catch(error => {
   if (window.PELADA_PENDING_REGISTRATION) {
     window.PELADA_PENDING_REGISTRATION = null;
