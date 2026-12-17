@@ -431,13 +431,36 @@ Deno.serve(async (req) => {
       if (approvalError) throw approvalError;
       if (!approvedRegistration || approvedRegistration.status !== "approved")
         return reply({ error: "Registre seu nome em REGISTRAR NOME antes de entrar na fila." }, 403);
-      if (approvedRegistration.owner_token_hash && approvedRegistration.owner_token_hash !== ownerTokenHash)
+      const actorName = String(body.actor_name || "").trim();
+      let verifiedActorName = approvedRegistration.display_name;
+      let verifiedActorCategory = requestedCategory === "ADM" ? "ADM" : "ZAP";
+      let queueOwnerTokenHash: string | null = ownerTokenHash;
+      if (actorName) {
+        if (requestedCategory !== "ZAP")
+          return reply({ error: "Um ADM pode adicionar outros participantes somente na categoria ZAP." }, 403);
+        const actorKey = norm(actorName);
+        const { data: actorRegistration, error: actorError } = await db.from("pelada_name_access")
+          .select("display_name,status,entry_category,owner_token_hash")
+          .eq("normalized_name", actorKey).maybeSingle();
+        if (actorError) throw actorError;
+        if (!actorRegistration || actorRegistration.status !== "approved" || actorRegistration.entry_category !== "ADM" ||
+            !actorRegistration.owner_token_hash || actorRegistration.owner_token_hash !== ownerTokenHash)
+          return reply({ error: "Somente um ADM aprovado neste aparelho pode adicionar outro participante ZAP." }, 403);
+        const { data: activeAdmin, error: activeAdminError } = await db.from("pelada_adm_credentials")
+          .select("name_key").eq("name_key", actorKey).eq("active", true).maybeSingle();
+        if (activeAdminError) throw activeAdminError;
+        if (!activeAdmin) return reply({ error: "Este ADM não está mais ativo." }, 403);
+        verifiedActorName = actorRegistration.display_name;
+        verifiedActorCategory = "ADM";
+        queueOwnerTokenHash = null;
+      } else if (approvedRegistration.owner_token_hash && approvedRegistration.owner_token_hash !== ownerTokenHash) {
         return reply({ error: "Este nome foi aprovado em outro aparelho. Use o aparelho do cadastro." }, 403);
+      }
       if (canonicalCategory(approvedRegistration.entry_category) !== requestedCategory)
-        return reply({ error: "Selecione a mesma categoria escolhida ao registrar seu nome." }, 409);
-      const added = await addApprovedName(approvedRegistration.display_name, goalkeeper, db, requestedCategory, ownerTokenHash, approvedRegistration.display_name, requestedCategory === "ADM" ? "ADM" : "ZAP");
+        return reply({ error: "Selecione a mesma categoria escolhida ao registrar o nome." }, 409);
+      const added = await addApprovedName(approvedRegistration.display_name, goalkeeper, db, requestedCategory, queueOwnerTokenHash, verifiedActorName, verifiedActorCategory);
       if (!added) return reply({ error: "Não foi possível adicionar o nome à fila." }, 409);
-      return reply({ ok:true, name:approvedRegistration.display_name, status:"entered" });
+      return reply({ ok:true, name:approvedRegistration.display_name, status:"entered", added_by: verifiedActorName });
     }
 
     // Remoção por categoria: ADM pode retirar qualquer pessoa; ZAP pode retirar ZAP e Convidados.
