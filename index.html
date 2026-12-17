@@ -735,7 +735,19 @@ window.supabaseReady.then(async () => {
       championCrownByName.set(key, awards);
     });
   }
-  function showPublicChampionCrownEffect(championName, wins) {
+  function formatChampionCycleLabel(seasonStart) {
+    if (!seasonStart) return 'CICLO TRIMESTRAL';
+    const start = new Date(String(seasonStart).slice(0,10) + 'T12:00:00');
+    if (Number.isNaN(start.getTime())) return 'CICLO TRIMESTRAL';
+    const anchor = new Date('2026-12-17T12:00:00');
+    const monthDiff = (start.getFullYear() - anchor.getFullYear()) * 12 + start.getMonth() - anchor.getMonth();
+    const cycleNumber = Math.max(1, Math.floor(monthDiff / 3) + 1);
+    const end = new Date(start);
+    end.setMonth(end.getMonth() + 3);
+    const month = new Intl.DateTimeFormat('pt-BR', { month:'short' }).format(end).replace('.', '').toUpperCase();
+    return 'T' + cycleNumber + ' ' + month + ' ' + String(end.getFullYear()).slice(-2);
+  }
+  function showPublicChampionCrownEffect(championName, wins, seasonStart) {
     const tier = getChampionCrownTier(wins);
     document.querySelector('.public-champion-crown-backdrop')?.remove();
     const backdrop = document.createElement('div');
@@ -760,7 +772,7 @@ window.supabaseReady.then(async () => {
     name.textContent = championName;
     const caption = document.createElement('p');
     caption.className = 'public-champion-crown-caption';
-    caption.textContent = 'CONQUISTA TRIMESTRAL Nº ' + wins + ' • CAMPEÃO PERMANENTE';
+    caption.textContent = formatChampionCycleLabel(seasonStart) + ' • CAMPEÃO PERMANENTE';
     const phrase = document.createElement('p');
     phrase.className = 'public-champion-crown-phrase';
     phrase.textContent = tier.phrase;
@@ -780,7 +792,7 @@ window.supabaseReady.then(async () => {
     root.querySelectorAll('.champion-crown-inline').forEach(button => {
       button.addEventListener('click',event => {
         event.stopPropagation();
-        showPublicChampionCrownEffect(button.dataset.championName || 'Campeão',Number(button.dataset.championWins));
+        showPublicChampionCrownEffect(button.dataset.championName || 'Campeão',Number(button.dataset.championWins),button.dataset.championSeasonStart);
       });
     });
   }
