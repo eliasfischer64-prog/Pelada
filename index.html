@@ -239,7 +239,7 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
 .champion-crown-inline small{font-size:10px;}
 .public-champion-crown-backdrop{position:fixed;inset:0;z-index:10050;display:grid;place-items:center;padding:20px;background:rgba(2,8,22,.84);backdrop-filter:blur(7px);}
 .public-champion-crown-card{width:min(430px,94vw);padding:30px 22px;text-align:center;border:1px solid var(--champion-color);border-radius:22px;background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--champion-color) 28%,transparent),transparent 65%),linear-gradient(145deg,#142033,#050b18);box-shadow:0 0 30px var(--champion-glow),inset 0 0 25px var(--champion-glow);animation:publicCrownRise .55s cubic-bezier(.2,.8,.2,1);}
-.public-champion-crown-symbol{color:var(--champion-color);font-size:64px;line-height:1.1;text-shadow:0 0 14px var(--champion-color),0 0 35px var(--champion-glow);}
+ .public-champion-crown-symbol{color:var(--champion-color);font-size:64px;line-height:1.1;text-shadow:0 0 14px var(--champion-color),0 0 35px var(--champion-glow);}.public-champion-crown-symbol.jesus-thorn-crown{font-size:76px;color:#ffd36a;text-shadow:0 0 10px #fff0b0,0 0 24px #e34d30,0 0 42px #b51f2a;}
 .public-champion-crown-card h2{margin:8px 0;color:var(--champion-color);font-size:clamp(28px,8vw,42px);letter-spacing:.12em;text-shadow:0 0 16px var(--champion-glow);}
 .public-champion-crown-name{color:#fff;font-weight:850;font-size:18px;overflow-wrap:anywhere;}
 .public-champion-crown-caption{color:#cbd5e1;font-size:11px;letter-spacing:.08em;}
@@ -711,7 +711,8 @@ window.supabaseReady.then(async () => {
     { name:'LENDÁRIO', color:'#258bff', glow:'rgba(37,139,255,.9)', phrase:'O tempo passa, os desafios mudam, mas uma lenda permanece para sempre!' },
     { name:'MESTRE', color:'#16a765', glow:'rgba(22,167,101,.86)', phrase:'A grandeza não vem de um único feito, mas da dedicação em cada conquista!' },
     { name:'SUPREMO', color:'#9255d5', glow:'rgba(146,85,213,.88)', phrase:'A excelência é construída com disciplina, determinação e respeito!' },
-    { name:'CELESTIAL', color:'#e34d50', glow:'rgba(227,77,80,.88)', phrase:'Poucos chegam tão longe. Sua conquista revela uma trajetória extraordinária!' }
+    { name:'CELESTIAL', color:'#e34d50', glow:'rgba(227,77,80,.88)', phrase:'Poucos chegam tão longe. Sua conquista revela uma trajetória extraordinária!' },
+    { name:'COROA DE ESPINHOS DE JESUS', color:'#f0b83e', glow:'rgba(220,65,48,.92)', phrase:'A Coroa de Espinhos de Jesus representa a fé, a humildade e a glória de uma conquista que ficará eternizada para sempre!' }
   ];
   function getChampionCrownTier(wins) {
     return CHAMPION_CROWN_TIERS[Math.min(Math.max(1, Number(wins) || 1), CHAMPION_CROWN_TIERS.length) - 1];
@@ -748,7 +749,8 @@ window.supabaseReady.then(async () => {
     card.style.setProperty('--champion-glow',tier.glow);
     const crown = document.createElement('div');
     crown.className = 'public-champion-crown-symbol';
-    crown.textContent = '♛';
+    crown.textContent = Number(wins) === 10 ? '✝' : '♛';
+    if (Number(wins) === 10) crown.classList.add('jesus-thorn-crown');
     const title = document.createElement('h2');
     title.textContent = tier.name;
     const name = document.createElement('p');
