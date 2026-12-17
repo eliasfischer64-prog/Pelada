@@ -1218,9 +1218,11 @@ window.supabaseReady.then(async () => {
   function updateEntryCategoryEffect() {
     const category = $('entryCategory').value;
     const panel = document.querySelector('.entry-grid .player-panel');
-    const effectClass = category === 'ADM' ? 'adm' : category === 'Convidado' ? 'guest' : 'group';
+    // A antiga área de convidados passa a usar o nome e a identidade verde de ENTRADA DO ZAP.
+    // O valor interno "Convidado" é preservado para manter as permissões e regras de convidados.
+    const effectClass = category === 'ADM' ? 'adm' : 'group';
     const title = $('entryPanelTitle');
-    if (title) title.textContent = category === 'ADM' ? '♛ ENTRADA DE ADM' : category === 'Convidado' ? '⭐ ENTRADA DE CONVIDADO' : '⚽ ENTRADA DO ZAP';
+    if (title) title.textContent = category === 'ADM' ? '♛ ENTRADA DE ADM' : '⚽ ENTRADA DO ZAP';
     $('entryCategory').classList.remove('category-group','category-adm','category-guest');
     $('entryCategory').classList.add('category-' + effectClass);
     if (panel) {
