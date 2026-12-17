@@ -301,7 +301,7 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
  <div class="card"><div class="muted">👥 Lista atual</div><div class="metric" id="count">0</div></div>
  <div class="card"><div class="muted">🧤 Goleiros</div><div class="metric" id="keepers">0</div></div>
 </section>
-<section class="panel queue-panel"><h2>📋 LISTA ATUAL</h2><div class="actions" style="margin-bottom:14px"><button class="secondary" id="copyNamesBtn" type="button">COPIAR NOMES</button><span id="copyNamesResult" class="muted" role="status" aria-live="polite"></span><button class="secondary" id="refreshBtn">Atualizar lista</button></div><div id="queue" class="list"><div class="empty">Carregando jogadores...</div></div></section>
+<section class="panel queue-panel"><h2>📋 LISTA DE CONFIRMAÇÃO PELADA</h2><div id="sundayDates" class="muted" aria-live="polite" style="margin:-5px 0 14px;line-height:1.8;color:#ffd34a;font-weight:750">Carregando domingos do ano...</div><div class="actions" style="margin-bottom:14px"><button class="secondary" id="copyNamesBtn" type="button">COPIAR NOMES</button><span id="copyNamesResult" class="muted" role="status" aria-live="polite"></span><button class="secondary" id="refreshBtn">Atualizar lista</button></div><div id="queue" class="list"><div class="empty">Carregando jogadores...</div></div></section>
 <section class="panel goalkeeper-panel"><h2>🧤 LISTA DE GOLEIROS</h2><div id="goalkeeperQueue" class="list"><div class="empty">Carregando goleiros...</div></div></section>
 <section class="panel remove-queue-panel"><h2>🔴 RETIRAR DA FILA</h2><div class="muted" id="removeQueuePermission" style="margin-bottom:10px">Carregando suas permissões de retirada...</div><select id="removeQueueSelect" aria-label="Selecione o nome para retirar da fila"><option value="">Carregando nomes...</option></select><button id="removeQueueBtn" type="button" disabled style="margin-top:10px">✖ RETIRAR NOME DA FILA</button><div id="removeQueueResult" class="adm-result" aria-live="polite"></div>
 <button id="zapAdminReopen" class="secondary" type="button" hidden style="width:100%;margin-top:12px">🛡️ ABRIR APROVAÇÃO E GESTÃO</button>
@@ -1466,6 +1466,26 @@ window.supabaseReady.then(async () => {
 
 
 
+
+  // Exibe todos os domingos do ano corrente no fuso oficial da pelada.
+  function updateSundayDates() {
+    const output = $('sundayDates');
+    if (!output) return;
+    const year = Number(new Intl.DateTimeFormat('en-US', {timeZone:'America/Fortaleza', year:'numeric'}).format(new Date()));
+    const dates = [];
+    for (let month = 0; month < 12; month++) {
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      for (let day = 1; day <= daysInMonth; day++) {
+        const date = new Date(year, month, day, 12, 0, 0);
+        if (date.getDay() === 0) {
+          dates.push(new Intl.DateTimeFormat('pt-BR', {timeZone:'America/Fortaleza',day:'2-digit',month:'2-digit',year:'numeric'}).format(date));
+        }
+      }
+    }
+    output.textContent = 'DOMINGOS DE ' + year + ': ' + dates.join(' • ');
+  }
+  updateSundayDates();
+  setInterval(updateSundayDates, 60000);
 
   function buildQueueCopyText() {
     const linePlayers = players.filter(player => !player.is_goalkeeper);
