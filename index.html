@@ -223,6 +223,8 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
 #zapAdminReopen,
 #zapAdminTools,
 .removal-history { display: none !important; }
+/* Os seletores de nome registrado e categoria deixam de aparecer na entrada pública. */
+#savedVisitorSelect,#entryCategory{display:none!important}
 </style>
 <style>
 #site-maintenance-overlay[hidden]{display:none!important}
@@ -1263,9 +1265,11 @@ window.supabaseReady.then(async () => {
     }
   }
   function updateSavedVisitorEntry() {
-    let category = $('entryCategory').value;
     const hasSavedVisitor = Boolean(visitorName && ownerToken);
     const savedCategory = localStorage.getItem('pelada_online_visitor_category_v1') || '';
+    // Sem seletor de categoria: a identidade aprovada define ADM/ZAP; sem cadastro aprovado, a entrada é de convidado.
+    let category = hasSavedVisitor && ['ADM','ZAP'].includes(savedCategory) ? savedCategory : 'Convidado';
+    $('entryCategory').value = category;
     const isApproved = window.PELADA_REGISTRATION_APPROVED === true;
     const canAddGuests = hasSavedVisitor && isApproved && ['ADM','ZAP'].includes(savedCategory);
     // Cadastros já aprovados não precisam mais do campo de nome completo na tela de entrada.
