@@ -1442,14 +1442,15 @@ window.supabaseReady.then(async () => {
     // A aprovação e a categoria são verificadas no servidor em public-entry.
     // Não bloquear aqui com flags locais antigas; o backend continua exigindo
     // cadastro aprovado, categoria correspondente e vínculo válido do aparelho.
-    const selectedName = $('savedVisitorSelect').value;
     const registeredCategory = localStorage.getItem('pelada_online_visitor_category_v1') || '';
     const isAdminAddingZap = registeredCategory === 'ADM' && category === 'ZAP';
-    if (!selectedName || (!isAdminAddingZap && normalizePersonName(selectedName) !== normalizePersonName(visitorName))) {
+    // Para o próprio participante, usar a identidade já registrada neste aparelho.
+    // O select oculto é apenas necessário quando um ADM adiciona outro ZAP;
+    // exigir seu valor causava falso bloqueio quando a lista assíncrona ainda carregava.
+    const selectedName = isAdminAddingZap ? $('savedVisitorSelect').value : visitorName;
+    if (!selectedName) {
       result.className = 'adm-result error';
-      result.textContent = isAdminAddingZap
-        ? 'Selecione um participante ZAP aprovado na lista.'
-        : 'Selecione seu nome registrado antes de entrar na fila.';
+      result.textContent = 'Selecione um participante ZAP aprovado na lista.';
       $('savedVisitorSelect').focus();
       return;
     }
