@@ -1443,15 +1443,19 @@ window.supabaseReady.then(async () => {
     // Não bloquear aqui com flags locais antigas; o backend continua exigindo
     // cadastro aprovado, categoria correspondente e vínculo válido do aparelho.
     const selectedName = $('savedVisitorSelect').value;
-    if (!selectedName || normalizePersonName(selectedName) !== normalizePersonName(visitorName)) {
+    const registeredCategory = localStorage.getItem('pelada_online_visitor_category_v1') || '';
+    const isAdminAddingZap = registeredCategory === 'ADM' && category === 'ZAP';
+    if (!selectedName || (!isAdminAddingZap && normalizePersonName(selectedName) !== normalizePersonName(visitorName))) {
       result.className = 'adm-result error';
-      result.textContent = 'Selecione seu nome registrado antes de entrar na fila.';
+      result.textContent = isAdminAddingZap
+        ? 'Selecione um participante ZAP aprovado na lista.'
+        : 'Selecione seu nome registrado antes de entrar na fila.';
       $('savedVisitorSelect').focus();
       return;
     }
     $('joinBtn').disabled = true;
     try {
-      await addPlayerToQueue(selectedName, goalkeeper, category);
+      await addPlayerToQueue(selectedName, goalkeeper, category, isAdminAddingZap ? visitorName : '');
       result.className = 'adm-result success';
       result.textContent = '✓ Nome aprovado entrou na fila na categoria selecionada.';
       $('savedVisitorSelect').value = '';
