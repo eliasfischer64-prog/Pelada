@@ -1467,22 +1467,18 @@ window.supabaseReady.then(async () => {
 
 
 
-  // Exibe todos os domingos do ano corrente no fuso oficial da pelada.
+  // Exibe somente a data do próximo domingo no fuso oficial da pelada.
   function updateSundayDates() {
     const output = $('sundayDates');
     if (!output) return;
-    const year = Number(new Intl.DateTimeFormat('en-US', {timeZone:'America/Fortaleza', year:'numeric'}).format(new Date()));
-    const dates = [];
-    for (let month = 0; month < 12; month++) {
-      const daysInMonth = new Date(year, month + 1, 0).getDate();
-      for (let day = 1; day <= daysInMonth; day++) {
-        const date = new Date(year, month, day, 12, 0, 0);
-        if (date.getDay() === 0) {
-          dates.push(new Intl.DateTimeFormat('pt-BR', {timeZone:'America/Fortaleza',day:'2-digit',month:'2-digit',year:'numeric'}).format(date));
-        }
-      }
-    }
-    output.textContent = 'DOMINGOS DE ' + year + ': ' + dates.join(' • ');
+    const now = new Date();
+    const parts = new Intl.DateTimeFormat('en-US', {timeZone:'America/Fortaleza',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now);
+    const part = type => Number(parts.find(item => item.type === type)?.value);
+    const today = new Date(Date.UTC(part('year'), part('month') - 1, part('day')));
+    const weekday = today.getUTCDay();
+    const daysUntilSunday = weekday === 0 ? 7 : 7 - weekday;
+    today.setUTCDate(today.getUTCDate() + daysUntilSunday);
+    output.textContent = 'PRÓXIMO DOMINGO: ' + new Intl.DateTimeFormat('pt-BR', {timeZone:'UTC',day:'2-digit',month:'2-digit',year:'numeric'}).format(today);
   }
   updateSundayDates();
   setInterval(updateSundayDates, 60000);
