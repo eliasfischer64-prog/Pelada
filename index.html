@@ -1423,7 +1423,7 @@ window.supabaseReady.then(async () => {
     const name = $('playerName').value.trim().replace(/\\s+/g, ' ');
     const parts = name.split(/\\s+/).filter(Boolean);
     const result = $('entryResult');
-    if (parts.length < 2 || !/\\p{L}/u.test(parts[0]) || !/\\p{L}/u.test(parts[parts.length - 1])) {
+    if (parts.length < 2 || !/\p{L}/u.test(parts[0]) || !/\p{L}/u.test(parts[parts.length - 1])) {
       result.className = 'adm-result error';
       result.textContent = 'Digite seu nome e sobrenome para entrar na fila.';
       $('playerName').focus();
