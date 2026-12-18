@@ -1230,7 +1230,7 @@ window.supabaseReady.then(async () => {
           <div class="left">
             <div class="num ${adminPlayer ? 'adm-position-num' : ''}">${index + 1}</div>
             <div>
-              ${championCrownHtml}<span class="name ${nameClass}"${nameStyle}>${escapeHtml(displayPlayerName(player.player?.name))}</span>
+              <span class="name ${nameClass}"${nameStyle}>${escapeHtml(displayPlayerName(player.player?.name))}</span>${championCrownHtml}
               ${!adminPlayer ? getLevelBadgeHtml(zapLevel) : ''}
               
               ${adminPlayer ? '<span class="adm-crown" title="Administrador" aria-label="Administrador">♛</span><span class="adm-tag">ADM</span>' : '<span class="queue-category-tag group-tag">ZAP</span>'}
