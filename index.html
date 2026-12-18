@@ -1416,6 +1416,7 @@ window.supabaseReady.then(async () => {
     loadApprovedZapNames().then(() => { $('savedVisitorSelect').value = visitorName; });
   });
 
+  $('joinForm').dataset.mainHandlerBound='true';
   $('joinForm').addEventListener('submit', async event => {
     event.preventDefault();
     const name = $('playerName').value.trim().replace(/\\s+/g, ' ');
@@ -1638,24 +1639,141 @@ window.supabaseReady.then(async () => {
   // Atualiza o estado da abertura/fechamento a cada 5 segundos; o relógio e a contagem seguem a cada segundo.
   setInterval(() => { if (!document.hidden) loadStatus(); }, 5000);
   setInterval(() => { if (!document.hidden) loadRemovalHistory(); }, 30000);
-}).catch(error => {
-  if (window.PELADA_PENDING_REGISTRATION) {
-    window.PELADA_PENDING_REGISTRATION = null;
-    window.dispatchEvent(new CustomEvent('pelada:visitor-registration-failed', {
-      detail:{message:'Não foi possível iniciar a conexão com o banco. Atualize a página e tente novamente.'}
-    }));
+}).catch(async error => {
+  console.error('Inicialização principal indisponível; ativando modo de recuperação pública:', error);
+  const SUPABASE_URL = "https://hsrzvjwygzoleylunihi.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_04GxH8RQgOJXlrROGPugew_GrHcTMy8";
+  const $ = id => document.getElementById(id);
+  const headers = {'apikey':SUPABASE_KEY,'Authorization':'Bearer ' + SUPABASE_KEY,'Content-Type':'application/json'};
+  const requestJson = async (url, init = {}) => {
+    const response = await fetch(url, {...init, headers:{...headers,...(init.headers || {})}});
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(payload.message || payload.error || 'Falha ao consultar o banco.');
+    return payload;
+  };
+  let fallbackIsOpen = false;
+  function fallbackClock() {
+    const now = new Date();
+    $('weekday').textContent = new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Fortaleza',weekday:'long'}).format(now);
+    $('clock').textContent = new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Fortaleza',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(now);
+    const schedule = $('scheduleMessage');
+    if (schedule) schedule.textContent = 'CRONOGRAMA AUTOMÁTICO • ABERTURA: SEGUNDA-FEIRA ÀS 12:00 • FECHAMENTO: DOMINGO ÀS 09:00 • REINICIALIZAÇÃO: DOMINGO ÀS 09:00 (HORÁRIO DE NATAL/RN).';
+    const parts = new Intl.DateTimeFormat('en-US',{timeZone:'America/Fortaleza',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(now);
+    const val = type => Number(parts.find(p=>p.type===type)?.value || 0);
+    const localDate = new Date(Date.UTC(val('year'),val('month')-1,val('day')));
+    const weekday = localDate.getUTCDay();
+    const days = fallbackIsOpen ? (7-weekday)%7 : (8-weekday)%7;
+    const targetDate = new Date(localDate.getTime()+days*86400000);
+    const targetHour = fallbackIsOpen ? 9 : 12;
+    const target = Date.UTC(targetDate.getUTCFullYear(),targetDate.getUTCMonth(),targetDate.getUTCDate(),targetHour+3,0,0);
+    const seconds = Math.max(0,Math.floor((target-now.getTime())/1000));
+    const values = [Math.floor(seconds/86400),Math.floor(seconds%86400/3600),Math.floor(seconds%3600/60),seconds%60];
+    ['cdDays','cdHours','cdMinutes','cdSeconds'].forEach((id,i)=>{ if($(id)) $(id).textContent=String(values[i]).padStart(2,'0'); });
+    if($('countdownLabel')) $('countdownLabel').textContent = fallbackIsOpen ? 'PRAZO PARA ENTRAR NA LISTA — DOMINGO ÀS 09:00' : 'TEMPO ATÉ A REABERTURA — SEGUNDA-FEIRA ÀS 12:00';
+    if($('headlineStatus')) $('headlineStatus').textContent = fallbackIsOpen ? 'LISTA ABERTA PARA INSCRIÇÃO' : 'LISTA FECHADA PARA INSCRIÇÃO';
+    const sunday = new Date(localDate);
+    const untilSunday = weekday===0 ? 7 : 7-weekday;
+    sunday.setUTCDate(sunday.getUTCDate()+untilSunday);
+    if($('sundayDates')) $('sundayDates').textContent = 'PRÓXIMO DOMINGO: ' + new Intl.DateTimeFormat('pt-BR',{timeZone:'UTC',day:'2-digit',month:'2-digit',year:'numeric'}).format(sunday);
   }
-  const notice = document.getElementById('statusNotice');
-  if (notice) {
-    notice.className = 'notice closed';
-    notice.textContent = 'Falha ao iniciar a conexão. Abra este arquivo no Google Chrome com internet ativa. ' + (error?.message || '');
+  async function fallbackStatus() {
+    const status = await requestJson(SUPABASE_URL + '/rest/v1/rpc/pelada_queue_status', {
+      method:'POST',body:JSON.stringify({p_server_id:'servidor-01'})
+    });
+    const row = Array.isArray(status) ? status[0] : status;
+    if (!row) throw new Error('O servidor não retornou o estado da lista.');
+    fallbackIsOpen = row.is_open === true;
+    if($('count')) $('count').textContent = String(row.player_count ?? 0);
+    if($('keepers')) $('keepers').textContent = String(row.goalkeeper_count ?? 0);
+    if($('joinBtn')) $('joinBtn').disabled = !fallbackIsOpen;
+    if($('statusNotice')) {
+      $('statusNotice').className = 'notice status-banner ' + (fallbackIsOpen?'good':'closed');
+      $('statusNotice').textContent = fallbackIsOpen ? '🟢 LISTA ABERTA PARA INSCRIÇÃO.' : '🔒 LISTA FECHADA PARA INSCRIÇÃO.';
+    }
+    fallbackClock();
   }
-  const queue = document.getElementById('queue');
-  if (queue) queue.innerHTML = '<div class="empty">A conexão não foi iniciada. Abra o HTML no Google Chrome e atualize a página.</div>';
-  const button = document.getElementById('joinBtn');
-  if (button) button.disabled = true;
-  console.error(error);
+  async function fallbackQueue() {
+    const queueUrl = new URL(SUPABASE_URL + '/rest/v1/pelada_queue');
+    queueUrl.searchParams.set('select','id,player_id,is_goalkeeper,is_guest,arrived_at');
+    queueUrl.searchParams.set('server_id','eq.servidor-01');
+    queueUrl.searchParams.set('order','arrived_at.asc');
+    const rows = await requestJson(queueUrl.toString());
+    const ids = [...new Set((rows||[]).map(row=>row.player_id).filter(Boolean))];
+    let playerById = new Map();
+    if(ids.length) {
+      const playerUrl = new URL(SUPABASE_URL + '/rest/v1/pelada_players');
+      playerUrl.searchParams.set('select','id,name,entry_category');
+      playerUrl.searchParams.set('id','in.(' + ids.join(',') + ')');
+      playerUrl.searchParams.set('server_id','eq.servidor-01');
+      const people = await requestJson(playerUrl.toString());
+      playerById = new Map((people||[]).map(person=>[person.id,person]));
+    }
+    const enriched = (rows||[]).map(row=>({...row,player:playerById.get(row.player_id)||{name:'Participante'}}));
+    const line = enriched.filter(row=>!row.is_goalkeeper);
+    const keepers = enriched.filter(row=>row.is_goalkeeper);
+    const render = (row,index,isKeeper) => {
+      const person = document.createElement('div'); person.className='person';
+      const left = document.createElement('div'); left.className='left';
+      const number = document.createElement('div'); number.className='num'; number.textContent=String(index+1);
+      const details = document.createElement('div');
+      const name = document.createElement('span'); name.className='name'; name.textContent=row.player?.name||'Participante';
+      const tag = document.createElement('span'); tag.className='queue-category-tag group-tag'; tag.textContent=(row.player?.entry_category==='ADM'?'ADM':'ZAP');
+      const stamp = document.createElement('div'); stamp.className='muted';
+      stamp.textContent=(row.arrived_at?new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Fortaleza',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date(row.arrived_at)):'')+' • entrada na lista';
+      details.append(name,tag);
+      if(isKeeper){const glove=document.createElement('span');glove.className='tag';glove.textContent='🧤 GOLEIRO';details.append(glove);}
+      details.append(stamp); left.append(number,details); person.append(left); return person;
+    };
+    const playerList=$('queue'); const keeperList=$('goalkeeperQueue');
+    if(playerList){playerList.replaceChildren(); if(line.length) line.forEach((row,i)=>playerList.append(render(row,i,false))); else {const empty=document.createElement('div');empty.className='empty';empty.textContent='Nenhum jogador de linha na fila.';playerList.append(empty);}}
+    if(keeperList){keeperList.replaceChildren(); if(keepers.length) keepers.forEach((row,i)=>keeperList.append(render(row,i,true))); else {const empty=document.createElement('div');empty.className='empty';empty.textContent='Nenhum goleiro na fila.';keeperList.append(empty);}}
+    if($('count')) $('count').textContent=String(enriched.length);
+    if($('keepers')) $('keepers').textContent=String(keepers.length);
+    if($('statusNotice')) $('statusNotice').textContent='🟢 Fila carregada diretamente do banco de dados.';
+    window.__PELADA_FALLBACK_QUEUE = enriched;
+    if($('removeQueueSelect')) {
+      $('removeQueueSelect').innerHTML='<option value="">Lista carregada — gestão indisponível neste modo</option>';
+    }
+  }
+  async function fallbackJoin(event) {
+    event.preventDefault();
+    const name=String($('playerName')?.value||'').trim().replace(/\s+/g,' ');
+    const parts=name.split(/\s+/).filter(Boolean);
+    if(parts.length<2){if($('entryResult')) $('entryResult').textContent='Digite nome e sobrenome.';return;}
+    if(!fallbackIsOpen){if($('entryResult')) $('entryResult').textContent='A lista está fechada no momento.';return;}
+    const button=$('joinBtn'); if(button) button.disabled=true;
+    try {
+      await requestJson(SUPABASE_URL + '/functions/v1/pelada-adm-entry',{
+        method:'POST',body:JSON.stringify({action:'public-entry',server_id:'servidor-01',name,is_goalkeeper:$('role')?.value==='true',entry_category:'ZAP'})
+      });
+      if($('entryResult')) $('entryResult').textContent='✓ ' + name + ' entrou na fila.';
+      if($('playerName')) $('playerName').value='';
+      await fallbackQueue(); await fallbackStatus();
+    } catch(joinError) {
+      if($('entryResult')) $('entryResult').textContent=joinError.message||'Não foi possível entrar na fila.';
+    } finally { if(button) button.disabled=!fallbackIsOpen; }
+  }
+  if($('joinForm') && !$('joinForm').dataset.mainHandlerBound && !$('joinForm').dataset.fallbackHandlerBound) {
+    $('joinForm').dataset.fallbackHandlerBound='true';
+    $('joinForm').addEventListener('submit',fallbackJoin);
+  }
+  if($('refreshBtn') && !$('refreshBtn').dataset.fallbackHandlerBound) {
+    $('refreshBtn').dataset.fallbackHandlerBound='true';
+    $('refreshBtn').addEventListener('click',()=>fallbackQueue().catch(e=>console.warn('Atualização da fila:',e)));
+  }
+  fallbackClock();
+  setInterval(fallbackClock,1000);
+  try {
+    await Promise.all([fallbackStatus(),fallbackQueue()]);
+    if($('statusNotice')) $('statusNotice').textContent='✓ Conexão alternativa ativa: relógio, cronograma e fila sincronizados.';
+  } catch(recoveryError) {
+    if($('statusNotice')) $('statusNotice').textContent='Relógio e cronograma visíveis; a conexão da fila está indisponível: ' + (recoveryError.message||'erro desconhecido');
+    if($('queue')) $('queue').innerHTML='<div class="empty">Não foi possível consultar a fila agora. Seus nomes permanecem preservados no banco.</div>';
+    console.error('Falha no modo de recuperação:',recoveryError);
+  }
+  setInterval(()=>{fallbackStatus().catch(e=>console.warn('Status alternativo:',e));fallbackQueue().catch(e=>console.warn('Fila alternativa:',e));},15000);
 });
+
 </script></body></html>
 <style>
 /* Texto da opção ADM em preto, mantendo o efeito dourado do painel. */
