@@ -1091,16 +1091,20 @@ window.supabaseReady.then(async () => {
     return Math.max(1, Math.min(100, (current.year-start.year)*12 + current.month-start.month + 1));
   }
 
-  function getApprovedZapLevel(playerName, promotionReductionDays = 0) {
+  function getApprovedZapLevel(playerName, promotionReductionDays = 0, fallbackCreatedAt = null) {
     const progress = approvedZapRegistrationDates.get(normalizePersonName(playerName));
-    if (!progress || !progress.requestedAt) return null;
+    // Quem já está na fila é considerado aprovado para exibição do nível.
+    // Se não houver cadastro auxiliar aprovado, usa a data de criação do jogador.
+    const requestedAt = progress?.requestedAt || fallbackCreatedAt;
+    if (!requestedAt) return null;
     // Um nível definido manualmente pelo ADM tem prioridade sobre a progressão automática.
-    if (Number.isInteger(progress.adminLevelOverride) && progress.adminLevelOverride >= 1 && progress.adminLevelOverride <= 100) {
+    if (Number.isInteger(progress?.adminLevelOverride) && progress.adminLevelOverride >= 1 && progress.adminLevelOverride <= 100) {
       return progress.adminLevelOverride;
     }
-    const registered = new Date(progress.requestedAt);
+    const registered = new Date(requestedAt);
     if (Number.isNaN(registered.getTime())) return null;
-    registered.setTime(registered.getTime() + (progress.absenceDays - Math.max(0, Number(promotionReductionDays) || 0)) * 86400000);
+    const absenceDays = Number(progress?.absenceDays || 0);
+    registered.setTime(registered.getTime() + (absenceDays - Math.max(0, Number(promotionReductionDays) || 0)) * 86400000);
     const now = new Date();
     const dateParts = date => {
       const parts = new Intl.DateTimeFormat('en-US', {timeZone:'America/Fortaleza',year:'numeric',month:'numeric'}).formatToParts(date);
@@ -1768,7 +1772,7 @@ window.supabaseReady.then(async () => {
       const isAdmPlayer = category === 'ADM';
       const tag = document.createElement('span'); tag.className='queue-category-tag group-tag'; tag.textContent=(isAdmPlayer?'ADM':'ZAP');
       if (!isAdmPlayer) {
-        const level = category === 'ZAP' ? getApprovedZapLevel(row.player?.name, 0) : getGuestLevel(row.player?.created_at);
+        const level = category === 'ZAP' ? getApprovedZapLevel(row.player?.name, 0, row.player?.created_at) : getGuestLevel(row.player?.created_at);
         const badge = document.createElement('span');
         badge.innerHTML = getLevelBadgeHtml(level);
         if (badge.firstElementChild) details.append(badge.firstElementChild);
