@@ -1068,6 +1068,18 @@ window.supabaseReady.then(async () => {
     }
   }
 
+  function getGuestLevel(createdAt) {
+    if (!createdAt) return 1;
+    const registered = new Date(createdAt);
+    if (Number.isNaN(registered.getTime())) return 1;
+    const parts = date => {
+      const values = new Intl.DateTimeFormat('en-US', {timeZone:'America/Fortaleza',year:'numeric',month:'numeric'}).formatToParts(date);
+      return {year:Number(values.find(part=>part.type==='year')?.value),month:Number(values.find(part=>part.type==='month')?.value)};
+    };
+    const start = parts(registered), current = parts(new Date());
+    return Math.max(1, Math.min(100, (current.year-start.year)*12 + current.month-start.month + 1));
+  }
+
   function getApprovedZapLevel(playerName, promotionReductionDays = 0) {
     const progress = approvedZapRegistrationDates.get(normalizePersonName(playerName));
     if (!progress || !progress.requestedAt) return null;
@@ -1165,7 +1177,7 @@ window.supabaseReady.then(async () => {
       const allPlayers = [];
       for (let from = 0; ; from += pageSize) {
         const {data, error} = await db.from('pelada_queue')
-          .select('id,is_goalkeeper,is_guest,arrived_at,player:pelada_players!pelada_queue_server_player_fkey(name,entry_category)')
+          .select('id,is_goalkeeper,is_guest,arrived_at,player:pelada_players!pelada_queue_server_player_fkey(name,entry_category,created_at)')
           .eq('server_id', 'servidor-01')
           .order('arrived_at', {ascending:true})
           .order('id', {ascending:true})
@@ -1190,7 +1202,7 @@ window.supabaseReady.then(async () => {
         const category = player.player?.entry_category || (player.is_guest ? 'Convidado' : 'ZAP');
         const adminPlayer = category === 'ADM' || isAdm(player.player?.name);
         const promotionReductionDays = !adminPlayer && category === 'ZAP' ? Math.max(0, 5 - index) : 0;
-        const zapLevel = !adminPlayer && category === 'ZAP' ? getApprovedZapLevel(player.player?.name, promotionReductionDays) : null;
+        const zapLevel = adminPlayer ? null : (category === 'ZAP' ? getApprovedZapLevel(player.player?.name, promotionReductionDays) : getGuestLevel(player.player?.created_at));
         const nameClass = adminPlayer ? 'adm-name' : 'zap-name';
         const nameStyle = !adminPlayer && category === 'ZAP' ? ' style="' + getLevelNameStyle(zapLevel) + '"' : '';
         const championAwards = championCrownByName.get(normalizePersonName(player.player?.name)) || [];
@@ -1201,7 +1213,7 @@ window.supabaseReady.then(async () => {
             <div class="num ${adminPlayer ? 'adm-position-num' : ''}">${index + 1}</div>
             <div>
               ${championCrownHtml}<span class="name ${nameClass}"${nameStyle}>${escapeHtml(displayPlayerName(player.player?.name))}</span>
-              ${!adminPlayer && category === 'ZAP' ? getLevelBadgeHtml(zapLevel) : ''}
+              ${!adminPlayer ? getLevelBadgeHtml(zapLevel) : ''}
               
               ${adminPlayer ? '<span class="adm-crown" title="Administrador" aria-label="Administrador">♛</span><span class="adm-tag">ADM</span>' : '<span class="queue-category-tag group-tag">ZAP</span>'}
               ${showKeeperTag ? '<span class="tag">🧤 GOLEIRO</span>' : ''}
@@ -1726,7 +1738,7 @@ window.supabaseReady.then(async () => {
     let playerById = new Map();
     if(ids.length) {
       const playerUrl = new URL(SUPABASE_URL + '/rest/v1/pelada_players');
-      playerUrl.searchParams.set('select','id,name,entry_category');
+      playerUrl.searchParams.set('select','id,name,entry_category,created_at');
       playerUrl.searchParams.set('id','in.(' + ids.join(',') + ')');
       playerUrl.searchParams.set('server_id','eq.servidor-01');
       const people = await requestJson(playerUrl.toString());
@@ -1741,7 +1753,15 @@ window.supabaseReady.then(async () => {
       const number = document.createElement('div'); number.className='num'; number.textContent=String(index+1);
       const details = document.createElement('div');
       const name = document.createElement('span'); name.className='name'; name.textContent=row.player?.name||'Participante';
-      const tag = document.createElement('span'); tag.className='queue-category-tag group-tag'; tag.textContent=(row.player?.entry_category==='ADM'?'ADM':'ZAP');
+      const category = row.player?.entry_category || (row.is_guest ? 'Convidado' : 'ZAP');
+      const isAdmPlayer = category === 'ADM';
+      const tag = document.createElement('span'); tag.className='queue-category-tag group-tag'; tag.textContent=(isAdmPlayer?'ADM':'ZAP');
+      if (!isAdmPlayer) {
+        const level = category === 'ZAP' ? getApprovedZapLevel(row.player?.name, 0) : getGuestLevel(row.player?.created_at);
+        const badge = document.createElement('span');
+        badge.innerHTML = getLevelBadgeHtml(level);
+        if (badge.firstElementChild) details.append(badge.firstElementChild);
+      }
       const stamp = document.createElement('div'); stamp.className='muted';
       stamp.textContent=(row.arrived_at?new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Fortaleza',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date(row.arrived_at)):'')+' • entrada na lista';
       details.append(name,tag);
