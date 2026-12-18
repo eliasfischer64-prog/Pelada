@@ -1053,6 +1053,7 @@ window.supabaseReady.then(async () => {
   }
 
   const approvedZapRegistrationDates = new Map();
+  const accumulatedPointLevels = new Map();
   async function refreshApprovedZapLevels() {
     try {
       const response = await fetch(SUPABASE_URL + '/functions/v1/pelada-adm-entry', {
@@ -1074,6 +1075,16 @@ window.supabaseReady.then(async () => {
           adminLevelUpdatedBy: record.admin_level_updated_by || null
         });
       });
+      const pointsResponse = await fetch(SUPABASE_URL + '/rest/v1/rpc/pelada_level_points_public', {
+        method:'POST',
+        headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer ' + SUPABASE_KEY},
+        body:'{}'
+      });
+      const pointsRows = await pointsResponse.json().catch(() => []);
+      if (pointsResponse.ok && Array.isArray(pointsRows)) {
+        accumulatedPointLevels.clear();
+        pointsRows.forEach(row => accumulatedPointLevels.set(row.normalized_name, Number(row.points_levels) || 0));
+      }
     } catch (error) {
       console.warn('Níveis dos participantes temporariamente indisponíveis:', error);
     }
@@ -1088,7 +1099,8 @@ window.supabaseReady.then(async () => {
       return {year:Number(values.find(part=>part.type==='year')?.value),month:Number(values.find(part=>part.type==='month')?.value)};
     };
     const start = parts(registered), current = parts(new Date());
-    return Math.max(1, Math.min(100, (current.year-start.year)*12 + current.month-start.month + 1));
+    const monthlyLevel = Math.max(1, Math.min(100, (current.year-start.year)*12 + current.month-start.month + 1));
+    return Math.min(100, monthlyLevel + pointsBonus);
   }
 
   function getApprovedZapLevel(playerName, promotionReductionDays = 0, fallbackCreatedAt = null) {
@@ -1098,8 +1110,9 @@ window.supabaseReady.then(async () => {
     const requestedAt = progress?.requestedAt || fallbackCreatedAt;
     if (!requestedAt) return null;
     // Um nível definido manualmente pelo ADM tem prioridade sobre a progressão automática.
+    const pointsBonus = accumulatedPointLevels.get(normalizePersonName(playerName)) || 0;
     if (Number.isInteger(progress?.adminLevelOverride) && progress.adminLevelOverride >= 1 && progress.adminLevelOverride <= 100) {
-      return progress.adminLevelOverride;
+      return Math.min(100, progress.adminLevelOverride + pointsBonus);
     }
     const registered = new Date(requestedAt);
     if (Number.isNaN(registered.getTime())) return null;
