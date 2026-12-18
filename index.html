@@ -1224,13 +1224,18 @@ window.supabaseReady.then(async () => {
         const nameClass = adminPlayer ? 'adm-name' : 'zap-name';
         const nameStyle = !adminPlayer && category === 'ZAP' ? ' style="' + getLevelNameStyle(zapLevel) + '"' : '';
         const championAwards = championCrownByName.get(normalizePersonName(player.player?.name)) || [];
+        const championAward = championAwards[0];
+        const championNameClass = championAward ? ' champion-name-glow' : '';
+        const championNameStyle = championAward ? ' --champion-name-color:' + championAward.tier.color + ';--champion-name-glow:' + championAward.tier.glow : '';
+        const combinedNameStyle = (nameStyle ? nameStyle.slice(8, -1) + ';' : '') + championNameStyle;
+        const finalNameStyle = combinedNameStyle ? ' style="' + combinedNameStyle + '"' : '';
         const championCrownHtml = championAwards.map(award => '<button type="button" class="champion-crown-inline" style="--crown-color:' + award.tier.color + ';--crown-glow:' + award.tier.glow + '" data-champion-name="' + escapeHtml(displayPlayerName(player.player?.name)) + '" data-champion-wins="' + award.number + '" aria-label="Coroa ' + award.tier.name + ' número ' + award.number + '; clique para ver a conquista"><span>♛</span><small>' + award.number + '</small></button>').join('');
         return `
         <div class="person">
           <div class="left">
             <div class="num ${adminPlayer ? 'adm-position-num' : ''}">${index + 1}</div>
             <div>
-              <span class="name ${nameClass}"${nameStyle}>${escapeHtml(displayPlayerName(player.player?.name))}</span>${championCrownHtml}
+              <span class="name ${nameClass}${championNameClass}"${finalNameStyle}>${escapeHtml(displayPlayerName(player.player?.name))}</span>${championCrownHtml}
               ${!adminPlayer ? getLevelBadgeHtml(zapLevel) : ''}
               
               ${adminPlayer ? '<span class="adm-crown" title="Administrador" aria-label="Administrador">♛</span><span class="adm-tag">ADM</span>' : '<span class="queue-category-tag group-tag">ZAP</span>'}
@@ -1984,4 +1989,19 @@ window.supabaseReady.then(async () => {
 @keyframes championCrownModalGlow{from{filter:brightness(1) drop-shadow(0 0 9px var(--champion-glow));transform:scale(1)}to{filter:brightness(1.45) drop-shadow(0 0 24px var(--champion-glow));transform:scale(1.055)}}
 @keyframes championJesusCrownGlow{from{filter:brightness(1) drop-shadow(0 0 10px #e34d30) drop-shadow(0 0 18px #b51f2a)}to{filter:brightness(1.35) drop-shadow(0 0 18px #ffcf70) drop-shadow(0 0 30px #d52e35)}}
 @media(prefers-reduced-motion:reduce){.champion-crown-inline,.champion-crown-inline:hover,.public-champion-crown-symbol,.public-champion-crown-symbol.jesus-thorn-crown{animation:none!important;transition:none!important}}
+</style>
+
+
+<style>
+/* Campeão trimestral: o nome recebe brilho animado na mesma cor e intensidade da coroa conquistada. */
+.person .name.champion-name-glow{
+  animation:championNameCrownGlow 2.2s ease-in-out infinite;
+  filter:drop-shadow(0 0 3px var(--champion-name-color)) drop-shadow(0 0 8px var(--champion-name-glow));
+  text-shadow:0 0 5px var(--champion-name-color),0 0 12px var(--champion-name-glow)!important;
+}
+@keyframes championNameCrownGlow{
+  0%,100%{filter:brightness(1) drop-shadow(0 0 3px var(--champion-name-color)) drop-shadow(0 0 7px var(--champion-name-glow));}
+  50%{filter:brightness(1.45) drop-shadow(0 0 7px var(--champion-name-color)) drop-shadow(0 0 16px var(--champion-name-glow));}
+}
+@media(prefers-reduced-motion:reduce){.person .name.champion-name-glow{animation:none;filter:drop-shadow(0 0 5px var(--champion-name-glow));}}
 </style>
