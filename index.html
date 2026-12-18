@@ -1125,7 +1125,7 @@ window.supabaseReady.then(async () => {
     };
     const start = dateParts(registered);
     const current = dateParts(now);
-    return Math.max(1, (current.year - start.year) * 12 + current.month - start.month + 1);
+    return Math.min(100, Math.max(1, (current.year - start.year) * 12 + current.month - start.month + 1) + pointsBonus);
   }
 
   // Paleta oficial atualizada dos níveis do Site Pelada.
@@ -1230,7 +1230,7 @@ window.supabaseReady.then(async () => {
         const category = player.player?.entry_category || (player.is_guest ? 'Convidado' : 'ZAP');
         const adminPlayer = category === 'ADM' || isAdm(player.player?.name);
         const promotionReductionDays = !adminPlayer && category === 'ZAP' ? Math.max(0, 5 - index) : 0;
-        const zapLevel = adminPlayer ? null : (category === 'ZAP' ? getApprovedZapLevel(player.player?.name, promotionReductionDays) : getGuestLevel(player.player?.created_at));
+        const zapLevel = adminPlayer ? null : (category === 'ZAP' ? getApprovedZapLevel(player.player?.name, promotionReductionDays, player.player?.created_at) : getGuestLevel(player.player?.created_at));
         const nameClass = adminPlayer ? 'adm-name' : 'zap-name';
         const nameStyle = !adminPlayer && category === 'ZAP' ? ' style="' + getLevelNameStyle(zapLevel) + '"' : '';
         const championAwards = championCrownByName.get(normalizePersonName(player.player?.name)) || [];
