@@ -252,6 +252,26 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
 @keyframes publicCrownRise{from{opacity:0;transform:translateY(20px) scale(.85)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(prefers-reduced-motion:reduce){.public-champion-crown-card{animation:none}}
 </style>
+
+<style>
+.world-champion-tab-shell{padding:10px;margin:0 0 14px;border-color:rgba(255,200,87,.48);background:linear-gradient(135deg,rgba(37,27,9,.88),rgba(7,16,29,.94))}
+.world-champion-tab{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border:1px solid rgba(255,200,87,.62);border-radius:12px;background:linear-gradient(110deg,#4a3510,#1c2636 70%);color:#ffe08a;font-weight:950;letter-spacing:.04em;text-align:left;cursor:pointer}
+.world-champion-tab span{font-size:22px;line-height:1}
+.world-champion-panel{padding:18px 5px 6px}
+.world-champion-heading{color:#ffe08a;font-size:20px;font-weight:950;text-align:center;text-shadow:0 0 12px rgba(255,200,87,.35)}
+.world-champion-description{color:#d6e0ed;text-align:center;line-height:1.55;font-size:13px}
+.world-champion-current{margin:14px 0;padding:15px;border:1px solid rgba(255,200,87,.34);border-radius:13px;background:rgba(4,12,24,.78);text-align:center}
+.world-champion-current strong{display:block;color:#ffe08a;font-size:17px;margin-bottom:7px}
+.world-champion-dates{color:#e6edf6;font-weight:800;line-height:1.7}
+.world-champion-prize{margin-top:9px;color:#f6d28a;font-weight:900}
+.world-champion-history-title{margin:18px 0 9px;color:#ffe08a;font-size:12px;font-weight:950;letter-spacing:.08em}
+.world-champion-history{display:grid;gap:8px}
+.world-champion-history-item{padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:rgba(5,13,25,.7)}
+.world-champion-history-item strong{display:block;color:#fff;margin-bottom:4px}
+.world-champion-history-item span{display:block;color:var(--muted);font-size:12px;line-height:1.5}
+@media(max-width:560px){.world-champion-heading{font-size:17px}.world-champion-tab{font-size:13px}}
+</style>
+
 </head>
 <body>
 <div id="site-maintenance-overlay" hidden role="alert" aria-live="assertive">
@@ -270,6 +290,18 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
   <div class="clock"><div id="weekday" style="font-size:18px;text-transform:capitalize">Carregando dia da semana...</div><div id="clock">--/--/---- --:--:--</div><div class="sub">Horário de Natal – RN</div><div class="daily-verse" aria-live="polite"><div class="verse-label">✝ VERSÍCULO DO MOMENTO</div><div id="verseText">“O Senhor é meu pastor e nada me faltará.”</div><div id="verseRef" class="verse-ref">Salmos 23:1</div></div></div>
 </header>
 <section class="panel" style="text-align:center;padding:12px 16px;margin:0 0 14px"><a href="/guia.html" style="display:inline-block;color:#ffe08a;font-weight:900;text-decoration:none;padding:8px 14px;border:1px solid rgba(255,205,80,.55);border-radius:10px;background:rgba(32,24,8,.35)">📘 ABRIR GUIA COMPLETO DE UTILIZAÇÃO</a></section>
+<section class="panel world-champion-tab-shell">
+  <button id="worldChampionTab" class="world-champion-tab" type="button" aria-expanded="false" aria-controls="worldChampionPanel">🏆 CAMPEÃO RANKING MUNDIAL <span aria-hidden="true">＋</span></button>
+  <div id="worldChampionPanel" class="world-champion-panel" hidden>
+    <div class="world-champion-heading">🏆 CAMPEÃO RANKING MUNDIAL</div>
+    <p class="world-champion-description">Evento trimestral: o participante que terminar em 1º lugar no Ranking Mundial ao final do ciclo será o campeão.</p>
+    <div id="worldChampionCurrent" class="world-champion-current" aria-live="polite">Carregando ciclo do evento...</div>
+    <div class="world-champion-history-title">HISTÓRICO DE CAMPEÕES</div>
+    <div id="worldChampionHistory" class="world-champion-history"><div class="muted">Carregando histórico...</div></div>
+    <button id="worldChampionRefresh" class="secondary" type="button">ATUALIZAR EVENTO</button>
+    <div id="worldChampionFeedback" class="muted" role="status" aria-live="polite"></div>
+  </div>
+</section>
 <section class="panel personal-name-panel" aria-label="Identificação neste aparelho">
   <label for="visitorName">SEU NOME</label>
   <div class="personal-name-form"><input id="visitorName" type="text" maxlength="35" autocomplete="name" placeholder="Digite seu nome completo"><select id="visitorCategory" aria-label="Escolha sua categoria"><option value="ZAP">ZAP</option><option value="ADM">♛ ADM</option></select><button id="saveVisitorName" type="button">REGISTRAR NOME</button></div>
@@ -1893,7 +1925,87 @@ window.supabaseReady.then(async () => {
   setInterval(()=>{fallbackStatus().catch(e=>console.warn('Status alternativo:',e));fallbackQueue().catch(e=>console.warn('Fila alternativa:',e));},15000);
 });
 
-</script></body></html>
+</script>
+<script>
+(() => {
+  const button = document.getElementById('worldChampionTab');
+  const panel = document.getElementById('worldChampionPanel');
+  const current = document.getElementById('worldChampionCurrent');
+  const history = document.getElementById('worldChampionHistory');
+  const feedback = document.getElementById('worldChampionFeedback');
+  const refresh = document.getElementById('worldChampionRefresh');
+  if (!button || !panel || !current || !history) return;
+  const crownNames = ['Bronze','Prata','Ouro','Platina','Diamante','Lendário','Mestre','Supremo','Celestial','Coroa de Espinhos de Jesus'];
+  const dateLabel = value => {
+    if (!value) return '—';
+    const date = new Date(String(value).slice(0,10) + 'T12:00:00Z');
+    return Number.isNaN(date.getTime()) ? '—' : date.toLocaleDateString('pt-BR',{timeZone:'UTC'});
+  };
+  const make = (tag, className, value) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    node.textContent = value;
+    return node;
+  };
+  const render = rows => {
+    const today = new Date().toISOString().slice(0,10);
+    const active = rows.find(row => row.season_start <= today && row.season_end >= today) || rows.find(row => !row.winner_display_name);
+    current.replaceChildren();
+    if (active) {
+      current.append(make('strong','',active.event_name || 'Campeão Ranking Mundial'));
+      current.append(make('div','world-champion-dates','CICLO: ' + dateLabel(active.season_start) + ' até ' + dateLabel(active.season_end)));
+      current.append(make('div','world-champion-prize','PRÊMIO: ' + (active.champion_crown_number ? '🥉 Coroa ' + (crownNames[Number(active.champion_crown_number)-1] || 'especial') : '🥉 1ª Coroa — Bronze')));
+      current.append(make('div','muted',active.winner_display_name ? 'Campeão: ' + active.winner_display_name : 'Evento em andamento • campeão definido ao encerrar o ciclo'));
+    } else {
+      current.append(make('strong','','Campeão Ranking Mundial'));
+      current.append(make('div','muted','Nenhum ciclo ativo encontrado.'));
+    }
+    history.replaceChildren();
+    if (!rows.length) history.append(make('div','muted','Nenhum ciclo registrado ainda.'));
+    rows.forEach(row => {
+      const item = make('div','world-champion-history-item','');
+      const title = row.winner_display_name ? '🏆 ' + row.winner_display_name : '⏳ Apuração em andamento';
+      item.append(make('strong','',title));
+      item.append(make('span','',(row.event_name || 'Campeão Ranking Mundial') + ' • ' + dateLabel(row.season_start) + ' a ' + dateLabel(row.season_end)));
+      if (row.champion_crown_number) item.append(make('span','','Conquista nº ' + row.champion_victory_number + ' • Coroa ' + (crownNames[Number(row.champion_crown_number)-1] || 'especial')));
+      history.append(item);
+    });
+  };
+  let client;
+  const load = async () => {
+    refresh.disabled = true;
+    feedback.textContent = 'Atualizando informações...';
+    try {
+      await window.supabaseReady;
+      if (!client) client = window.supabase.createClient('https://hsrzvjwygzoleylunihi.supabase.co','sb_publishable_04GxH8RQgOJXlrROGPugew_GrHcTMy8');
+      const {data,error} = await client.from('pelada_general_ranking_seasons')
+        .select('event_name,season_start,season_end,winner_display_name,champion_victory_number,champion_crown_number')
+        .eq('server_id','servidor-01').order('season_start',{ascending:false});
+      if (error) throw error;
+      render(data || []);
+      feedback.textContent = 'Dados sincronizados com o evento oficial.';
+    } catch (error) {
+      current.textContent = 'Não foi possível carregar o evento agora. Toque em ATUALIZAR EVENTO para tentar novamente.';
+      feedback.textContent = error?.message || 'Falha ao consultar o evento.';
+    } finally {
+      refresh.disabled = false;
+    }
+  };
+  button.addEventListener('click', async () => {
+    const open = panel.hidden;
+    panel.hidden = !open;
+    button.setAttribute('aria-expanded',String(open));
+    button.querySelector('span').textContent = open ? '−' : '＋';
+    if (open && !panel.dataset.loaded) {
+      await load();
+      panel.dataset.loaded = 'true';
+    }
+  });
+  refresh.addEventListener('click',load);
+})();
+</script>
+
+</body></html>
 <style>
 /* Texto da opção ADM em preto, mantendo o efeito dourado do painel. */
 #entryCategory.category-adm{color:#000!important;text-shadow:none!important}
