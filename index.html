@@ -1177,7 +1177,8 @@ window.supabaseReady.then(async () => {
       }
       players = allPlayers;
       try { await refreshPublicChampionCrowns(); } catch (crownError) { console.warn('Coroas dos campeões indisponíveis:', crownError); }
-      await refreshApprovedZapLevels();
+      // A consulta auxiliar dos níveis nunca pode impedir a exibição da fila principal.
+      try { await refreshApprovedZapLevels(); } catch (levelError) { console.warn('Níveis temporariamente indisponíveis; mantendo os nomes visíveis:', levelError); }
       players.forEach(item => {
         const playerName = item.player?.name;
         if (playerName) playerNameCatalog.set(normalizePersonName(playerName), playerName);
