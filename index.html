@@ -651,14 +651,15 @@ window.supabaseReady.then(async () => {
     }
     const value = playerInput.value;
     $('playerNameWrap').classList.toggle('is-typing', Boolean(value.trim()));
-    const complete = isValidFullName(value);
+    const complete = hasFirstAndLastName(value);
     const status = $('playerNameStatus');
     status.classList.toggle('valid', Boolean(value.trim()) && complete);
     status.classList.toggle('invalid', Boolean(value.trim()) && !complete);
-    status.textContent = !value.trim() ? '' : (complete ? '✓' : '✕');
-    status.setAttribute('aria-label', !value.trim() ? 'Aguardando nome completo' : (complete ? 'Nome e sobrenome corretos' : 'Digite nome e sobrenome'));
-    $('playerName').setAttribute('aria-invalid', value.trim() && !complete ? 'true' : 'false');
-    $('playerName').setCustomValidity(value.trim() && !complete ? 'Use nome e sobrenome com a primeira letra maiúscula (ex.: João Silva).' : '');
+    status.textContent = !value.trim() ? '' : (complete ? '✓' : '…');
+    status.setAttribute('aria-label', !value.trim() ? 'Digite nome e sobrenome' : (complete ? 'Nome completo reconhecido' : 'Continue digitando o sobrenome'));
+    $('playerName').setAttribute('aria-invalid', 'false');
+    // A validação definitiva acontece ao tocar em Entrar na Fila.
+    $('playerName').setCustomValidity('');
   });
 
   function escapeHtml(value) {
@@ -720,7 +721,7 @@ window.supabaseReady.then(async () => {
     if (parts.length < 2) return false;
     const firstNameLetters = (parts[0].match(/[\p{L}]/gu) || []).length;
     const surnameLetters = (parts[parts.length - 1].match(/[\p{L}]/gu) || []).length;
-    return firstNameLetters >= 1 && surnameLetters >= 2;
+    return firstNameLetters >= 1 && surnameLetters >= 1;
   }
 
   // Exige inicial maiúscula no primeiro nome e no sobrenome.
