@@ -225,6 +225,7 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
 .removal-history { display: none !important; }
 /* Os seletores de nome registrado e categoria deixam de aparecer na entrada pública. */
 #savedVisitorSelect,#entryCategory{display:none!important}
+.points-guide-panel{border-color:rgba(255,200,87,.38);background:linear-gradient(145deg,rgba(28,31,40,.96),rgba(8,18,32,.96))}.points-guide-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:14px 0}.points-guide-grid>div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px;border:1px solid rgba(255,200,87,.22);border-radius:11px;background:rgba(5,14,26,.72)}.points-guide-grid strong{font-size:13px;color:#e7edf7}.points-guide-grid b{white-space:nowrap;color:#ffd34a;font-size:16px}@media(max-width:560px){.points-guide-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.points-guide-grid>div{padding:10px}}
 </style>
 <style>
 #site-maintenance-overlay[hidden]{display:none!important}
@@ -318,6 +319,16 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
 <section class="cards metric-strip">
  <div class="card"><div class="muted">👥 Lista atual</div><div class="metric" id="count">0</div></div>
  <div class="card"><div class="muted">🧤 Goleiros</div><div class="metric" id="keepers">0</div></div>
+</section>
+<section class="panel points-guide-panel" aria-label="Pontuação do Ranking de Níveis">
+ <h2>🏆 PONTUAÇÃO DO RANKING DE NÍVEIS</h2>
+ <p class="muted">Pontos calculados pela posição dos participantes elegíveis na fila, antes do fechamento de domingo.</p>
+ <div class="points-guide-grid">
+  <div><strong>1º ao 4º</strong><b>10 P</b></div><div><strong>5º ao 9º</strong><b>8 P</b></div>
+  <div><strong>10º ao 14º</strong><b>6 P</b></div><div><strong>15º ao 19º</strong><b>4 P</b></div>
+  <div><strong>20º ao 24º</strong><b>2 P</b></div><div><strong>25º em diante</strong><b>0 P</b></div>
+ </div>
+ <p class="muted">ADMs não recebem pontos. A classificação é recalculada conforme a fila muda.</p>
 </section>
 <section class="panel queue-panel"><h2>📋 LISTA DE CONFIRMAÇÃO PELADA</h2><div id="sundayDates" class="muted" aria-live="polite" style="margin:-5px 0 14px;line-height:1.8;color:#ffd34a;font-weight:750">Carregando domingos do ano...</div><div class="actions" style="margin-bottom:14px"><button class="secondary" id="copyNamesBtn" type="button">COPIAR NOMES</button><span id="copyNamesResult" class="muted" role="status" aria-live="polite"></span><button class="secondary" id="refreshBtn">Atualizar lista</button></div><div id="queue" class="list"><div class="empty">Carregando jogadores...</div></div></section>
 <section class="panel goalkeeper-panel"><h2>🧤 LISTA DE GOLEIROS</h2><div id="goalkeeperQueue" class="list"><div class="empty">Carregando goleiros...</div></div></section>
