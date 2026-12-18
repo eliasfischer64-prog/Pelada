@@ -861,13 +861,12 @@ window.supabaseReady.then(async () => {
       input.value = formatted;
       if (cursor !== null) input.setSelectionRange(cursor, cursor);
     }
-    if ($('entryCategory').value === 'ADM') {
-      const value = input.value.trim();
-      input.setCustomValidity(value && !ADM_CANONICAL_NAMES.has(normalizePersonName(value))
-        ? 'Digite o nome de um ADM cadastrado.' : '');
-    } else {
-      input.setCustomValidity('');
-    }
+    const typedName = input.value.trim();
+    const typedAdm = Boolean(typedName && isAdm(typedName));
+    if (typedAdm) $('entryCategory').value = 'ADM';
+    else if ($('entryCategory').value === 'ADM') $('entryCategory').value = 'ZAP';
+    input.setCustomValidity('');
+    updateEntryCategoryEffect();
   });
 
   function getGuestOwnerToken() {
@@ -1324,16 +1323,13 @@ window.supabaseReady.then(async () => {
       category = 'ZAP';
     }
     const isAdmEntry = category === 'ADM';
-    const isGuestEntry = category === 'Convidado';
-    $('admNameSelect').style.display = isAdmEntry ? 'block' : 'none';
-    // A relação de nomes aprovados é pública; a autorização para entrar na fila
-    // continua sendo validada pelo cadastro e pelo token do próprio participante.
-    $('savedVisitorSelect').style.display = category === 'ZAP' ? 'block' : 'none';
-    $('playerNameWrap').style.display = isGuestEntry ? 'block' : 'none';
-    $('playerName').required = isGuestEntry;
-    $('savedVisitorSelect').required = category === 'ZAP' && isApproved;
-    $('admNameSelect').required = isAdmEntry;
-    $('playerName').placeholder = isGuestEntry ? 'Nome completo do convidado (nome e sobrenome)' : 'Nome do convidado adicional (opcional)';
+    $('admNameSelect').style.display = 'none';
+    $('savedVisitorSelect').style.display = 'none';
+    $('playerNameWrap').style.display = 'block';
+    $('playerName').required = true;
+    $('savedVisitorSelect').required = false;
+    $('admNameSelect').required = false;
+    $('playerName').placeholder = 'Digite seu nome e sobrenome';
     const ownName = visitorName.trim();
     const names = [...new Set((approvedZapNames || []).map(item => item.display_name).filter(Boolean))];
     $('savedVisitorSelect').innerHTML = '<option value="">Selecione seu nome registrado</option>' +
@@ -1430,12 +1426,38 @@ window.supabaseReady.then(async () => {
       return;
     }
     const goalkeeper = $('role').value === 'true';
+    const typedAdm = isAdm(name);
+    const selectedCategory = $('entryCategory').value;
+    if (selectedCategory === 'ADM' && !typedAdm) {
+      result.className = 'adm-result error';
+      result.textContent = 'Nome não reconhecido. Digite o nome completo de um ADM cadastrado.';
+      $('playerName').focus();
+      return;
+    }
     $('joinBtn').disabled = true;
     try {
-      await addPlayerToQueue(name, goalkeeper, 'ZAP');
+      let enteredName = name;
+      if (typedAdm) {
+        const token = ownerToken || window.PELADA_OWNER_TOKEN || '';
+        if (!/^[a-f0-9-]{32,64}$/i.test(token)) {
+          throw new Error('ADM identificado. Para confirmar a entrada, registre e aprove sua identidade ADM neste aparelho.');
+        }
+        const response = await fetch(SUPABASE_URL + '/functions/v1/pelada-adm-entry', {
+          method:'POST',
+          headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer ' + SUPABASE_KEY},
+          body:JSON.stringify({action:'adm-entry-by-name',server_id:'servidor-01',name,is_goalkeeper:goalkeeper,owner_token:token})
+        });
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(payload.error || 'Não foi possível validar a identidade ADM.');
+        enteredName = payload.name || name;
+      } else {
+        await addPlayerToQueue(name, goalkeeper, 'ZAP');
+      }
       result.className = 'adm-result success';
-      result.textContent = '✓ ' + name + ' entrou na fila.';
+      result.textContent = '✓ ' + enteredName + (typedAdm ? ' identificado como ADM e adicionado à fila.' : ' entrou na fila.');
       $('playerName').value = '';
+      $('entryCategory').value = 'ZAP';
+      updateEntryCategoryEffect();
       $('role').value = 'false';
       $('playerNameStatus').textContent = '';
       $('playerNameStatus').classList.remove('valid', 'invalid');
@@ -1744,10 +1766,19 @@ window.supabaseReady.then(async () => {
     if(!fallbackIsOpen){if($('entryResult')) $('entryResult').textContent='A lista está fechada no momento.';return;}
     const button=$('joinBtn'); if(button) button.disabled=true;
     try {
-      await requestJson(SUPABASE_URL + '/functions/v1/pelada-adm-entry',{
-        method:'POST',body:JSON.stringify({action:'public-entry',server_id:'servidor-01',name,is_goalkeeper:$('role')?.value==='true',entry_category:'ZAP'})
-      });
-      if($('entryResult')) $('entryResult').textContent='✓ ' + name + ' entrou na fila.';
+      const typedAdm = ADM_CANONICAL_NAMES.has(normalizePersonName(name));
+      if (typedAdm) {
+        const token = window.PELADA_OWNER_TOKEN || '';
+        if (!/^[a-f0-9-]{32,64}$/i.test(token)) throw new Error('ADM identificado. Registre e aprove sua identidade ADM neste aparelho.');
+        await requestJson(SUPABASE_URL + '/functions/v1/pelada-adm-entry',{
+          method:'POST',body:JSON.stringify({action:'adm-entry-by-name',server_id:'servidor-01',name,is_goalkeeper:$('role')?.value==='true',owner_token:token})
+        });
+      } else {
+        await requestJson(SUPABASE_URL + '/functions/v1/pelada-adm-entry',{
+          method:'POST',body:JSON.stringify({action:'public-entry',server_id:'servidor-01',name,is_goalkeeper:$('role')?.value==='true',entry_category:'ZAP'})
+        });
+      }
+      if($('entryResult')) $('entryResult').textContent='✓ ' + name + (typedAdm ? ' identificado como ADM e adicionado à fila.' : ' entrou na fila.');
       if($('playerName')) $('playerName').value='';
       await fallbackQueue(); await fallbackStatus();
     } catch(joinError) {
