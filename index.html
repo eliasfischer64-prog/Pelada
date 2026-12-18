@@ -291,7 +291,7 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
   <div><strong id="cdMinutes">00</strong><span>MINUTOS</span></div>
   <div><strong id="cdSeconds">00</strong><span>SEGUNDOS</span></div>
  </div>
- <div id="scheduleMessage" class="countdown-foot">A lista encerra e é reiniciada aos domingos às 09:00. As inscrições reabrem às segundas-feiras às 12:00. Não há exigência de encaminhar pedidos de remoção ao ADM Lins Fischer.</div>
+ <div id="scheduleMessage" class="countdown-foot">CRONOGRAMA AUTOMÁTICO ATIVO • ABERTURA: SEGUNDA-FEIRA ÀS 12:00 • FECHAMENTO: DOMINGO ÀS 09:00 • REINICIALIZAÇÃO: DOMINGO ÀS 09:00 (HORÁRIO DE NATAL/RN).</div>
 </section>
 
 
@@ -519,9 +519,12 @@ window.supabaseReady.then(async () => {
   });
   const maintenanceOverlay = document.getElementById('site-maintenance-overlay');
   async function refreshPublicSiteAvailability() {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 6000);
     try {
       const response = await fetch(SUPABASE_URL + '/functions/v1/pelada-adm-entry', {
         method: 'POST',
+        signal: controller.signal,
         headers: {'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer ' + SUPABASE_KEY},
         body: JSON.stringify({action:'site-status',server_id:'servidor-01'})
       });
@@ -529,10 +532,13 @@ window.supabaseReady.then(async () => {
       if (!response.ok) throw new Error(result.error || 'Não foi possível consultar o status.');
       if (maintenanceOverlay) maintenanceOverlay.hidden = result.active === true;
     } catch (error) {
-      console.warn('Não foi possível atualizar o status de disponibilidade:', error);
+      console.warn('Status de disponibilidade indisponível; mantendo o site e a fila carregáveis:', error);
+    } finally {
+      clearTimeout(timeoutId);
     }
   }
-  await refreshPublicSiteAvailability();
+  // A consulta auxiliar de manutenção não pode bloquear relógio, cronograma ou fila.
+  refreshPublicSiteAvailability();
   setInterval(refreshPublicSiteAvailability, 10000);
   window.PELADA_REGISTRATION_APPROVED = false;
   let players = [], isOpen = false;
@@ -581,7 +587,7 @@ window.supabaseReady.then(async () => {
     const values = [Math.floor(totalSeconds/86400), Math.floor((totalSeconds%86400)/3600), Math.floor((totalSeconds%3600)/60), totalSeconds%60];
     ['cdDays','cdHours','cdMinutes','cdSeconds'].forEach((id,index) => { $(id).textContent = String(values[index]).padStart(2,'0'); });
     $('countdownLabel').textContent = label;
-    $('scheduleMessage').textContent = 'A lista encerra e é reiniciada aos domingos às 09:00. As inscrições reabrem às segundas-feiras às 12:00. Não há exigência de encaminhar pedidos de remoção ao ADM Lins Fischer.';
+    $('scheduleMessage').textContent = 'CRONOGRAMA AUTOMÁTICO ATIVO • ABERTURA: SEGUNDA-FEIRA ÀS 12:00 • FECHAMENTO: DOMINGO ÀS 09:00 • REINICIALIZAÇÃO: DOMINGO ÀS 09:00 (HORÁRIO DE NATAL/RN).';
   }
   setInterval(() => { if (!document.hidden) updateCountdown(); }, 1000);
   updateCountdown();
@@ -1159,7 +1165,7 @@ window.supabaseReady.then(async () => {
       const allPlayers = [];
       for (let from = 0; ; from += pageSize) {
         const {data, error} = await db.from('pelada_queue')
-          .select('id,is_goalkeeper,is_guest,arrived_at,player:pelada_players(name,entry_category)')
+          .select('id,is_goalkeeper,is_guest,arrived_at,player:pelada_players!pelada_queue_server_player_fkey(name,entry_category)')
           .eq('server_id', 'servidor-01')
           .order('arrived_at', {ascending:true})
           .order('id', {ascending:true})
