@@ -1420,9 +1420,9 @@ window.supabaseReady.then(async () => {
     const name = $('playerName').value.trim().replace(/\s+/g, ' ');
     const parts = name.split(/\s+/).filter(Boolean);
     const result = $('entryResult');
-    if (parts.length < 2 || !/\p{L}/u.test(parts[0]) || !/\p{L}/u.test(parts[parts.length - 1])) {
+    if (name.length < 2 || name.length > 60 || !hasFirstAndLastName(name)) {
       result.className = 'adm-result error';
-      result.textContent = 'Digite seu nome e sobrenome para entrar na fila.';
+      result.textContent = 'Digite seu nome e sobrenome completos, usando letras.';
       $('playerName').focus();
       return;
     }
@@ -1763,7 +1763,7 @@ window.supabaseReady.then(async () => {
     event.preventDefault();
     const name=String($('playerName')?.value||'').trim().replace(/\s+/g,' ');
     const parts=name.split(/\s+/).filter(Boolean);
-    if(parts.length<2){if($('entryResult')) $('entryResult').textContent='Digite nome e sobrenome.';return;}
+    if(name.length<2||name.length>60||parts.length<2||!/[A-Za-zÀ-ÖØ-öø-ÿ]/.test(parts[0])||!/[A-Za-zÀ-ÖØ-öø-ÿ]/.test(parts[parts.length-1])){if($('entryResult')) $('entryResult').textContent='Digite seu nome e sobrenome completos, usando letras.';return;}
     if(!fallbackIsOpen){if($('entryResult')) $('entryResult').textContent='A lista está fechada no momento.';return;}
     const button=$('joinBtn'); if(button) button.disabled=true;
     try {
