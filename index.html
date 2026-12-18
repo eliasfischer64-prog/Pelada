@@ -1766,7 +1766,7 @@ window.supabaseReady.then(async () => {
     if(!fallbackIsOpen){if($('entryResult')) $('entryResult').textContent='A lista está fechada no momento.';return;}
     const button=$('joinBtn'); if(button) button.disabled=true;
     try {
-      const typedAdm = ADM_CANONICAL_NAMES.has(normalizePersonName(name));
+      const typedAdm = ['Marcos Vinicius','Lins Fischer','Carlos Daniel','Anderson Silva','Artur Vitor','Elieser Henrique','João Tenório'].some(admin => admin.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/\\s+/g,' ') === name.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/\\s+/g,' '));
       if (typedAdm) {
         const token = window.PELADA_OWNER_TOKEN || '';
         if (!/^[a-f0-9-]{32,64}$/i.test(token)) throw new Error('ADM identificado. Registre e aprove sua identidade ADM neste aparelho.');
