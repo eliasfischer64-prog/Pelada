@@ -370,22 +370,14 @@ Deno.serve(async (req) => {
       const hasFirstAndLast = nameParts.length >= 2 && /\p{L}/u.test(nameParts[0]) && /\p{L}/u.test(nameParts[nameParts.length - 1]);
       if (name.length < 2 || name.length > 60 || !hasFirstAndLast)
         return reply({ error: "Digite nome e sobrenome válidos." }, 400);
-      const nameKey = norm(name);
-      // Nomes de ADM continuam protegidos contra falsificação na entrada pública.
-      const { data: publicEntryAdmin, error: publicEntryAdminError } = await db.from("pelada_adm_credentials")
-        .select("display_name").eq("name_key", nameKey).eq("active", true).maybeSingle();
-      if (publicEntryAdminError) throw publicEntryAdminError;
-      if (publicEntryAdmin) return reply({ error: "Este nome é de um ADM. O ADM deve usar a entrada administrativa." }, 403);
       const { data: statusData, error: statusError } = await db.rpc("pelada_queue_status");
       if (statusError) throw statusError;
       const status = Array.isArray(statusData) ? statusData[0] : statusData;
       if (status && status.is_open === false) return reply({ error: "A lista está encerrada no momento." }, 409);
-
-      // Entrada universal: sem cadastro, aprovação, categoria ou token do aparelho.
-      // A entrada pública nunca concede privilégios administrativos.
-      const added = await addApprovedName(name, goalkeeper, db, "ZAP", null, name, "ZAP");
+      // Todas as pessoas entram como convidadas; não existe ADM, ZAP ou aprovação.
+      const added = await addApprovedName(name, goalkeeper, db, "Convidado", null, name, "Convidado");
       if (!added) return reply({ error: "Este nome já está na fila." }, 409);
-      return reply({ ok:true, name, status:"entered", entry_category:"ZAP" });
+      return reply({ ok:true, name, status:"entered", entry_category:"Convidado" });
     }
 
     // Retirada pública: qualquer visitante pode remover qualquer nome da fila.
