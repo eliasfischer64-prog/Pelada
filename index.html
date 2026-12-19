@@ -1117,6 +1117,8 @@ window.supabaseReady.then(async () => {
       };
       $('queue').innerHTML = linePlayers.length ? linePlayers.map((player, index) => renderPlayer(player, index)).join('') : '<div class="empty">Nenhum jogador de linha na fila.</div>';
       $('goalkeeperQueue').innerHTML = goalkeeperPlayers.length ? goalkeeperPlayers.map((player, index) => renderPlayer(player, index, true)).join('') : '<div class="empty">Nenhum goleiro na fila.</div>';
+      if ($('count')) $('count').textContent = String(players.length);
+      if ($('keepers')) $('keepers').textContent = String(goalkeeperPlayers.length);
       const removeSelect = $('removeQueueSelect');
       const selectedRemoveId = removeSelect.value;
       removeSelect.innerHTML = '<option value="">Selecione um nome cadastrado...</option>' + players.map(player => {
@@ -1137,8 +1139,9 @@ window.supabaseReady.then(async () => {
       // Recuperação: evita depender do relacionamento aninhado do PostgREST.
       try {
         const {data: queueRows, error: queueError} = await db.from('pelada_queue')
-          .select('id,player_id,is_goalkeeper,is_guest,arrived_at')
+          .select('id,player_id,queue_order,is_goalkeeper,is_guest,arrived_at')
           .eq('server_id','servidor-01')
+          .order('queue_order',{ascending:true})
           .order('arrived_at',{ascending:true})
           .order('id',{ascending:true});
         if (queueError) throw queueError;
