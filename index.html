@@ -733,7 +733,7 @@ window.supabaseReady.then(async () => {
       .toLocaleLowerCase('pt-BR').replace(/\s+/g, ' ');
   }
 
- {
+  function isAdm(playerName) {
     return ADM_CANONICAL_NAMES.has(normalizePersonName(playerName));
   }
 
