@@ -102,15 +102,7 @@ button.secondary:hover:not(:disabled){box-shadow:0 8px 22px rgba(0,0,0,.28);bord
 
 /* Identificação dos jogadores comuns: três primeiras letras em cor exclusiva na fila. */
 .player-initials{display:inline-block;margin-left:8px;font-size:12px;font-weight:1000;letter-spacing:1.1px;line-height:1.35;vertical-align:middle;text-transform:uppercase;text-shadow:0 0 8px currentColor,0 1px 3px rgba(0,0,0,.85);filter:saturate(1.2)}
-@media(prefers-reduced-motion:reduce){.adm-crown{animation:none}}
-
-/* Nível 100: coroa prateada, no mesmo estilo do símbolo dos ADMs. */
-.level-100-crown{display:inline-flex;align-items:center;justify-content:center;margin-left:8px;font-size:23px;line-height:1;font-weight:1000;color:#eaf2ff;-webkit-text-fill-color:#eaf2ff;text-shadow:0 0 3px #fff,0 0 8px #dce6f5,0 0 15px rgba(220,230,245,.95),0 0 24px rgba(192,204,224,.8);animation:level100SilverBlink 1.15s ease-in-out infinite}
-@keyframes level100SilverBlink{0%,100%{opacity:1;filter:brightness(1);transform:scale(1)}50%{opacity:.48;filter:brightness(1.8);transform:scale(1.12)}}
-@media(prefers-reduced-motion:reduce){.level-100-crown{animation:none;opacity:1}}
-/* Identidade visual dos ADMs na fila: nome cromado com brilho e símbolo dourado. */
-.adm-crown{display:inline-flex;align-items:center;justify-content:center;margin-left:7px;color:#ffd23f;font-size:19px;font-weight:1000;line-height:1;vertical-align:middle;-webkit-text-fill-color:#ffd23f;text-shadow:0 0 4px #fff1a6,0 0 10px rgba(255,194,35,.95),0 0 18px rgba(255,177,0,.62);animation:admCrownGlow 1.8s ease-in-out infinite alternate}
-@keyframes admChromeShine{0%{background-position:100% 50%;filter:brightness(.92)}50%{filter:brightness(1.18)}100%{background-position:-120% 50%;filter:brightness(1)}}
+@media(prefers-reduced-motion:reduce){{0%{background-position:100% 50%;filter:brightness(.92)}50%{filter:brightness(1.18)}100%{background-position:-120% 50%;filter:brightness(1)}}
 @keyframes admCrownGlow{from{transform:scale(1);filter:brightness(.95)}to{transform:scale(1.13);filter:brightness(1.3)}}
 @keyframes pageEnter{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
 @keyframes popIn{from{opacity:0;transform:translateY(-50%) scale(.7)}to{opacity:1;transform:translateY(-50%) scale(1)}}
@@ -238,21 +230,7 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
 #site-maintenance-overlay p{line-height:1.6;color:#e0eee2}
 #site-maintenance-overlay span{display:block;margin-top:18px;color:#b8f36b;font-size:13px;font-weight:700}
 </style>
-<style>
-.champion-crown-inline{display:inline-flex;vertical-align:middle;align-items:center;gap:2px;margin:0 5px 2px 0;padding:2px 5px;border:1px solid color-mix(in srgb,var(--crown-color) 72%,transparent);border-radius:8px;background:rgba(5,12,25,.78);color:var(--crown-color);font-weight:900;line-height:1;cursor:pointer;filter:drop-shadow(0 0 5px var(--crown-glow));}
-.champion-crown-inline span{font-size:21px;text-shadow:0 0 8px var(--crown-glow);}
-.champion-crown-inline small{font-size:10px;}
-.public-champion-crown-backdrop{position:fixed;inset:0;z-index:10050;display:grid;place-items:center;padding:20px;background:rgba(2,8,22,.84);backdrop-filter:blur(7px);}
-.public-champion-crown-card{width:min(430px,94vw);padding:30px 22px;text-align:center;border:1px solid var(--champion-color);border-radius:22px;background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--champion-color) 28%,transparent),transparent 65%),linear-gradient(145deg,#142033,#050b18);box-shadow:0 0 30px var(--champion-glow),inset 0 0 25px var(--champion-glow);animation:publicCrownRise .55s cubic-bezier(.2,.8,.2,1);}
- .public-champion-crown-symbol{color:var(--champion-color);font-size:64px;line-height:1.1;text-shadow:0 0 14px var(--champion-color),0 0 35px var(--champion-glow);} .public-champion-crown-symbol.jesus-thorn-crown{width:min(250px,80%);margin:0 auto 8px;color:#ffd36a;filter:drop-shadow(0 0 12px #e34d30) drop-shadow(0 0 24px #b51f2a);}.public-champion-crown-symbol.jesus-thorn-crown svg{display:block;width:100%;height:auto;overflow:visible;}
-.public-champion-crown-card h2{margin:8px 0;color:var(--champion-color);font-size:clamp(28px,8vw,42px);letter-spacing:.12em;text-shadow:0 0 16px var(--champion-glow);}
-.public-champion-crown-name{color:#fff;font-weight:850;font-size:18px;overflow-wrap:anywhere;}
-.public-champion-crown-caption{color:#cbd5e1;font-size:11px;letter-spacing:.08em;}
-.public-champion-crown-phrase{margin:18px auto;color:#fff;font-weight:700;line-height:1.55;max-width:330px;}
-.public-champion-crown-close{padding:10px 22px;border:1px solid var(--champion-color);border-radius:999px;background:var(--champion-glow);color:#fff;font-weight:800;}
-@keyframes publicCrownRise{from{opacity:0;transform:translateY(20px) scale(.85)}to{opacity:1;transform:translateY(0) scale(1)}}
-@media(prefers-reduced-motion:reduce){.public-champion-crown-card{animation:none}}
-</style>
+
 
 <style>
 .world-champion-tab-shell{padding:10px;margin:0 0 14px;border-color:rgba(255,200,87,.48);background:linear-gradient(135deg,rgba(37,27,9,.88),rgba(7,16,29,.94))}
@@ -286,23 +264,12 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
 </div>
 <main class="site-shell">
 <header class="hero-head">
-  <div class="brand-lockup"><div class="brand-emblem-wrap"><div class="brand-mark"><img src="/icon.svg" alt="Escudo Pelada Online 2027 com bola e coroa" width="48" height="48" decoding="async" fetchpriority="high"></div></div><div><div class="brand-kicker">JUNTOS PELO ESPORTE</div><h1>PELADA <span>ONLINE</span></h1><div class="sub">Lista automática • ordem de chegada</div></div></div>
+  <div class="brand-lockup"><div class="brand-emblem-wrap"><div class="brand-mark"><img src="/icon.svg" alt="Escudo Pelada Online 2027 com bola" width="48" height="48" decoding="async" fetchpriority="high"></div></div><div><div class="brand-kicker">JUNTOS PELO ESPORTE</div><h1>PELADA <span>ONLINE</span></h1><div class="sub">Lista automática • ordem de chegada</div></div></div>
   <div class="hero-slogan">Amizade, Respeito<br><strong>e Futebol!</strong></div>
   <div class="clock"><div id="weekday" style="font-size:18px;text-transform:capitalize">Carregando dia da semana...</div><div id="clock">--/--/---- --:--:--</div><div class="sub">Horário de Natal – RN</div><div class="daily-verse" aria-live="polite"><div class="verse-label">✝ VERSÍCULO DO MOMENTO</div><div id="verseText">“O Senhor é meu pastor e nada me faltará.”</div><div id="verseRef" class="verse-ref">Salmos 23:1</div></div></div>
 </header>
 <section class="panel" style="text-align:center;padding:12px 16px;margin:0 0 14px"><a href="/guia.html" style="display:inline-block;color:#ffe08a;font-weight:900;text-decoration:none;padding:8px 14px;border:1px solid rgba(255,205,80,.55);border-radius:10px;background:rgba(32,24,8,.35)">📘 ABRIR GUIA COMPLETO DE UTILIZAÇÃO</a></section>
-<section class="panel world-champion-tab-shell">
-  <button id="worldChampionTab" class="world-champion-tab" type="button" aria-expanded="false" aria-controls="worldChampionPanel">🏆 CAMPEÃO RANKING MUNDIAL <span aria-hidden="true">＋</span></button>
-  <div id="worldChampionPanel" class="world-champion-panel" hidden>
-    <div class="world-champion-heading">🏆 CAMPEÃO RANKING MUNDIAL</div>
-    <p class="world-champion-description">Evento trimestral: o participante que terminar em 1º lugar no Ranking Mundial ao final do ciclo será o campeão.</p>
-    <div id="worldChampionCurrent" class="world-champion-current" aria-live="polite">Carregando ciclo do evento...</div>
-    <div class="world-champion-history-title">HISTÓRICO DE CAMPEÕES</div>
-    <div id="worldChampionHistory" class="world-champion-history"><div class="muted">Carregando histórico...</div></div>
-    <button id="worldChampionRefresh" class="secondary" type="button">ATUALIZAR EVENTO</button>
-    <div id="worldChampionFeedback" class="muted" role="status" aria-live="polite"></div>
-  </div>
-</section>
+
 <section class="panel personal-name-panel" aria-label="Identificação neste aparelho">
   <div id="welcomeMessage" class="welcome-message" aria-live="polite" hidden></div>
 </section>
@@ -574,7 +541,6 @@ window.supabaseReady.then(async () => {
   // O relógio do site usa o horário retornado pelo banco, mantendo todos os aparelhos alinhados.
   let serverClockOffsetMs = 0;
   function getSynchronizedNow() { return new Date(Date.now() + serverClockOffsetMs); }
-  let championCrownByName = new Map();
   const $ = id => document.getElementById(id);
 
   function updateClock() {
@@ -769,108 +735,7 @@ window.supabaseReady.then(async () => {
       .toLocaleLowerCase('pt-BR').replace(/\s+/g, ' ');
   }
 
-  const CHAMPION_CROWN_TIERS = [
-    { name:'BRONZE', color:'#b87945', glow:'rgba(184,121,69,.82)', phrase:'Toda grande história começa com uma conquista. O primeiro passo abre o caminho para a grandeza!' },
-    { name:'PRATA', color:'#c0c7d0', glow:'rgba(192,199,208,.82)', phrase:'A perseverança transforma esforço em reconhecimento. Cada desafio fortalece sua trajetória!' },
-    { name:'OURO', color:'#e7b83f', glow:'rgba(231,184,63,.84)', phrase:'A dedicação transforma desafios em vitórias. Seu brilho é resultado de compromisso!' },
-    { name:'PLATINA', color:'#e2e8f0', glow:'rgba(226,232,240,.86)', phrase:'Poucos alcançam esse nível. A excelência é construída conquista após conquista!' },
-    { name:'DIAMANTE', color:'#75cfff', glow:'rgba(117,207,255,.88)', phrase:'Uma conquista rara, uma trajetória extraordinária e um legado que merece ser lembrado!' },
-    { name:'LENDÁRIO', color:'#258bff', glow:'rgba(37,139,255,.9)', phrase:'O tempo passa, os desafios mudam, mas uma lenda permanece para sempre!' },
-    { name:'MESTRE', color:'#16a765', glow:'rgba(22,167,101,.86)', phrase:'A grandeza não vem de um único feito, mas da dedicação em cada conquista!' },
-    { name:'SUPREMO', color:'#9255d5', glow:'rgba(146,85,213,.88)', phrase:'A excelência é construída com disciplina, determinação e respeito!' },
-    { name:'CELESTIAL', color:'#e34d50', glow:'rgba(227,77,80,.88)', phrase:'Poucos chegam tão longe. Sua conquista revela uma trajetória extraordinária!' },
-    { name:'COROA DE ESPINHOS DE JESUS', color:'#f0b83e', glow:'rgba(220,65,48,.92)', phrase:'A Coroa de Espinhos de Jesus representa a fé, a humildade e a glória de uma conquista que ficará eternizada para sempre!' }
-  ];
-  function getChampionCrownTier(wins) {
-    return CHAMPION_CROWN_TIERS[Math.min(Math.max(1, Number(wins) || 1), CHAMPION_CROWN_TIERS.length) - 1];
-  }
-  async function refreshPublicChampionCrowns() {
-    const response = await fetch(`${SUPABASE_URL}/functions/v1/pelada-adm-entry`, {
-      method:'POST',
-      headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`},
-      body:JSON.stringify({action:'public-champion-crowns',server_id:'servidor-01'})
-    });
-    const payload = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(payload.error || 'Não foi possível consultar as coroas dos campeões.');
-    championCrownByName = new Map();
-    (payload.champions || []).forEach((winner, index) => {
-      const key = normalizePersonName(winner.normalized_name || winner.display_name);
-      if (!key) return;
-      const awardNumber = index + 1;
-      const awards = championCrownByName.get(key) || [];
-      awards.push({ number:awardNumber, tier:getChampionCrownTier(awardNumber), season_start:winner.season_start });
-      championCrownByName.set(key, awards);
-    });
-  }
-  function formatChampionCycleLabel(seasonStart) {
-    if (!seasonStart) return 'CICLO TRIMESTRAL';
-    const start = new Date(String(seasonStart).slice(0,10) + 'T12:00:00');
-    if (Number.isNaN(start.getTime())) return 'CICLO TRIMESTRAL';
-    const anchor = new Date('2026-12-17T12:00:00');
-    const monthDiff = (start.getFullYear() - anchor.getFullYear()) * 12 + start.getMonth() - anchor.getMonth();
-    const cycleNumber = Math.max(1, Math.floor(monthDiff / 3) + 1);
-    const end = new Date(start);
-    end.setMonth(end.getMonth() + 3);
-    const month = new Intl.DateTimeFormat('pt-BR', { month:'short' }).format(end).replace('.', '').toUpperCase();
-    return 'T' + cycleNumber + ' ' + month + ' ' + String(end.getFullYear()).slice(-2);
-  }
-  function showPublicChampionCrownEffect(championName, wins, seasonStart) {
-    const tier = getChampionCrownTier(wins);
-    document.querySelector('.public-champion-crown-backdrop')?.remove();
-    const backdrop = document.createElement('div');
-    backdrop.className = 'public-champion-crown-backdrop';
-    backdrop.setAttribute('role','dialog');
-    backdrop.setAttribute('aria-modal','true');
-    backdrop.setAttribute('aria-label',tier.name);
-    const card = document.createElement('div');
-    card.className = 'public-champion-crown-card';
-    card.style.setProperty('--champion-color',tier.color);
-    card.style.setProperty('--champion-glow',tier.glow);
-    const crown = document.createElement('div');
-    crown.className = 'public-champion-crown-symbol';
-    if (Number(wins) === 10) {
-      crown.classList.add('jesus-thorn-crown');
-      crown.innerHTML = '<svg viewBox="0 0 240 120" role="img" aria-label="Coroa de espinhos com cruz" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="thornGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0a8"/><stop offset=".48" stop-color="#d88b24"/><stop offset="1" stop-color="#7e251e"/></linearGradient></defs><path d="M25 76 Q120 128 215 76 Q190 22 120 28 Q50 22 25 76Z" fill="none" stroke="url(#thornGold)" stroke-width="9"/><path d="M28 66 L5 34 L43 53 L54 10 L77 47 L105 5 L119 43 L143 7 L156 48 L190 15 L184 57 L232 34 L207 75" fill="none" stroke="#e5a43c" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M120 14 V82 M99 36 H141" stroke="#fff0ad" stroke-width="10" stroke-linecap="round"/><path d="M120 14 V82 M99 36 H141" stroke="#a94a22" stroke-width="3" stroke-linecap="round"/></svg>';
-    } else crown.textContent = '♛';
-    const title = document.createElement('h2');
-    title.textContent = tier.name;
-    const name = document.createElement('p');
-    name.className = 'public-champion-crown-name';
-    name.textContent = championName;
-    const caption = document.createElement('p');
-    caption.className = 'public-champion-crown-caption';
-    caption.textContent = formatChampionCycleLabel(seasonStart) + ' • CAMPEÃO PERMANENTE';
-    const phrase = document.createElement('p');
-    phrase.className = 'public-champion-crown-phrase';
-    phrase.textContent = tier.phrase;
-    if (Number(wins) >= 10) {
-      const milestone = document.createElement('p');
-      milestone.className = 'public-champion-crown-milestone';
-      milestone.textContent = 'MARCO MÁXIMO DAS 10 COROAS • As dez coroas conquistadas permanecem no histórico. O campeão continua participando dos próximos ciclos trimestrais e pode registrar novas conquistas.';
-      card.append(milestone);
-    }
-    const close = document.createElement('button');
-    close.type = 'button';
-    close.className = 'public-champion-crown-close';
-    close.textContent = 'FECHAR';
-    const dismiss = () => backdrop.remove();
-    close.addEventListener('click',dismiss);
-    backdrop.addEventListener('click',event => { if(event.target===backdrop) dismiss(); });
-    card.append(crown,title,name,caption,phrase,close);
-    backdrop.append(card);
-    document.body.append(backdrop);
-    close.focus();
-  }
-  function bindPublicChampionCrownButtons(root) {
-    root.querySelectorAll('.champion-crown-inline').forEach(button => {
-      button.addEventListener('click',event => {
-        event.stopPropagation();
-        showPublicChampionCrownEffect(button.dataset.championName || 'Campeão',Number(button.dataset.championWins),button.dataset.championSeasonStart);
-      });
-    });
-  }
-
-  function isAdm(playerName) {
+ {
     return ADM_CANONICAL_NAMES.has(normalizePersonName(playerName));
   }
 
@@ -1186,7 +1051,7 @@ window.supabaseReady.then(async () => {
     const palette = getLevelPalette(level);
     if (!palette) return '';
     if (level === 100) {
-      return '<span class="level-100-crown" role="img" aria-label="Nível 100 — coroa prateada brilhante">♛</span>';
+      return '';
     }
     return '<span class="queue-level-badge ' + palette.tier + '" style="--level-bg:' + palette.badge + ';--level-border:' + palette.border + ';--level-glow:' + palette.glow + '" title="Nível do participante: tempo de cadastro e critérios de promoção">Nível ' + level + '</span>';
   }
@@ -1208,8 +1073,6 @@ window.supabaseReady.then(async () => {
         if (page.length < pageSize) break;
       }
       players = allPlayers;
-      // Coroas são um recurso visual auxiliar: nunca podem bloquear a exibição dos nomes da fila.
-      try { await refreshPublicChampionCrowns(); } catch (crownError) { console.warn('Coroas dos campeões indisponíveis; mantendo os nomes visíveis:', crownError); }
       // A consulta auxiliar dos níveis nunca pode impedir a exibição da fila principal.
       try { await refreshApprovedZapLevels(); } catch (levelError) { console.warn('Níveis temporariamente indisponíveis; mantendo os nomes visíveis:', levelError); }
       players.forEach(item => {
@@ -1226,22 +1089,15 @@ window.supabaseReady.then(async () => {
         const zapLevel = getGuestLevel(player.player?.created_at);
         const nameClass = 'guest-name';
         const nameStyle = ' style="' + getLevelNameStyle(zapLevel) + '"';
-        const championAwards = championCrownByName.get(normalizePersonName(player.player?.name)) || [];
-        const championAward = championAwards[0];
-        const championNameClass = championAward ? ' champion-name-glow' : '';
-        const championNameStyle = championAward ? ' --champion-name-color:' + championAward.tier.color + ';--champion-name-glow:' + championAward.tier.glow : '';
-        const combinedNameStyle = (nameStyle ? nameStyle.slice(8, -1) + ';' : '') + championNameStyle;
-        const finalNameStyle = combinedNameStyle ? ' style="' + combinedNameStyle + '"' : '';
-        const championCrownHtml = championAwards.map(award => '<button type="button" class="champion-crown-inline" style="--crown-color:' + award.tier.color + ';--crown-glow:' + award.tier.glow + '" data-champion-name="' + escapeHtml(displayPlayerName(player.player?.name)) + '" data-champion-wins="' + award.number + '" aria-label="Coroa ' + award.tier.name + ' número ' + award.number + '; clique para ver a conquista"><span>♛</span><small>' + award.number + '</small></button>').join('');
         return `
         <div class="person">
           <div class="left">
             <div class="num ${adminPlayer ? 'adm-position-num' : ''}">${index + 1}</div>
             <div>
-              <span class="name ${nameClass}${championNameClass}"${finalNameStyle}>${escapeHtml(displayPlayerName(player.player?.name))}</span>${championCrownHtml}
+              <span class="name ${nameClass}${championNameClass}"${finalNameStyle}>${escapeHtml(displayPlayerName(player.player?.name))}</span>
               ${!adminPlayer ? getLevelBadgeHtml(zapLevel) : ''}
               
-              ${adminPlayer ? '<span class="adm-crown" title="Administrador" aria-label="Administrador">♛</span><span class="adm-tag">ADM</span>' : '<span class="queue-category-tag guest-tag">CONVIDADO</span>'}
+              <span class="queue-category-tag guest-tag">CONVIDADO</span>
               ${showKeeperTag ? '<span class="tag">🧤 GOLEIRO</span>' : ''}
               <div class="muted">${new Intl.DateTimeFormat('pt-BR', {timeZone:'America/Fortaleza', day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'}).format(new Date(player.arrived_at))} • entrada na lista</div>
             </div>
@@ -1250,8 +1106,6 @@ window.supabaseReady.then(async () => {
       };
       $('queue').innerHTML = linePlayers.length ? linePlayers.map((player, index) => renderPlayer(player, index)).join('') : '<div class="empty">Nenhum jogador de linha na fila.</div>';
       $('goalkeeperQueue').innerHTML = goalkeeperPlayers.length ? goalkeeperPlayers.map((player, index) => renderPlayer(player, index, true)).join('') : '<div class="empty">Nenhum goleiro na fila.</div>';
-      bindPublicChampionCrownButtons($('queue'));
-      bindPublicChampionCrownButtons($('goalkeeperQueue'));
       const removeSelect = $('removeQueueSelect');
       const selectedRemoveId = removeSelect.value;
       removeSelect.innerHTML = '<option value="">Selecione um nome cadastrado...</option>' + players.map(player => {
@@ -1805,84 +1659,7 @@ window.supabaseReady.then(async () => {
 });
 
 </script>
-<script>
-(() => {
-  const button = document.getElementById('worldChampionTab');
-  const panel = document.getElementById('worldChampionPanel');
-  const current = document.getElementById('worldChampionCurrent');
-  const history = document.getElementById('worldChampionHistory');
-  const feedback = document.getElementById('worldChampionFeedback');
-  const refresh = document.getElementById('worldChampionRefresh');
-  if (!button || !panel || !current || !history) return;
-  const crownNames = ['Bronze','Prata','Ouro','Platina','Diamante','Lendário','Mestre','Supremo','Celestial','Coroa de Espinhos de Jesus'];
-  const dateLabel = value => {
-    if (!value) return '—';
-    const date = new Date(String(value).slice(0,10) + 'T12:00:00Z');
-    return Number.isNaN(date.getTime()) ? '—' : date.toLocaleDateString('pt-BR',{timeZone:'UTC'});
-  };
-  const make = (tag, className, value) => {
-    const node = document.createElement(tag);
-    if (className) node.className = className;
-    node.textContent = value;
-    return node;
-  };
-  const render = rows => {
-    const today = new Date().toISOString().slice(0,10);
-    const active = rows.find(row => row.season_start <= today && row.season_end >= today) || rows.find(row => !row.winner_display_name);
-    current.replaceChildren();
-    if (active) {
-      current.append(make('strong','',active.event_name || 'Campeão Ranking Mundial'));
-      current.append(make('div','world-champion-dates','CICLO: ' + dateLabel(active.season_start) + ' até ' + dateLabel(active.season_end)));
-      current.append(make('div','world-champion-prize','PRÊMIO: ' + (active.champion_crown_number ? '🥉 Coroa ' + (crownNames[Number(active.champion_crown_number)-1] || 'especial') : '🥉 1ª Coroa — Bronze')));
-      current.append(make('div','muted',active.winner_display_name ? 'Campeão: ' + active.winner_display_name : 'Evento em andamento • campeão definido ao encerrar o ciclo'));
-    } else {
-      current.append(make('strong','','Campeão Ranking Mundial'));
-      current.append(make('div','muted','Nenhum ciclo ativo encontrado.'));
-    }
-    history.replaceChildren();
-    if (!rows.length) history.append(make('div','muted','Nenhum ciclo registrado ainda.'));
-    rows.forEach(row => {
-      const item = make('div','world-champion-history-item','');
-      const title = row.winner_display_name ? '🏆 ' + row.winner_display_name : '⏳ Apuração em andamento';
-      item.append(make('strong','',title));
-      item.append(make('span','',(row.event_name || 'Campeão Ranking Mundial') + ' • ' + dateLabel(row.season_start) + ' a ' + dateLabel(row.season_end)));
-      if (row.champion_crown_number) item.append(make('span','','Conquista nº ' + row.champion_victory_number + ' • Coroa ' + (crownNames[Number(row.champion_crown_number)-1] || 'especial')));
-      history.append(item);
-    });
-  };
-  let client;
-  const load = async () => {
-    refresh.disabled = true;
-    feedback.textContent = 'Atualizando informações...';
-    try {
-      await window.supabaseReady;
-      if (!client) client = window.supabase.createClient('https://hsrzvjwygzoleylunihi.supabase.co','sb_publishable_04GxH8RQgOJXlrROGPugew_GrHcTMy8');
-      const {data,error} = await client.from('pelada_general_ranking_seasons')
-        .select('event_name,season_start,season_end,winner_display_name,champion_victory_number,champion_crown_number')
-        .eq('server_id','servidor-01').order('season_start',{ascending:false});
-      if (error) throw error;
-      render(data || []);
-      feedback.textContent = 'Dados sincronizados com o evento oficial.';
-    } catch (error) {
-      current.textContent = 'Não foi possível carregar o evento agora. Toque em ATUALIZAR EVENTO para tentar novamente.';
-      feedback.textContent = error?.message || 'Falha ao consultar o evento.';
-    } finally {
-      refresh.disabled = false;
-    }
-  };
-  button.addEventListener('click', async () => {
-    const open = panel.hidden;
-    panel.hidden = !open;
-    button.setAttribute('aria-expanded',String(open));
-    button.querySelector('span').textContent = open ? '−' : '＋';
-    if (open && !panel.dataset.loaded) {
-      await load();
-      panel.dataset.loaded = 'true';
-    }
-  });
-  refresh.addEventListener('click',load);
-})();
-</script>
+
 
 </body></html>
 <style>
@@ -1932,7 +1709,7 @@ window.supabaseReady.then(async () => {
 .welcome-message{width:max-content;max-width:240px;padding:7px 12px;text-align:center;color:#ffe08a;font-size:18px;font-weight:1000;line-height:1.25;letter-spacing:.25px;text-shadow:0 0 8px rgba(255,199,45,.75),0 0 16px rgba(255,199,45,.35);overflow-wrap:anywhere;background:linear-gradient(135deg,rgba(255,204,70,.14),rgba(255,255,255,.05));border:1px solid rgba(255,210,95,.45);border-radius:12px;box-shadow:0 0 14px rgba(255,190,45,.2)}
 .welcome-name.welcome-zap{color:#39e879;text-shadow:0 0 8px rgba(57,232,121,.55)}.welcome-name.welcome-guest{color:#fff;text-shadow:0 0 8px rgba(255,255,255,.45)}
 .welcome-message.adm-welcome{color:#ffd700;text-shadow:0 0 4px #fff2a8,0 0 10px #ffc400,0 0 18px rgba(255,184,0,.95);}
-.welcome-message.adm-welcome::before{content:'♛';display:inline-block;margin-right:5px;color:#ffd700;font-size:17px;vertical-align:-1px;text-shadow:0 0 5px #fff0a0,0 0 12px #ffbf00}
+
 .welcome-message[hidden]{display:none}
 .personal-name-panel{display:none!important}
 .personal-name-panel>label{font-size:12px;font-weight:1000;letter-spacing:1.4px;color:#ffd15b}
@@ -1969,30 +1746,7 @@ window.supabaseReady.then(async () => {
 </style>
 
 
-<style>
-/* Brilho pulsante suave nas coroas dos campeões. */
-.champion-crown-inline{animation:championCrownPulse 2.4s ease-in-out infinite;transform-origin:center;transition:filter .25s ease,transform .25s ease}
-.champion-crown-inline:hover,.champion-crown-inline:focus-visible{animation:championCrownActivate .85s ease-in-out infinite alternate;filter:brightness(1.55) drop-shadow(0 0 12px var(--crown-glow));transform:scale(1.12)}
-.public-champion-crown-symbol{animation:championCrownModalGlow 1.8s ease-in-out infinite alternate}
-.public-champion-crown-symbol.jesus-thorn-crown{animation:championJesusCrownGlow 2s ease-in-out infinite alternate}
-@keyframes championCrownPulse{0%,100%{filter:brightness(.96) drop-shadow(0 0 4px var(--crown-glow))}50%{filter:brightness(1.28) drop-shadow(0 0 11px var(--crown-glow))}}
-@keyframes championCrownActivate{from{filter:brightness(1.2) drop-shadow(0 0 8px var(--crown-glow))}to{filter:brightness(1.8) drop-shadow(0 0 18px var(--crown-glow))}}
-@keyframes championCrownModalGlow{from{filter:brightness(1) drop-shadow(0 0 9px var(--champion-glow));transform:scale(1)}to{filter:brightness(1.45) drop-shadow(0 0 24px var(--champion-glow));transform:scale(1.055)}}
-@keyframes championJesusCrownGlow{from{filter:brightness(1) drop-shadow(0 0 10px #e34d30) drop-shadow(0 0 18px #b51f2a)}to{filter:brightness(1.35) drop-shadow(0 0 18px #ffcf70) drop-shadow(0 0 30px #d52e35)}}
-@media(prefers-reduced-motion:reduce){.champion-crown-inline,.champion-crown-inline:hover,.public-champion-crown-symbol,.public-champion-crown-symbol.jesus-thorn-crown{animation:none!important;transition:none!important}}
-</style>
 
 
-<style>
-/* Campeão trimestral: o nome recebe brilho animado na mesma cor e intensidade da coroa conquistada. */
-.person .name.champion-name-glow{
-  animation:championNameCrownGlow 2.2s ease-in-out infinite;
-  filter:drop-shadow(0 0 3px var(--champion-name-color)) drop-shadow(0 0 8px var(--champion-name-glow));
-  text-shadow:0 0 5px var(--champion-name-color),0 0 12px var(--champion-name-glow)!important;
-}
-@keyframes championNameCrownGlow{
-  0%,100%{filter:brightness(1) drop-shadow(0 0 3px var(--champion-name-color)) drop-shadow(0 0 7px var(--champion-name-glow));}
-  50%{filter:brightness(1.45) drop-shadow(0 0 7px var(--champion-name-color)) drop-shadow(0 0 16px var(--champion-name-glow));}
-}
-@media(prefers-reduced-motion:reduce){.person .name.champion-name-glow{animation:none;filter:drop-shadow(0 0 5px var(--champion-name-glow));}}
-</style>
+
+
