@@ -226,6 +226,7 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
 /* Os seletores de nome registrado e categoria deixam de aparecer na entrada pública. */
 #savedVisitorSelect,#entryCategory{display:none!important}
 .points-guide-panel{border-color:rgba(255,200,87,.38);background:linear-gradient(145deg,rgba(28,31,40,.96),rgba(8,18,32,.96))}.points-guide-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:14px 0}.points-guide-grid>div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px;border:1px solid rgba(255,200,87,.22);border-radius:11px;background:rgba(5,14,26,.72)}.points-guide-grid strong{font-size:13px;color:#e7edf7}.points-guide-grid b{white-space:nowrap;color:#ffd34a;font-size:16px}@media(max-width:560px){.points-guide-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.points-guide-grid>div{padding:10px}}
+  .zap-admin-tools,#zapAdminTools,#admNameSelect,.admin-only,.adm-only{display:none!important}
 </style>
 <style>
 #site-maintenance-overlay[hidden]{display:none!important}
@@ -326,7 +327,7 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
 
 <div id="statusNotice" class="notice status-banner">Carregando conexão com o banco de dados...</div>
 <section class="entry-grid">
- <section class="panel player-panel"><h2 id="entryPanelTitle">⚽ ENTRADA ZAP / CONVIDADOS</h2>
+ <section class="panel player-panel"><h2 id="entryPanelTitle">⚽ ENTRADA DE PARTICIPANTES</h2>
   <form id="joinForm" class="form player-form">
    <select id="savedVisitorSelect" aria-label="Selecione seu nome registrado" style="display:none"><option value="">Selecione seu nome registrado</option></select>
    <div id="playerNameWrap" class="player-name-wrap"><input id="playerName" list="playerNameSuggestions" maxlength="60" minlength="2" placeholder="Digite seu nome e sobrenome" autocomplete="off"><span class="player-ball" aria-hidden="true">⚽</span><span id="playerNameStatus" class="player-name-status" aria-live="polite" aria-label="Aguardando nome completo"></span><datalist id="playerNameSuggestions"></datalist></div>
@@ -335,12 +336,12 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
     <option>Marcos Vinicius</option><option>Lins Fischer</option><option>Carlos Daniel</option>
     <option>Anderson Silva</option><option>Artur Vitor</option><option>Elieser Henrique</option><option>João Tenório</option>
    </select>
-   <select id="entryCategory" aria-label="Selecione a área de entrada"><option value="ZAP">👥 ZAP</option><option value="ADM">♛ ADM</option><option value="Convidado">⭐ Convidados</option></select>
+   <select id="entryCategory" aria-label="Categoria de entrada"><option value="Convidado">CONVIDADO</option></select>
    <select id="role" aria-label="Escolha sua posição"><option value="false">Jogador de linha</option><option value="true">🧤 Goleiro</option></select>
    <button id="joinBtn" type="submit">➜ Entrar na Fila</button>
   </form>
   <div id="entryResult" class="adm-result" aria-live="polite"></div>
-  <div class="muted" style="margin-top:10px">Cadastros ZAP são aprovados automaticamente após validação do nome. A entrada de convidados segue as permissões já configuradas; a aprovação automática não concede privilégios administrativos.</div>
+  <div class="muted" style="margin-top:10px">Todos entram como convidados, sem aprovação, categorias especiais ou privilégios administrativos.</div>
  </section>
 </section>
 <section class="cards metric-strip">
@@ -373,7 +374,7 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
   const feedback = document.getElementById('visitorNameFeedback');
   const retryButton = document.getElementById('retryZapRegistration');
   if (!input || !button || !welcome || !feedback) return;
-  const adminNames = []; // Todos os participantes agora têm os mesmos direitos.
+  const adminNames = []; // Categorias administrativas extintas.
   const capitalizeNameWords = value => String(value || '').trim().replace(/\s+/g, ' ').toLocaleLowerCase('pt-BR')
     .replace(/(^|[\s'-])(\p{L})/gu, (_, separator, letter) => separator + letter.toLocaleUpperCase('pt-BR'));
   const normalizeName = value => String(value || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
@@ -894,7 +895,8 @@ window.supabaseReady.then(async () => {
     if (typedAdm) $('entryCategory').value = 'ADM';
     else if ($('entryCategory').value === 'ADM') $('entryCategory').value = 'ZAP';
     input.setCustomValidity('');
-    updateEntryCategoryEffect();
+    $('entryCategory').value = 'Convidado';
+  updateEntryCategoryEffect();
   });
 
   function getGuestOwnerToken() {
@@ -935,7 +937,7 @@ window.supabaseReady.then(async () => {
     select.innerHTML = '<option value="">Selecione um nome para retirar...</option>' + allowedRows.map(row => {
       const personName = displayPlayerName(row.player?.name || 'Participante');
       const category = String(row.player?.entry_category || (row.is_guest ? 'Convidado' : 'ZAP'));
-      const isAdmPlayer = category === 'ADM' || isAdm(personName);
+      const isAdmPlayer = false;
       const suffix = isAdmPlayer ? ' — ADM' : row.is_guest || category === 'Convidado' ? ' — CONVIDADO' : row.is_goalkeeper ? ' — GOLEIRO' : '';
       return `<option value="${escapeHtml(row.id)}" data-name="${escapeHtml(personName)}">${escapeHtml(personName + suffix)}</option>`;
     }).join('');
@@ -1218,7 +1220,7 @@ window.supabaseReady.then(async () => {
       const goalkeeperPlayers = players.filter(player => player.is_goalkeeper);
       const renderPlayer = (player, index, showKeeperTag = false) => {
         const category = player.player?.entry_category || (player.is_guest ? 'Convidado' : 'ZAP');
-        const adminPlayer = category === 'ADM' || isAdm(player.player?.name);
+        const adminPlayer = false;
         const promotionReductionDays = !adminPlayer && category === 'ZAP' ? Math.max(0, 5 - index) : 0;
         const zapLevel = adminPlayer ? null : (category === 'ZAP' ? getApprovedZapLevel(player.player?.name, promotionReductionDays, player.player?.created_at) : getGuestLevel(player.player?.created_at));
         const nameClass = adminPlayer ? 'adm-name' : 'zap-name';
@@ -1253,7 +1255,7 @@ window.supabaseReady.then(async () => {
       const selectedRemoveId = removeSelect.value;
       removeSelect.innerHTML = '<option value="">Selecione um nome cadastrado...</option>' + players.map(player => {
         const playerName = displayPlayerName(player.player?.name);
-        const isAdminPlayer = player.player?.entry_category === 'ADM' || isAdm(playerName);
+        const isAdminPlayer = false;
         const suffix = isAdminPlayer ? ' — ADM' : player.is_goalkeeper ? ' — GOLEIRO' : player.is_guest || player.player?.entry_category === 'Convidado' ? ' — CONVIDADO' : '';
         return `<option value="${escapeHtml(player.id)}" data-name="${escapeHtml(playerName)}" >${escapeHtml(playerName + suffix)}</option>`;
       }).join('');
@@ -1295,9 +1297,9 @@ window.supabaseReady.then(async () => {
     const panel = document.querySelector('.entry-grid .player-panel');
     // A antiga área de convidados passa a usar o nome e a identidade verde de ENTRADA DO ZAP.
     // O valor interno "Convidado" é preservado para manter as permissões e regras de convidados.
-    const effectClass = category === 'ADM' ? 'adm' : 'group';
+    const effectClass = 'guest';
     const title = $('entryPanelTitle');
-    if (title) title.textContent = category === 'ADM' ? '♛ ENTRADA DE ADM' : '⚽ ENTRADA DO ZAP';
+    if (title) title.textContent = '⚽ ENTRADA DE PARTICIPANTES';
     $('entryCategory').classList.remove('category-group','category-adm','category-guest');
     $('entryCategory').classList.add('category-' + effectClass);
     if (panel) {
@@ -1464,70 +1466,16 @@ window.supabaseReady.then(async () => {
       return;
     }
     const goalkeeper = $('role').value === 'true';
-    const typedAdm = isAdm(name);
-    const selectedCategory = $('entryCategory').value;
-    if (selectedCategory === 'ADM' && !typedAdm) {
-      result.className = 'adm-result error';
-      result.textContent = 'Nome não reconhecido. Digite o nome completo de um ADM cadastrado.';
-      $('playerName').focus();
-      return;
-    }
+    const selectedCategory = 'Convidado';
+    $('entryCategory').value = 'Convidado';
     $('joinBtn').disabled = true;
     try {
-      let enteredName = name;
-      if (typedAdm) {
-        // Primeiro vínculo automático e seguro: não exige PIN, mas associa o ADM
-        // ao token privado deste aparelho antes de liberar a entrada própria.
-        let token = ownerToken || window.PELADA_OWNER_TOKEN || localStorage.getItem('pelada_online_owner_token_v1') || '';
-        if (!/^[a-f0-9-]{32,64}$/i.test(token)) {
-          token = crypto.randomUUID
-            ? crypto.randomUUID().replace(/-/g, '')
-            : Array.from(crypto.getRandomValues(new Uint8Array(24)), b => b.toString(16).padStart(2, '0')).join('');
-        }
-        ownerToken = token;
-        window.PELADA_OWNER_TOKEN = token;
-        window.PELADA_VISITOR_NAME = name;
-        localStorage.setItem('pelada_online_owner_token_v1', token);
-        localStorage.setItem('pelada_online_visitor_name_v1', name);
-        localStorage.setItem('pelada_online_visitor_category_v1', 'ADM');
-        // A função confirma que o nome pertence à lista oficial de ADMs e
-        // grava o vínculo inicial. Se já estiver vinculado a outro aparelho,
-        // o servidor mantém o bloqueio para evitar falsificação.
-        const registrationResponse = await fetch(SUPABASE_URL + '/functions/v1/pelada-adm-entry', {
-          method:'POST',
-          headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer ' + SUPABASE_KEY},
-          body:JSON.stringify({action:'request-name-registration',server_id:'servidor-01',name,entry_category:'ADM',owner_token:token})
-        });
-        const registration = await registrationResponse.json().catch(() => ({}));
-        if (!registrationResponse.ok) throw new Error(registration.error || 'Não foi possível registrar a identidade ADM neste aparelho.');
-        if (registration.status !== 'approved') throw new Error('A identidade ADM ainda não foi aprovada.');
-        const response = await fetch(SUPABASE_URL + '/functions/v1/pelada-adm-entry', {
-          method:'POST',
-          headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer ' + SUPABASE_KEY},
-          body:JSON.stringify({action:'adm-entry-by-name',server_id:'servidor-01',name,is_goalkeeper:goalkeeper,owner_token:token})
-        });
-        const payload = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(payload.error || 'Não foi possível validar a identidade ADM.');
-        enteredName = payload.name || name;
-      } else if (selectedCategory === 'Convidado') {
-        const actorName = visitorName || window.PELADA_VISITOR_NAME || '';
-        const token = ownerToken || window.PELADA_OWNER_TOKEN || '';
-        if (!actorName || !token)
-          throw new Error('Registre seu nome neste aparelho. Somente um ADM ou ZAP aprovado pode adicionar convidados.');
-        ownerToken = token;
-        await addPlayerToQueue(name, goalkeeper, 'Convidado', actorName);
-      } else {
-        // Entrada ZAP universal: qualquer pessoa e dispositivo podem entrar sem cadastro prévio.
-        // O servidor valida o nome, mantém o bloqueio de nomes reservados e nunca concede acesso ADM.
-        await addPlayerToQueue(name, goalkeeper, 'ZAP');
-      }
+      await addPlayerToQueue(name, goalkeeper, 'Convidado');
       result.className = 'adm-result success';
-      result.textContent = '✓ ' + enteredName + (typedAdm ? ' identificado como ADM e adicionado à fila.' : ' entrou na fila.');
-      if (!typedAdm && selectedCategory === 'ZAP') {
-        try { localStorage.setItem(zapDeviceNameKey, enteredName); } catch (storageError) { console.warn('Nome entrou na fila, mas não pôde ser salvo neste aparelho:', storageError); }
-      }
-      $('playerName').value = (!typedAdm && selectedCategory === 'ZAP') ? enteredName : '';
-      $('entryCategory').value = 'ZAP';
+      result.textContent = '✓ ' + name + ' entrou na fila como convidado.';
+      try { localStorage.setItem(zapDeviceNameKey, name); } catch (storageError) { console.warn('Nome entrou, mas não pôde ser salvo neste aparelho:', storageError); }
+      $('playerName').value = name;
+      $('entryCategory').value = 'Convidado';
       updateEntryCategoryEffect();
       $('role').value = 'false';
       $('playerNameStatus').textContent = '';
