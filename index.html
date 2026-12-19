@@ -280,7 +280,7 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
     <div class="maintenance-ball" aria-hidden="true">⚽</div>
     <p class="maintenance-kicker">PELADA ONLINE</p>
     <h1>Site temporariamente desligado</h1>
-    <p>Estamos em manutenção. O acesso à fila será liberado assim que um ADM ligar o site novamente.</p>
+    <p>Estamos em manutenção. O acesso à fila será liberado em breve.</p>
     <span>Seus dados e seu histórico permanecem preservados.</span>
   </div>
 </div>
@@ -1188,7 +1188,7 @@ window.supabaseReady.then(async () => {
     if (level === 100) {
       return '<span class="level-100-crown" role="img" aria-label="Nível 100 — coroa prateada brilhante">♛</span>';
     }
-    return '<span class="queue-level-badge ' + palette.tier + '" style="--level-bg:' + palette.badge + ';--level-border:' + palette.border + ';--level-glow:' + palette.glow + '" title="Nível ZAP: tempo de cadastro, atraso por ausência e redução de promoção conforme posição na fila">Nível ' + level + '</span>';
+    return '<span class="queue-level-badge ' + palette.tier + '" style="--level-bg:' + palette.badge + ';--level-border:' + palette.border + ';--level-glow:' + palette.glow + '" title="Nível do participante: tempo de cadastro e critérios de promoção">Nível ' + level + '</span>';
   }
 
   async function fetchQueue() {
@@ -1240,7 +1240,7 @@ window.supabaseReady.then(async () => {
               <span class="name ${nameClass}${championNameClass}"${finalNameStyle}>${escapeHtml(displayPlayerName(player.player?.name))}</span>${championCrownHtml}
               ${!adminPlayer ? getLevelBadgeHtml(zapLevel) : ''}
               
-              ${adminPlayer ? '<span class="adm-crown" title="Administrador" aria-label="Administrador">♛</span><span class="adm-tag">ADM</span>' : '<span class="queue-category-tag group-tag">ZAP</span>'}
+              ${adminPlayer ? '<span class="adm-crown" title="Administrador" aria-label="Administrador">♛</span><span class="adm-tag">ADM</span>' : '<span class="queue-category-tag guest-tag">CONVIDADO</span>'}
               ${showKeeperTag ? '<span class="tag">🧤 GOLEIRO</span>' : ''}
               <div class="muted">${new Intl.DateTimeFormat('pt-BR', {timeZone:'America/Fortaleza', day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'}).format(new Date(player.arrived_at))} • entrada na lista</div>
             </div>
@@ -1339,47 +1339,17 @@ window.supabaseReady.then(async () => {
     }
   }
   function updateSavedVisitorEntry() {
-    const hasSavedVisitor = Boolean(visitorName && ownerToken);
-    const savedCategory = localStorage.getItem('pelada_online_visitor_category_v1') || '';
-    // Sem seletor de categoria: a identidade aprovada define ADM/ZAP; sem cadastro aprovado, a entrada é de convidado.
-    let category = hasSavedVisitor && ['ADM','ZAP'].includes(savedCategory) ? savedCategory : 'Convidado';
-    $('entryCategory').value = category;
-    const isApproved = window.PELADA_REGISTRATION_APPROVED === true;
-    const canAddGuests = hasSavedVisitor && isApproved && ['ADM','ZAP'].includes(savedCategory);
-    // Cadastros já aprovados não precisam mais do campo de nome completo na tela de entrada.
-    const personalNamePanel = document.querySelector('.personal-name-panel');
-    if (personalNamePanel) personalNamePanel.style.display = (hasSavedVisitor && isApproved && ['ADM','ZAP'].includes(savedCategory)) ? 'none' : '';
-    // Deixa a categoria selecionável; as permissões continuam verificadas
-    // no envio, para que escolher uma opção não conceda acesso automaticamente.
-    $('entryCategory').querySelector('option[value="Convidado"]').disabled = false;
-    $('entryCategory').querySelector('option[value="ZAP"]').disabled = false;
-    // Um cadastro ZAP não pode cair no fluxo de entrada ADM por seleção antiga
-    // ou estado preservado no navegador. ADM só fica disponível para cadastro ADM.
-    $('entryCategory').querySelector('option[value="ADM"]').disabled = savedCategory !== 'ADM';
-    if (savedCategory === 'ZAP' && category === 'ADM') {
-      $('entryCategory').value = 'ZAP';
-      category = 'ZAP';
-    }
-    const isAdmEntry = category === 'ADM';
+    $('entryCategory').value = 'Convidado';
     $('admNameSelect').style.display = 'none';
     $('savedVisitorSelect').style.display = 'none';
     $('playerNameWrap').style.display = 'block';
     $('playerName').required = true;
-    $('savedVisitorSelect').required = false;
-    $('admNameSelect').required = false;
     $('playerName').placeholder = 'Digite seu nome e sobrenome';
-    const ownName = visitorName.trim();
-    const names = [...new Set((approvedZapNames || []).map(item => item.display_name).filter(Boolean))];
-    $('savedVisitorSelect').innerHTML = '<option value="">Selecione seu nome registrado</option>' +
-      names.map(item => {
-        const safe = String(item).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-        return '<option value="' + safe + '">' + safe + (ownName && normalizePersonName(item) === normalizePersonName(ownName) ? ' — meu nome salvo' : '') + '</option>';
-      }).join('');
-    const matchedOwnName = names.find(item =>
-      normalizePersonName(item) === normalizePersonName(ownName)
-    );
-    if (matchedOwnName) $('savedVisitorSelect').value = matchedOwnName;
-    $('playerName').setCustomValidity('');
+    const savedDeviceName = localStorage.getItem('pelada_zap_device_name_v1') || '';
+    if (savedDeviceName && !$('playerName').value) $('playerName').value = savedDeviceName;
+    const personalNamePanel = document.querySelector('.personal-name-panel');
+    if (personalNamePanel) personalNamePanel.style.display = 'none';
+    updateEntryCategoryEffect();
   }
   async function submitNameRegistrationRequest(name, category, token) {
     const status = document.getElementById('registrationApprovalStatus');
@@ -1760,7 +1730,7 @@ window.supabaseReady.then(async () => {
       const name = document.createElement('span'); name.className='name'; name.textContent=row.player?.name||'Participante';
       const category = row.player?.entry_category || (row.is_guest ? 'Convidado' : 'ZAP');
       const isAdmPlayer = category === 'ADM';
-      const tag = document.createElement('span'); tag.className='queue-category-tag group-tag'; tag.textContent=(isAdmPlayer?'ADM':'ZAP');
+      const tag = document.createElement('span'); tag.className='queue-category-tag group-tag'; tag.textContent='CONVIDADO';
       if (!isAdmPlayer) {
         const level = category === 'ZAP' ? getApprovedZapLevel(row.player?.name, 0, row.player?.created_at) : getGuestLevel(row.player?.created_at);
         const badge = document.createElement('span');
@@ -1922,7 +1892,7 @@ window.supabaseReady.then(async () => {
 
 
 <style>
-/* Nível mensal dos participantes ZAP aprovado, exibido ao lado do nome na fila. */
+/* Nível mensal dos participantes, exibido ao lado do nome na fila. */
 .queue-level-badge{display:inline-block;margin-left:7px;padding:3px 8px;border-radius:7px;background:var(--level-bg);border:1px solid var(--level-border);color:#fff;font-size:10px;font-weight:1000;letter-spacing:.25px;line-height:1.35;vertical-align:middle;box-shadow:0 0 9px color-mix(in srgb,var(--level-border) 35%,transparent);text-shadow:0 1px 2px rgba(0,0,0,.7);white-space:nowrap}
 @media(max-width:420px){.queue-level-badge{font-size:9px;padding:2px 6px;margin-left:5px}}
 </style>
