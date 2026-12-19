@@ -353,6 +353,37 @@ button.secondary{background:linear-gradient(135deg,#142b20,#0a1b12)!important;co
 @media(prefers-reduced-motion:reduce){
  *,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+/* Ajustes de desempenho para celulares: manter o tema e reduzir efeitos caros. */
+html,body{background-attachment:scroll!important}
+body{background-image:linear-gradient(145deg,#020604 0%,#06130e 48%,#020705 100%)!important}
+body:before{display:none!important}
+.hero-head{box-shadow:0 5px 16px rgba(0,0,0,.22)!important}
+.hero-head:after{display:none!important;animation:none!important}
+.brand-mark{filter:none!important;transition:none!important}
+.brand-mark:hover{transform:none!important;filter:none!important}
+.clock{box-shadow:none!important}
+.panel,.card,.countdown-panel,.location-panel{
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  box-shadow:0 5px 16px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.035)!important
+}
+.metric-strip .card,.person,button,input,select{transition:none!important}
+.metric-strip .card:hover,.person:hover,button:hover:not(:disabled){
+  transform:none!important;filter:none!important
+}
+button{box-shadow:none!important}
+button:hover:not(:disabled){box-shadow:none!important}
+.countdown-grid strong,.metric,.hero-head h1,.hero-head h1 span,.hero-slogan,.countdown-headline{
+  text-shadow:none!important
+}
+.location-icon{filter:none!important}
+@media(max-width:760px){
+ .site-shell{padding:12px 10px 28px}
+ .hero-head{padding:14px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
 </style>
 
 </head>
