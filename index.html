@@ -955,7 +955,7 @@ window.supabaseReady.then(async () => {
     };
     const start = parts(registered), current = parts(new Date());
     const monthlyLevel = Math.max(1, Math.min(100, (current.year-start.year)*12 + current.month-start.month + 1));
-    return Math.min(100, monthlyLevel + pointsBonus);
+    return monthlyLevel;
   }
 
   function getApprovedZapLevel(playerName, promotionReductionDays = 0, fallbackCreatedAt = null) {
