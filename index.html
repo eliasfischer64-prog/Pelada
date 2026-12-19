@@ -1059,15 +1059,28 @@ window.supabaseReady.then(async () => {
       const pageSize = 1000;
       const allPlayers = [];
       for (let from = 0; ; from += pageSize) {
-        const {data, error} = await db.from('pelada_queue')
-          .select('id,is_goalkeeper,is_guest,arrived_at,player:pelada_players!pelada_queue_server_player_fkey(name,entry_category,created_at)')
+        // Consulta a fila e os cadastros em duas etapas para não depender
+        // do relacionamento/FK aninhado do PostgREST, que pode falhar no navegador.
+        const {data: queuePage, error: queuePageError} = await db.from('pelada_queue')
+          .select('id,player_id,queue_order,is_goalkeeper,is_guest,arrived_at')
           .eq('server_id', 'servidor-01')
+          .order('queue_order', {ascending:true})
           .order('arrived_at', {ascending:true})
-          .order('id', {ascending:true})
           .range(from, from + pageSize - 1);
-        if (error) throw error;
-        const page = data || [];
-        allPlayers.push(...page);
+        if (queuePageError) throw queuePageError;
+        const page = queuePage || [];
+        const playerIds = [...new Set(page.map(row => row.player_id).filter(Boolean))];
+        let people = [];
+        if (playerIds.length) {
+          const {data: peoplePage, error: peopleError} = await db.from('pelada_players')
+            .select('id,name,entry_category,created_at')
+            .eq('server_id', 'servidor-01')
+            .in('id', playerIds);
+          if (peopleError) throw peopleError;
+          people = peoplePage || [];
+        }
+        const peopleById = new Map(people.map(person => [person.id, person]));
+        allPlayers.push(...page.map(row => ({...row, player:peopleById.get(row.player_id) || null})));
         if (page.length < pageSize) break;
       }
       players = allPlayers;
@@ -1625,9 +1638,9 @@ window.supabaseReady.then(async () => {
   }
   async function fallbackQueue() {
     const queueUrl = new URL(SUPABASE_URL + '/rest/v1/pelada_queue');
-    queueUrl.searchParams.set('select','id,player_id,is_goalkeeper,is_guest,arrived_at');
+    queueUrl.searchParams.set('select','id,player_id,queue_order,is_goalkeeper,is_guest,arrived_at');
     queueUrl.searchParams.set('server_id','eq.servidor-01');
-    queueUrl.searchParams.set('order','arrived_at.asc');
+    queueUrl.searchParams.set('order','queue_order.asc,arrived_at.asc');
     const rows = await requestJson(queueUrl.toString());
     const ids = [...new Set((rows||[]).map(row=>row.player_id).filter(Boolean))];
     let playerById = new Map();
