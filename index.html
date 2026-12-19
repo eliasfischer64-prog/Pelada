@@ -1651,12 +1651,9 @@ window.supabaseReady.then(async () => {
       const category = 'Convidado';
       const isAdmPlayer = category === 'ADM';
       const tag = document.createElement('span'); tag.className='queue-category-tag group-tag'; tag.textContent='CONVIDADO';
-      if (!isAdmPlayer) {
-        const level = category === 'ZAP' ? getApprovedZapLevel(row.player?.name, 0, row.player?.created_at) : getGuestLevel(row.player?.created_at);
-        const badge = document.createElement('span');
-        badge.innerHTML = getLevelBadgeHtml(level);
-        if (badge.firstElementChild) details.append(badge.firstElementChild);
-      }
+      // O modo alternativo fica isolado do escopo do cliente Supabase principal.
+      // Não consulta funções de nível definidas dentro do callback principal:
+      // isso evita ReferenceError e mantém a fila visível quando o SDK/CDN falha.
       const stamp = document.createElement('div'); stamp.className='muted';
       stamp.textContent=(row.arrived_at?new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Fortaleza',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date(row.arrived_at)):'')+' • entrada na lista';
       details.append(name,tag);
