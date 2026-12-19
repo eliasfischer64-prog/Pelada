@@ -249,6 +249,112 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
 @media(max-width:560px){.world-champion-heading{font-size:17px}.world-champion-tab{font-size:13px}}
 </style>
 
+
+<style id="pelada-futuristic-skin">
+/* Pelada Online — camada exclusivamente visual; não altera HTML funcional ou JavaScript. */
+:root{
+  --bg:#030807;--panel:#07130f;--line:rgba(74,255,166,.24);
+  --muted:#a8c9b8;--white:#f3fff8;--green:#35ff9b;--green-glow:rgba(53,255,155,.24);
+}
+html{background:#020604}
+body{
+  background:
+    radial-gradient(ellipse at 50% -15%,rgba(24,160,91,.22),transparent 52%),
+    radial-gradient(circle at 8% 35%,rgba(0,255,153,.07),transparent 28%),
+    linear-gradient(145deg,#020604 0%,#06130e 48%,#020705 100%) fixed!important;
+  color:#f3fff8;
+}
+body:before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.16;
+  background-image:linear-gradient(rgba(91,255,177,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(91,255,177,.07) 1px,transparent 1px);
+  background-size:42px 42px;
+  mask-image:linear-gradient(to bottom,black,transparent 85%);
+}
+.site-shell{position:relative;z-index:1;max-width:1180px;padding:28px 18px 56px}
+.hero-head{
+  position:relative;padding:22px;border:1px solid rgba(67,255,164,.28);border-radius:26px;
+  background:linear-gradient(125deg,rgba(8,30,20,.92),rgba(4,13,10,.88));
+  box-shadow:0 18px 55px rgba(0,0,0,.38),0 0 32px rgba(44,255,145,.08),inset 0 1px rgba(255,255,255,.07);
+  overflow:hidden;
+}
+.hero-head:after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(110deg,transparent 20%,rgba(94,255,177,.055) 48%,transparent 72%);
+  transform:translateX(-100%);animation:peladaScan 9s ease-in-out infinite;
+}
+.brand-mark{border-radius:24px;filter:drop-shadow(0 0 16px rgba(56,255,156,.42));transition:transform .3s,filter .3s}
+.brand-mark:hover{transform:translateY(-3px) rotate(-3deg);filter:drop-shadow(0 0 23px rgba(56,255,156,.7))}
+.brand-kicker{color:#62ffb0!important;letter-spacing:3px}
+.hero-head h1{letter-spacing:2px;text-shadow:0 0 22px rgba(52,255,155,.18)}
+.hero-head h1 span{color:#55ffac;text-shadow:0 0 18px rgba(52,255,155,.42)}
+.hero-slogan{color:#eafff2;text-shadow:0 0 18px rgba(53,255,155,.2)}
+.clock{
+  color:#69ffb4!important;border:1px solid rgba(66,255,165,.27);border-radius:18px;
+  padding:13px 15px;background:rgba(2,14,9,.72);box-shadow:0 0 22px rgba(43,255,148,.08),inset 0 1px rgba(255,255,255,.06)
+}
+.daily-verse{border-top:1px solid rgba(70,255,163,.17);margin-top:10px;padding-top:9px}
+.verse-label{color:#70ffb7}
+.panel,.card,.countdown-panel,.location-panel{
+  border:1px solid rgba(75,255,169,.2)!important;border-radius:20px!important;
+  background:linear-gradient(145deg,rgba(9,27,19,.96),rgba(4,14,10,.96))!important;
+  box-shadow:0 14px 36px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.045);
+  backdrop-filter:blur(14px);
+}
+.panel h2,.panel h3{color:#eafff2;letter-spacing:.55px}
+.location-panel{border-color:rgba(75,255,169,.32)!important}
+.location-icon{filter:drop-shadow(0 0 10px rgba(55,255,155,.55))}
+.location-label{color:#65ffb0}
+.location-link{border:1px solid rgba(67,255,164,.4);border-radius:12px;padding:10px 13px;background:rgba(45,255,145,.09);color:#aaffd0}
+.countdown-panel{border-color:rgba(66,255,160,.32)!important}
+.countdown-headline{color:#75ffb9;text-shadow:0 0 18px rgba(52,255,155,.28)}
+.countdown-grid>div{background:rgba(1,11,7,.8);border:1px solid rgba(69,255,163,.22);box-shadow:inset 0 0 18px rgba(42,255,143,.045)}
+.countdown-grid strong{color:#75ffb9;text-shadow:0 0 14px rgba(53,255,155,.32)}
+.countdown-label,.countdown-foot{color:#b4d9c5}
+.metric-strip .card{transition:transform .25s,border-color .25s,box-shadow .25s}
+.metric-strip .card:hover{transform:translateY(-4px);border-color:rgba(83,255,172,.55)!important;box-shadow:0 0 25px rgba(45,255,145,.12)}
+.metric{color:#83ffc0;background:none;-webkit-text-fill-color:#83ffc0;text-shadow:0 0 18px rgba(52,255,155,.22)}
+input,select{
+  background:rgba(2,13,8,.92)!important;color:#f2fff7!important;
+  border:1px solid rgba(87,255,173,.25)!important;border-radius:13px!important;
+  transition:border-color .2s,box-shadow .2s,transform .2s;
+}
+input:focus,select:focus{outline:none;border-color:#55ffab!important;box-shadow:0 0 0 3px rgba(53,255,155,.13),0 0 20px rgba(53,255,155,.12)!important}
+button{
+  border:1px solid rgba(127,255,190,.45)!important;border-radius:13px!important;
+  background:linear-gradient(135deg,#63ffb0,#17b96d)!important;color:#032012!important;
+  box-shadow:0 7px 22px rgba(29,221,122,.18),inset 0 1px rgba(255,255,255,.3);
+  transition:transform .2s,filter .2s,box-shadow .2s;
+}
+button:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.08);box-shadow:0 10px 28px rgba(29,221,122,.28),0 0 16px rgba(53,255,155,.14)}
+button:active:not(:disabled){transform:translateY(0) scale(.985)}
+button.secondary{background:linear-gradient(135deg,#142b20,#0a1b12)!important;color:#dffff0!important;border-color:rgba(88,255,174,.25)!important}
+.notice{border-radius:14px;box-shadow:0 8px 22px rgba(0,0,0,.2)}
+.person{
+  background:linear-gradient(110deg,rgba(8,29,19,.98),rgba(4,18,11,.98))!important;
+  border:1px solid rgba(76,255,165,.19)!important;border-radius:14px!important;
+  box-shadow:0 7px 18px rgba(0,0,0,.18);transition:transform .2s,border-color .2s,box-shadow .2s;
+}
+.person:hover{transform:translateX(3px);border-color:rgba(84,255,174,.48)!important;box-shadow:0 8px 22px rgba(0,0,0,.25),0 0 16px rgba(53,255,155,.08)}
+.num{background:rgba(44,255,151,.12)!important;color:#9dffca!important;border:1px solid rgba(74,255,163,.18)}
+.name{color:#f2fff7}
+.queue-panel,.goalkeeper-panel,.remove-queue-panel{border-color:rgba(73,255,164,.25)!important}
+.player-panel{border-color:rgba(73,255,164,.38)!important;box-shadow:0 0 25px rgba(40,255,145,.08),inset 0 0 20px rgba(40,255,145,.035)!important}
+.foot{color:#91bba5}
+#site-maintenance-overlay{z-index:9999}
+@keyframes peladaScan{0%,65%{transform:translateX(-100%)}90%,100%{transform:translateX(100%)}}
+@media(max-width:760px){
+ .site-shell{padding:14px 12px 38px}
+ .hero-head{padding:17px;border-radius:20px}
+ .hero-slogan{font-size:20px}
+ .clock{padding:10px}
+ .panel,.card,.countdown-panel,.location-panel{border-radius:16px!important}
+ .person:hover{transform:none}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+
 </head>
 <body>
 <div id="site-maintenance-overlay" hidden role="alert" aria-live="assertive">
