@@ -364,8 +364,8 @@ Deno.serve(async (req) => {
     // ZAP só entra na fila depois da aprovação registrada pelo ADM.
 
     if (action === "public-entry") {
-      const nameParts = name.split(/\\s+/).filter(Boolean);
-      const hasFirstAndLast = nameParts.length >= 2 && /\\p{L}/u.test(nameParts[0]) && /\\p{L}/u.test(nameParts[nameParts.length - 1]);
+      const nameParts = name.split(/\s+/).filter(Boolean);
+      const hasFirstAndLast = nameParts.length >= 2 && /\p{L}/u.test(nameParts[0]) && /\p{L}/u.test(nameParts[nameParts.length - 1]);
       if (name.length < 2 || name.length > 60 || !hasFirstAndLast)
         return reply({ error: "Digite nome e sobrenome válidos." }, 400);
       const nameKey = norm(name);
