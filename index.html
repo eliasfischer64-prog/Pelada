@@ -668,6 +668,13 @@ window.supabaseReady.then(async () => {
       .replace(/(^|[\s'-])(\p{L})/gu, (_, separator, letter) => separator + letter.toLocaleUpperCase('pt-BR'));
   }
 
+  // Memoriza o nome ZAP somente neste navegador/aparelho, após entrada confirmada.
+  const zapDeviceNameKey = 'pelada_zap_device_name_v1';
+  try {
+    const savedZapDeviceName = localStorage.getItem(zapDeviceNameKey) || '';
+    if (savedZapDeviceName && $('playerName') && !$('playerName').value) $('playerName').value = savedZapDeviceName;
+  } catch (storageError) { console.warn('Não foi possível recuperar o nome salvo neste aparelho:', storageError); }
+
   // Mostra a bola animada somente enquanto o nome é digitado no formulário de jogadores.
   $('playerName').addEventListener('input', () => {
     const playerInput = $('playerName');
@@ -1516,7 +1523,10 @@ window.supabaseReady.then(async () => {
       }
       result.className = 'adm-result success';
       result.textContent = '✓ ' + enteredName + (typedAdm ? ' identificado como ADM e adicionado à fila.' : ' entrou na fila.');
-      $('playerName').value = '';
+      if (!typedAdm && selectedCategory === 'ZAP') {
+        try { localStorage.setItem(zapDeviceNameKey, enteredName); } catch (storageError) { console.warn('Nome entrou na fila, mas não pôde ser salvo neste aparelho:', storageError); }
+      }
+      $('playerName').value = (!typedAdm && selectedCategory === 'ZAP') ? enteredName : '';
       $('entryCategory').value = 'ZAP';
       updateEntryCategoryEffect();
       $('role').value = 'false';
@@ -1847,7 +1857,8 @@ window.supabaseReady.then(async () => {
         });
       }
       if($('entryResult')) $('entryResult').textContent='✓ ' + name + (typedAdm ? ' identificado como ADM e adicionado à fila.' : ' entrou na fila.');
-      if($('playerName')) $('playerName').value='';
+      if (!typedAdm) { try { localStorage.setItem('pelada_zap_device_name_v1', name); } catch (storageError) { console.warn('Não foi possível salvar o nome neste aparelho:', storageError); } }
+      if($('playerName')) $('playerName').value=typedAdm ? '' : name;
       await fallbackQueue(); await fallbackStatus();
     } catch(joinError) {
       if($('entryResult')) $('entryResult').textContent=joinError.message||'Não foi possível entrar na fila.';
