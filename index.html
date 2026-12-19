@@ -1120,8 +1120,75 @@ window.supabaseReady.then(async () => {
         console.warn('Painel de remoção indisponível; mantendo a fila visível:', ownedError);
       }
     } catch (error) {
-      console.error('Erro ao carregar fila Supabase:', error);
-      $('queue').innerHTML = '<div class="empty">Não foi possível atualizar a fila. Os dados existentes foram preservados; tente Atualizar lista.</div>';
+      console.error('Erro na consulta principal da fila; tentando leitura separada:', error);
+      // Recuperação: evita depender do relacionamento aninhado do PostgREST.
+      try {
+        const {data: queueRows, error: queueError} = await db.from('pelada_queue')
+          .select('id,player_id,is_goalkeeper,is_guest,arrived_at')
+          .eq('server_id','servidor-01')
+          .order('arrived_at',{ascending:true})
+          .order('id',{ascending:true});
+        if (queueError) throw queueError;
+        const ids = [...new Set((queueRows || []).map(row => row.player_id).filter(Boolean))];
+        let people = [];
+        if (ids.length) {
+          const {data, error: peopleError} = await db.from('pelada_players')
+            .select('id,name,entry_category,created_at')
+            .eq('server_id','servidor-01')
+            .in('id',ids);
+          if (peopleError) throw peopleError;
+          people = data || [];
+        }
+        const byId = new Map(people.map(person => [person.id,person]));
+        const recovered = (queueRows || []).map(row => ({...row,player:byId.get(row.player_id) || null}));
+        const line = recovered.filter(row => !row.is_goalkeeper);
+        const keepers = recovered.filter(row => row.is_goalkeeper);
+        const renderRecovered = (row,index,isKeeper) => {
+          const person = document.createElement('div');
+          person.className = 'person';
+          const left = document.createElement('div');
+          left.className = 'left';
+          const number = document.createElement('div');
+          number.className = 'num';
+          number.textContent = String(index + 1);
+          const details = document.createElement('div');
+          const name = document.createElement('span');
+          name.className = 'name guest-name';
+          name.textContent = row.player?.name || 'Participante';
+          const tag = document.createElement('span');
+          tag.className = 'queue-category-tag guest-tag';
+          tag.textContent = 'CONVIDADO';
+          details.append(name,tag);
+          if (isKeeper) {
+            const glove = document.createElement('span');
+            glove.className = 'tag';
+            glove.textContent = '🧤 GOLEIRO';
+            details.append(glove);
+          }
+          const stamp = document.createElement('div');
+          stamp.className = 'muted';
+          stamp.textContent = row.arrived_at
+            ? new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Fortaleza',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date(row.arrived_at)) + ' • entrada na lista'
+            : 'Entrada na lista';
+          details.append(stamp);
+          left.append(number,details);
+          person.append(left);
+          return person;
+        };
+        $('queue').replaceChildren();
+        $('goalkeeperQueue').replaceChildren();
+        if (line.length) line.forEach((row,index) => $('queue').append(renderRecovered(row,index,false)));
+        else $('queue').innerHTML = '<div class="empty">Nenhum jogador de linha na fila.</div>';
+        if (keepers.length) keepers.forEach((row,index) => $('goalkeeperQueue').append(renderRecovered(row,index,true)));
+        else $('goalkeeperQueue').innerHTML = '<div class="empty">Nenhum goleiro na fila.</div>';
+        if ($('count')) $('count').textContent = String(recovered.length);
+        if ($('keepers')) $('keepers').textContent = String(keepers.length);
+        players = recovered;
+        console.info('Fila recuperada pela consulta separada:', recovered.length);
+      } catch (recoveryError) {
+        console.error('Falha também na recuperação da fila:', recoveryError);
+        $('queue').innerHTML = '<div class="empty">Não foi possível consultar a fila agora. Os nomes continuam preservados no banco.</div>';
+      }
     }
   }
 
