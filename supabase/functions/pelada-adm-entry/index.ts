@@ -100,8 +100,8 @@ async function verifyPin(pin: string, stored: string) {
 }
 
 async function addApprovedName(name: string, goalkeeper: boolean, db: any, category: "ADM" | "ZAP" | "Convidado" = "ZAP", ownerTokenHash: string | null = null, actorName: string | null = null, actorCategory: string | null = null) {
-  if (blockedQueueNameKeys.has(nameKey.split(" ")[0])) throw new Error("BLOCKED_QUEUE_NAME");
   const nameKey = norm(name);
+  if (blockedQueueNameKeys.has(nameKey.split(" ")[0])) throw new Error("BLOCKED_QUEUE_NAME");
   let { data: existing, error: findError } = await db.from("pelada_players")
     .select("id,name,entry_category").eq("normalized_name", nameKey).maybeSingle();
   if (findError) throw findError;
@@ -817,8 +817,8 @@ Deno.serve(async (req) => {
     return reply({ error: "Ação não reconhecida." }, 400);
   } catch (error) {
     console.error("pelada-adm-entry error:", error);
-    if (msg === "BLOCKED_QUEUE_NAME") return reply({ error: "Este nome está bloqueado para entrada na fila." }, 403);
     const msg = String((error as Error)?.message || "");
+    if (msg === "BLOCKED_QUEUE_NAME") return reply({ error: "Este nome está bloqueado para entrada na fila." }, 403);
     if (msg.startsWith("ENTRY_CATEGORY_MISMATCH:")) {
       const category = msg.split(":")[1];
       return reply({ error: "ENTRADA NÃO AUTORIZADA! Este nome já está cadastrado. Sua entrada específica é: " + category + ". Selecione a entrada correta para continuar.", entry_category: category }, 409);
