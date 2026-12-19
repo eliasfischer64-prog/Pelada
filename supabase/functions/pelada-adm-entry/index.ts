@@ -388,44 +388,24 @@ Deno.serve(async (req) => {
       return reply({ ok:true, name, status:"entered", entry_category:"ZAP" });
     }
 
-    // Remoção por categoria: ADM pode retirar qualquer pessoa; ZAP pode retirar ZAP e Convidados.
+    // Retirada pública: qualquer visitante pode remover qualquer nome da fila.
+    // A ação registra a retirada como pública, sem conceder identidade ou privilégios ADM.
     if (action === "public-remove-any-entry") {
       const queueId = String(body.queue_id || "");
-      if (!/^[0-9a-f-]{36}$/i.test(queueId)) return reply({ error: "Selecione uma pessoa válida da fila." }, 400);
-      const actorName = String(body.actor_name || "").trim().slice(0, 60);
-      const ownerToken = String(body.owner_token || "");
-      if (actorName.length < 2 || !validOwnerToken(ownerToken))
-        return reply({ error: "Registre seu nome neste aparelho antes de retirar alguém." }, 401);
-      const { data: actorRegistration, error: actorRegistrationError } = await db.from("pelada_name_access")
-        .select("status,entry_category,owner_token_hash,display_name").eq("normalized_name", norm(actorName)).maybeSingle();
-      if (actorRegistrationError) throw actorRegistrationError;
-      if (!actorRegistration || actorRegistration.status !== "approved" ||
-          !["ADM", "ZAP", "Grupo"].includes(String(actorRegistration.entry_category || "")) ||
-          !actorRegistration.owner_token_hash ||
-          actorRegistration.owner_token_hash !== await hashOwnerToken(ownerToken))
-        return reply({ error: "Acesso negado. Somente ZAP ou ADM registrado neste aparelho pode retirar nomes." }, 403);
-      const actorCategory = actorRegistration.entry_category === "ADM" ? "ADM" : "ZAP";
-      if (actorCategory === "ADM") {
-        const { data: activeAdmin, error: activeAdminError } = await db.from("pelada_adm_credentials")
-          .select("name_key").eq("name_key", norm(actorName)).eq("active", true).maybeSingle();
-        if (activeAdminError) throw activeAdminError;
-        if (!activeAdmin) return reply({ error: "Este ADM não está mais ativo." }, 403);
-      }
+      if (!/^[0-9a-f-]{36}$/i.test(queueId))
+        return reply({ error: "Selecione uma pessoa válida da fila." }, 400);
       const { data: queued, error: queueError } = await db.from("pelada_queue")
-        .select("id,player:pelada_players(name,entry_category)").eq("id", queueId).maybeSingle();
+        .select("id,player:pelada_players(name)").eq("id", queueId).maybeSingle();
       if (queueError) throw queueError;
       if (!queued) return reply({ error: "Esta pessoa não está mais na fila." }, 404);
       const playerName = queued.player?.name || "Participante";
-      const targetCategory = canonicalCategory(queued.player?.entry_category);
-      if (actorCategory === "ZAP" && !["ZAP", "Convidado"].includes(targetCategory))
-        return reply({ error: "ZAP só pode retirar participantes ZAP ou Convidados. ADM só pode ser retirado por ADM." }, 403);
       const { error: deleteError } = await db.from("pelada_queue").delete().eq("id", queueId);
       if (deleteError) throw deleteError;
       const { error: logError } = await db.from("pelada_removal_logs").insert({
-        admin_name: actorRegistration.display_name, player_name: playerName, actor_category: actorCategory, server_id: serverId
+        admin_name: "Público", player_name: playerName, actor_category: "Público", server_id: serverId
       });
       if (logError) throw logError;
-      return reply({ ok: true, removed: true, actor: actorRegistration.display_name, name: playerName, actor_category: actorCategory });
+      return reply({ ok: true, removed: true, actor: "Público", name: playerName, actor_category: "Público" });
     }
 
     // A pessoa só consulta e retira nomes vinculados ao token privado do próprio aparelho.
