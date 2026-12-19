@@ -1399,7 +1399,7 @@ window.supabaseReady.then(async () => {
       });
       const payload = await response.json().catch(()=>({}));
       if (!response.ok) throw new Error(payload.error || 'Não foi possível adicionar o nome à fila.');
-      window.PELADA_REGISTRATION_APPROVED = payload.status === 'approved';
+      window.PELADA_REGISTRATION_APPROVED = payload.status === 'approved' || payload.status === 'entered';
       if (payload.status === 'pending') {
         status.textContent = '⏳ Cadastro ZAP enviado. Aguarde a aprovação de um ADM para liberar seu acesso.';
         const welcome = document.getElementById('welcomeMessage');
@@ -1413,7 +1413,7 @@ window.supabaseReady.then(async () => {
         window.dispatchEvent(new CustomEvent('pelada:visitor-registration-pending'));
         return;
       }
-      if (payload.status !== 'approved') throw new Error('O cadastro ainda não foi aprovado.');
+      if (payload.status !== 'approved' && payload.status !== 'entered') throw new Error('O cadastro ainda não foi aprovado.');
       localStorage.setItem('pelada_online_visitor_category_v1', category);
       if (typeof window.PELADA_RENDER_WELCOME === 'function') window.PELADA_RENDER_WELCOME(name, category);
       status.textContent = category === 'ADM'
