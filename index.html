@@ -1208,7 +1208,8 @@ window.supabaseReady.then(async () => {
         if (page.length < pageSize) break;
       }
       players = allPlayers;
-      try { await refreshPublicChampionCrowns(); } catch (crownError) { console.warn('Coroas dos campeões indisponíveis:', crownError); }
+      // Coroas são um recurso visual auxiliar: nunca podem bloquear a exibição dos nomes da fila.
+      try { await refreshPublicChampionCrowns(); } catch (crownError) { console.warn('Coroas dos campeões indisponíveis; mantendo os nomes visíveis:', crownError); }
       // A consulta auxiliar dos níveis nunca pode impedir a exibição da fila principal.
       try { await refreshApprovedZapLevels(); } catch (levelError) { console.warn('Níveis temporariamente indisponíveis; mantendo os nomes visíveis:', levelError); }
       players.forEach(item => {
