@@ -1092,7 +1092,7 @@ window.supabaseReady.then(async () => {
           <div class="left">
             <div class="num ${adminPlayer ? 'adm-position-num' : ''}">${index + 1}</div>
             <div>
-              <span class="name ${nameClass}${championNameClass}"${finalNameStyle}>${escapeHtml(displayPlayerName(player.player?.name))}</span>
+              <span class="name ${nameClass}"${nameStyle}>${escapeHtml(displayPlayerName(player.player?.name))}</span>
               ${!adminPlayer ? getLevelBadgeHtml(zapLevel) : ''}
               
               <span class="queue-category-tag guest-tag">CONVIDADO</span>
