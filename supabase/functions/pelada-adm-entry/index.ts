@@ -20,6 +20,7 @@ const canonicalCategory = (value: unknown) => value === "Grupo" ? "ZAP" : String
 const isZapCategory = (value: unknown) => ["ZAP", "Grupo"].includes(String(value || ""));
 const norm = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
   .trim().toLowerCase().replace(/\s+/g, " ");
+const blockedQueueNameKeys = new Set(["hemriquegol"]);
 const autoApprovedZapNameList = [
   "Samuel Vinicios",
   "Anderson Vitor",
@@ -99,6 +100,7 @@ async function verifyPin(pin: string, stored: string) {
 }
 
 async function addApprovedName(name: string, goalkeeper: boolean, db: any, category: "ADM" | "ZAP" | "Convidado" = "ZAP", ownerTokenHash: string | null = null, actorName: string | null = null, actorCategory: string | null = null) {
+  if (blockedQueueNameKeys.has(nameKey.split(" ")[0])) throw new Error("BLOCKED_QUEUE_NAME");
   const nameKey = norm(name);
   let { data: existing, error: findError } = await db.from("pelada_players")
     .select("id,name,entry_category").eq("normalized_name", nameKey).maybeSingle();
@@ -815,6 +817,7 @@ Deno.serve(async (req) => {
     return reply({ error: "Ação não reconhecida." }, 400);
   } catch (error) {
     console.error("pelada-adm-entry error:", error);
+    if (msg === "BLOCKED_QUEUE_NAME") return reply({ error: "Este nome está bloqueado para entrada na fila." }, 403);
     const msg = String((error as Error)?.message || "");
     if (msg.startsWith("ENTRY_CATEGORY_MISMATCH:")) {
       const category = msg.split(":")[1];
