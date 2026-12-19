@@ -328,16 +328,8 @@ Deno.serve(async (req) => {
         return reply({ error: "Este nome já está registrado em outra categoria." }, 409);
       const storedName = reserved?.display_name || prior?.display_name || name;
 
-      // ZAP novo, recusado ou revogado precisa de nova decisão de ADM.
-      if (requestedCategory === "ZAP" && prior?.status !== "approved" && (!autoApprovedZapNames.has(nameKey) || !!prior)) {
-        const { error: pendingError } = await db.from("pelada_name_access").upsert({
-          normalized_name:nameKey, display_name:storedName, status:"pending",
-          is_goalkeeper:false, requested_at:new Date().toISOString(),
-          decided_at:null, decided_by:null, entry_category:"ZAP", owner_token_hash:ownerTokenHash
-        }, { onConflict:"server_id,normalized_name" });
-        if (pendingError) throw pendingError;
-        return reply({ ok:true, name:storedName, entry_category:"ZAP", status:"pending", automatic:false });
-      }
+      // Aprovação automática: todo cadastro ZAP válido é aprovado imediatamente.
+      // ADM continua restrito aos nomes oficiais; convidados entram pela entrada própria.
       if (requestedCategory === "ZAP" && prior?.status === "approved" && isZapCategory(prior.entry_category))
         return reply({ ok:true, name:storedName, entry_category:"ZAP", status:"approved", automatic:false });
 
