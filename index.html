@@ -676,7 +676,7 @@ window.supabaseReady.then(async () => {
     if (savedZapDeviceName && $('playerName') && !$('playerName').value) $('playerName').value = savedZapDeviceName;
   } catch (storageError) { console.warn('Não foi possível recuperar o nome salvo neste aparelho:', storageError); }
 
-  // Mostra a bola animada somente enquanto o nome é digitado no formulário de jogadores.
+  // Identificação única de participante convidado.
   $('playerName').addEventListener('input', () => {
     const playerInput = $('playerName');
     const formattedPlayerName = capitalizeNameWords(playerInput.value);
@@ -966,7 +966,7 @@ window.supabaseReady.then(async () => {
       const events = [];
       (registrations.records || []).forEach(record => {
         const requestedAt = record.requested_at ? new Date(record.requested_at).getTime() : 0;
-        const category = record.entry_category === 'ADM' ? 'ADM' : 'ZAP';
+        const category = 'CONVIDADO';
         events.push({time:(record.decided_at ? new Date(record.decided_at).getTime() : requestedAt),
           html:'<strong>Nome Registrado:</strong> ' + escapeHtml(record.display_name) + ' (' + category + ')',
           stamp:record.decided_at || record.requested_at});
@@ -974,7 +974,7 @@ window.supabaseReady.then(async () => {
       (registrations.movements || []).forEach(movement => {
         const time = movement.occurred_at ? new Date(movement.occurred_at).getTime() : 0;
         const category = movement.entry_category === 'Convidado' ? 'CONVIDADO' : movement.entry_category === 'ADM' ? 'ADM' : 'ZAP';
-        const actorCategory = movement.actor_category === 'ADM' ? 'ADM' : movement.actor_category === 'ZAP' || movement.actor_category === 'ZAP' ? 'ZAP' : '';
+        const actorCategory = movement.actor_category === 'Convidado' ? 'CONVIDADO' : '';
         let description;
         if (movement.event_type === 'entry_denied') {
           description = '<strong>Entrada Recusada:</strong> ' + escapeHtml(movement.person_name || 'Participante');
@@ -991,7 +991,7 @@ window.supabaseReady.then(async () => {
       });
       (removals.logs || []).forEach(log => {
         const time = log.removed_at ? new Date(log.removed_at).getTime() : 0;
-        const actorCategory = log.actor_category === 'ADM' ? 'ADM' : log.actor_category === 'ZAP' || log.actor_category === 'ZAP' ? 'ZAP' : 'ADM';
+        const actorCategory = 'PÚBLICO';
         events.push({time,html:'<strong>' + escapeHtml(log.admin_name || 'Responsável') + ' retirou ' + escapeHtml(log.player_name || 'Participante') + ' da fila</strong> (' + actorCategory + ')',stamp:log.removed_at});
       });
       events.sort((a,b)=>b.time-a.time);
@@ -1219,12 +1219,12 @@ window.supabaseReady.then(async () => {
       const linePlayers = players.filter(player => !player.is_goalkeeper);
       const goalkeeperPlayers = players.filter(player => player.is_goalkeeper);
       const renderPlayer = (player, index, showKeeperTag = false) => {
-        const category = player.player?.entry_category || (player.is_guest ? 'Convidado' : 'ZAP');
+        const category = 'Convidado';
         const adminPlayer = false;
-        const promotionReductionDays = !adminPlayer && category === 'ZAP' ? Math.max(0, 5 - index) : 0;
-        const zapLevel = adminPlayer ? null : (category === 'ZAP' ? getApprovedZapLevel(player.player?.name, promotionReductionDays, player.player?.created_at) : getGuestLevel(player.player?.created_at));
-        const nameClass = adminPlayer ? 'adm-name' : 'zap-name';
-        const nameStyle = !adminPlayer && category === 'ZAP' ? ' style="' + getLevelNameStyle(zapLevel) + '"' : '';
+        const promotionReductionDays = 0;
+        const zapLevel = getGuestLevel(player.player?.created_at);
+        const nameClass = 'guest-name';
+        const nameStyle = ' style="' + getLevelNameStyle(zapLevel) + '"';
         const championAwards = championCrownByName.get(normalizePersonName(player.player?.name)) || [];
         const championAward = championAwards[0];
         const championNameClass = championAward ? ' champion-name-glow' : '';
@@ -1360,7 +1360,7 @@ window.supabaseReady.then(async () => {
         method:'POST',
         headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`},
         body:JSON.stringify(category === 'ZAP'
-          ? {action:'public-entry',server_id:'servidor-01',name,is_goalkeeper:false,entry_category:'ZAP'}
+          ? {action:'public-entry',server_id:'servidor-01',name,is_goalkeeper:false,entry_category:'Convidado'}
           : {action:'request-name-registration',server_id:'servidor-01',name,entry_category:category,owner_token:token})
       });
       const payload = await response.json().catch(()=>({}));
@@ -1728,7 +1728,7 @@ window.supabaseReady.then(async () => {
       const number = document.createElement('div'); number.className='num'; number.textContent=String(index+1);
       const details = document.createElement('div');
       const name = document.createElement('span'); name.className='name'; name.textContent=row.player?.name||'Participante';
-      const category = row.player?.entry_category || (row.is_guest ? 'Convidado' : 'ZAP');
+      const category = 'Convidado';
       const isAdmPlayer = category === 'ADM';
       const tag = document.createElement('span'); tag.className='queue-category-tag group-tag'; tag.textContent='CONVIDADO';
       if (!isAdmPlayer) {
