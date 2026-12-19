@@ -373,7 +373,7 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
   const feedback = document.getElementById('visitorNameFeedback');
   const retryButton = document.getElementById('retryZapRegistration');
   if (!input || !button || !welcome || !feedback) return;
-  const adminNames = ['Marcos Vinicius','Lins Fischer','Carlos Daniel','Anderson Silva','Artur Vitor','Elieser Henrique','João Tenório'];
+  const adminNames = []; // Todos os participantes agora têm os mesmos direitos.
   const capitalizeNameWords = value => String(value || '').trim().replace(/\s+/g, ' ').toLocaleLowerCase('pt-BR')
     .replace(/(^|[\s'-])(\p{L})/gu, (_, separator, letter) => separator + letter.toLocaleUpperCase('pt-BR'));
   const normalizeName = value => String(value || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
@@ -696,15 +696,7 @@ window.supabaseReady.then(async () => {
     }[char]));
   }
 
-  const ADM_CANONICAL_NAMES = new Map([
-    'Marcos Vinicius',
-    'Lins Fischer',
-    'Carlos Daniel',
-    'Anderson Silva',
-    'Artur Vitor',
-    'Elieser Henrique',
-    'João Tenório'
-  ].map(name => [normalizePersonName(name), name]));
+  const ADM_CANONICAL_NAMES = new Map(); // Não existem mais privilégios ou identificação ADM.
 
   // Autocomplete: sugere nomes cadastrados após as três primeiras letras.
   const playerNameCatalog = new Map();
@@ -1842,7 +1834,7 @@ window.supabaseReady.then(async () => {
     if(!fallbackIsOpen){if($('entryResult')) $('entryResult').textContent='A lista está fechada no momento.';return;}
     const button=$('joinBtn'); if(button) button.disabled=true;
     try {
-      const typedAdm = ['Marcos Vinicius','Lins Fischer','Carlos Daniel','Anderson Silva','Artur Vitor','Elieser Henrique','João Tenório'].some(admin => admin.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/\\s+/g,' ') === name.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/\\s+/g,' '));
+      const typedAdm = false;
       if (typedAdm) {
         const token = window.PELADA_OWNER_TOKEN || '';
         if (!/^[a-f0-9-]{32,64}$/i.test(token)) throw new Error('ADM identificado. Registre e aprove sua identidade ADM neste aparelho.');
