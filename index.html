@@ -386,6 +386,18 @@ button:hover:not(:disabled){box-shadow:none!important}
 }
 </style>
 
+<style>
+.teams-panel{border:1px solid rgba(64,190,255,.42);background:linear-gradient(145deg,rgba(5,23,43,.96),rgba(8,15,30,.96))}
+.teams-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.teams-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.team-card{padding:14px;border:1px solid rgba(65,178,255,.38);border-radius:14px;background:linear-gradient(145deg,rgba(13,43,70,.92),rgba(8,23,40,.96));box-shadow:inset 0 1px rgba(255,255,255,.05)}
+.team-card h3{margin:0 0 10px;color:#75d2ff;font-size:16px}
+.team-card ol{margin:0;padding-left:23px;line-height:1.9}
+.team-card li{overflow-wrap:anywhere}
+.team-card .team-count{font-size:11px;color:#b6cce0;margin-top:8px}
+.teams-status{min-height:20px;margin:8px 0;color:#b9d4e9;font-size:13px}
+@media(max-width:520px){.teams-actions button{width:100%}.teams-grid{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
 <div id="site-maintenance-overlay" hidden role="alert" aria-live="assertive">
@@ -451,6 +463,16 @@ button:hover:not(:disabled){box-shadow:none!important}
  <div class="card"><div class="muted">🧤 Goleiros</div><div class="metric" id="keepers">0</div></div>
 </section>
 <section class="panel queue-panel"><h2>📋 LISTA DE CONFIRMAÇÃO PELADA</h2><div id="sundayDates" class="muted" aria-live="polite" style="margin:-5px 0 14px;line-height:1.8;color:#ffd34a;font-weight:750">Carregando domingos do ano...</div><div class="actions" style="margin-bottom:14px"><button class="secondary" id="copyNamesBtn" type="button">COPIAR NOMES</button><span id="copyNamesResult" class="muted" role="status" aria-live="polite"></span><button class="secondary" id="refreshBtn">Atualizar lista</button></div><div id="queue" class="list"><div class="empty">Carregando jogadores...</div></div></section>
+<section class="panel teams-panel" aria-labelledby="teamsTitle">
+  <h2 id="teamsTitle">⚽ FORMAR TIMES</h2>
+  <div class="muted" style="margin:-5px 0 13px">Sorteio aleatório usando os participantes que estão na fila. Cada equipe terá até 4 jogadores, contando os goleiros.</div>
+  <div class="teams-actions">
+    <button id="drawTeamsBtn" type="button">🎲 SORTEAR TIMES</button>
+    <button id="copyTeamsBtn" class="secondary" type="button" disabled>📋 COPIAR TIMES</button>
+  </div>
+  <div id="teamsStatus" class="teams-status" role="status" aria-live="polite">Aguardando o sorteio.</div>
+  <div id="teamsResult" class="teams-grid"></div>
+</section>
 <section class="panel goalkeeper-panel"><h2>🧤 LISTA DE GOLEIROS</h2><div id="goalkeeperQueue" class="list"><div class="empty">Carregando goleiros...</div></div></section>
 <section class="panel remove-queue-panel"><h2>🔴 RETIRAR DA FILA</h2><div class="muted" id="removeQueuePermission" style="margin-bottom:10px">Carregando suas permissões de retirada...</div><select id="removeQueueSelect" aria-label="Selecione o nome para retirar da fila"><option value="">Carregando nomes...</option></select><button id="removeQueueBtn" type="button" disabled style="margin-top:10px">✖ RETIRAR NOME DA FILA</button><div id="removeQueueResult" class="adm-result" aria-live="polite"></div>
 <button id="zapAdminReopen" class="secondary" type="button" hidden style="width:100%;margin-top:12px">🛡️ ABRIR APROVAÇÃO E GESTÃO</button>
@@ -1221,6 +1243,7 @@ window.supabaseReady.then(async () => {
         if (page.length < pageSize) break;
       }
       players = allPlayers;
+      window.PELADA_TEAM_QUEUE = players;
       // A consulta auxiliar dos níveis nunca pode impedir a exibição da fila principal.
       try { await refreshApprovedZapLevels(); } catch (levelError) { console.warn('Níveis temporariamente indisponíveis; mantendo os nomes visíveis:', levelError); }
       players.forEach(item => {
@@ -1337,6 +1360,7 @@ window.supabaseReady.then(async () => {
         if ($('count')) $('count').textContent = String(recovered.length);
         if ($('keepers')) $('keepers').textContent = String(keepers.length);
         players = recovered;
+        window.PELADA_TEAM_QUEUE = players;
         console.info('Fila recuperada pela consulta separada:', recovered.length);
       } catch (recoveryError) {
         console.error('Falha também na recuperação da fila:', recoveryError);
@@ -1820,6 +1844,7 @@ window.supabaseReady.then(async () => {
     if($('keepers')) $('keepers').textContent=String(keepers.length);
     if($('statusNotice')) $('statusNotice').textContent='🟢 Fila carregada diretamente do banco de dados.';
     window.__PELADA_FALLBACK_QUEUE = enriched;
+    window.PELADA_TEAM_QUEUE = enriched;
     if($('removeQueueSelect')) {
       $('removeQueueSelect').innerHTML='<option value="">Lista carregada — gestão indisponível neste modo</option>';
     }
@@ -1876,6 +1901,102 @@ window.supabaseReady.then(async () => {
 </script>
 
 
+<script>
+(() => {
+  const byId = id => document.getElementById(id);
+  let currentTeams = [];
+  const getCurrentQueue = () => {
+    const source = Array.isArray(window.PELADA_TEAM_QUEUE) ? window.PELADA_TEAM_QUEUE :
+      (Array.isArray(window.__PELADA_FALLBACK_QUEUE) ? window.__PELADA_FALLBACK_QUEUE : []);
+    const seen = new Set();
+    return source.map(item => ({
+      id: item.player_id || item.id || item.player?.id || item.name,
+      name: String(item.player?.name || item.name || '').trim(),
+      goalkeeper: item.is_goalkeeper === true
+    })).filter(item => {
+      if (!item.name) return false;
+      const key = String(item.id || item.name.toLocaleLowerCase('pt-BR'));
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  };
+  function shuffle(list) {
+    const result = list.slice();
+    for (let i = result.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [result[i], result[j]] = [result[j], result[i]];
+    }
+    return result;
+  }
+  function drawTeams() {
+    const queue = getCurrentQueue();
+    const result = byId('teamsResult');
+    const status = byId('teamsStatus');
+    const copy = byId('copyTeamsBtn');
+    result.replaceChildren();
+    currentTeams = [];
+    if (!queue.length) {
+      status.textContent = 'A fila está vazia ou ainda está carregando. Atualize a lista e tente novamente.';
+      copy.disabled = true;
+      return;
+    }
+    const shuffled = shuffle(queue);
+    for (let i = 0; i < shuffled.length; i += 4) currentTeams.push(shuffled.slice(i, i + 4));
+    currentTeams.forEach((team, index) => {
+      const card = document.createElement('article');
+      card.className = 'team-card';
+      const heading = document.createElement('h3');
+      heading.textContent = '⚽ TIME ' + (index + 1);
+      const list = document.createElement('ol');
+      team.forEach(player => {
+        const li = document.createElement('li');
+        li.textContent = player.name + (player.goalkeeper ? ' 🧤' : '');
+        list.append(li);
+      });
+      const count = document.createElement('div');
+      count.className = 'team-count';
+      count.textContent = team.length + (team.length === 1 ? ' jogador' : ' jogadores');
+      card.append(heading, list, count);
+      result.append(card);
+    });
+    const remainder = queue.length % 4;
+    status.textContent = queue.length + ' participantes distribuídos em ' + currentTeams.length +
+      (currentTeams.length === 1 ? ' equipe.' : ' equipes.') +
+      (remainder ? ' A última equipe ficou com ' + remainder + ' jogador(es).' : ' Todas as equipes têm 4 jogadores.');
+    copy.disabled = false;
+  }
+  async function copyTeams() {
+    if (!currentTeams.length) return;
+    const text = currentTeams.map((team, index) =>
+      'TIME ' + (index + 1) + '\n' + team.map((player, i) =>
+        (i + 1) + '. ' + player.name + (player.goalkeeper ? ' (GOLEIRO)' : '')
+      ).join('\n')
+    ).join('\n\n');
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const field = document.createElement('textarea');
+        field.value = text;
+        field.setAttribute('readonly', '');
+        field.style.position = 'fixed';
+        field.style.opacity = '0';
+        document.body.append(field);
+        field.select();
+        const ok = document.execCommand('copy');
+        field.remove();
+        if (!ok) throw new Error('Cópia não permitida pelo navegador.');
+      }
+      byId('teamsStatus').textContent = '✓ Times copiados!';
+    } catch (error) {
+      byId('teamsStatus').textContent = error.message || 'Não foi possível copiar os times.';
+    }
+  }
+  byId('drawTeamsBtn')?.addEventListener('click', drawTeams);
+  byId('copyTeamsBtn')?.addEventListener('click', copyTeams);
+})();
+</script>
 </body></html>
 <style>
 /* Texto da opção ADM em preto, mantendo o efeito dourado do painel. */
