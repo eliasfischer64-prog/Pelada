@@ -793,8 +793,8 @@ window.supabaseReady.then(async () => {
   window.PELADA_MAINTENANCE_ADMIN_BYPASS = false;
   function applyMaintenanceVisibility() {
     if (!maintenanceOverlay) return;
-    const maintenanceActive = window.PELADA_SITE_ACTIVE !== false;
-    maintenanceOverlay.hidden = maintenanceActive || window.PELADA_QUEUE_IS_OPEN === true || window.PELADA_MAINTENANCE_ADMIN_BYPASS === true;
+    const siteOperational = window.PELADA_SITE_ACTIVE === true;
+    maintenanceOverlay.hidden = siteOperational || window.PELADA_QUEUE_IS_OPEN === true || window.PELADA_MAINTENANCE_ADMIN_BYPASS === true;
   }
   async function refreshPublicSiteAvailability() {
     const controller = new AbortController();
