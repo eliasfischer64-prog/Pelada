@@ -574,7 +574,7 @@ button:not(.remove){background:linear-gradient(135deg,#267b49,#b58a2d)!important
   <div id="zapAdminResult" class="adm-result" aria-live="polite"></div>
   <div id="zapPendingList" class="zap-admin-list"></div>
 </div><div class="removal-history"><h3>📋 MOVIMENTAÇÃO DA FILA</h3><div class="muted">Registros de nomes e retiradas da fila, com data e hora.</div><div id="removalHistoryList" class="removal-history-list"><div class="empty">Carregando movimentações...</div></div></div></section>
-<a id="secret-management-entry" href="https://gerencia-administracao-pelada-onlin.vercel.app/?view=presence" aria-label="Acesso reservado à administração" title="Acesso reservado à administração">♛</a>
+<a id="secret-management-entry" href="#presenca-autorizacao" aria-label="Abrir presença e autorização de subida de nível" title="Presença e autorização de subida de nível">♛</a>
 <style>
 #secret-management-entry{position:fixed;right:14px;bottom:14px;z-index:9999;width:38px;height:38px;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(255,205,80,.55);background:rgba(5,14,27,.82);color:#d7e4f4;text-decoration:none;font-size:19px;opacity:.48;box-shadow:0 3px 14px rgba(0,0,0,.3);transition:opacity .2s,transform .2s}
 #secret-management-entry:hover,#secret-management-entry:focus-visible{opacity:1;transform:scale(1.08);outline:2px solid #ffd34a;outline-offset:3px}
@@ -2149,6 +2149,150 @@ window.supabaseReady.then(async () => {
   byId('copyTeamsBtn')?.addEventListener('click', copyTeams);
 })();
 </script>
+
+<div id="presence-admin-modal" class="presence-admin-modal" hidden role="dialog" aria-modal="true" aria-labelledby="presence-admin-title">
+  <section class="presence-admin-card">
+    <button type="button" id="presence-admin-close" class="presence-admin-close" aria-label="Fechar">×</button>
+    <div class="presence-admin-kicker">ÁREA RESERVADA</div>
+    <h2 id="presence-admin-title">♛ Presença e Subida de Nível</h2>
+    <p class="presence-admin-help">Entre com seu nome ADM e seu código individual para confirmar os participantes desta semana.</p>
+    <form id="presence-admin-login" class="presence-admin-login">
+      <input id="presence-admin-name" autocomplete="username" placeholder="Nome do ADM" required maxlength="60">
+      <input id="presence-admin-pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Código ADM de 8 dígitos" pattern="[0-9]{8}" maxlength="8" required>
+      <button type="submit">Entrar</button>
+    </form>
+    <div id="presence-admin-feedback" class="presence-admin-feedback" role="status" aria-live="polite"></div>
+    <div id="presence-admin-content" hidden>
+      <div class="presence-admin-toolbar">
+        <span id="presence-admin-user"></span>
+        <button type="button" id="presence-admin-refresh" class="presence-admin-secondary">Atualizar nomes</button>
+        <button type="button" id="presence-admin-logout" class="presence-admin-secondary">Sair</button>
+      </div>
+      <p class="presence-admin-help">Marque PRESENTE para autorizar +1 nível. Marque FALTOU para manter o nível atual. Após confirmar, o registro permanece até a abertura da próxima fila.</p>
+      <div id="presence-admin-list" class="presence-admin-list"><div class="empty">Carregando participantes...</div></div>
+    </div>
+  </section>
+</div>
+<style>
+.presence-admin-modal{position:fixed;inset:0;z-index:10020;background:rgba(1,7,16,.88);backdrop-filter:blur(9px);display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto}
+.presence-admin-modal[hidden]{display:none}
+.presence-admin-card{position:relative;width:min(760px,100%);max-height:92vh;overflow:auto;padding:24px;border:1px solid rgba(255,204,70,.55);border-radius:20px;background:linear-gradient(145deg,#14243a,#071321);color:#f4f7fb;box-shadow:0 20px 70px rgba(0,0,0,.6),0 0 25px rgba(255,190,30,.12)}
+.presence-admin-card h2{margin:4px 36px 10px 0;color:#ffd34a;font-size:clamp(20px,4vw,28px)}
+.presence-admin-kicker{font-size:10px;font-weight:900;letter-spacing:2px;color:#f4c84f}
+.presence-admin-close{position:absolute;right:14px;top:12px;width:38px;height:38px;padding:0;background:#263b54;color:#fff;border:1px solid #536983;font-size:26px}
+.presence-admin-help{color:#c2d0e0;font-size:13px;line-height:1.5}
+.presence-admin-login{display:grid;grid-template-columns:1fr 1fr auto;gap:9px;margin:16px 0}
+.presence-admin-login input{width:100%;background:#f8fbff;color:#111827}
+.presence-admin-feedback{min-height:22px;color:#ffd780;font-size:13px;font-weight:700;margin:8px 0}
+.presence-admin-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:space-between;margin:12px 0}
+.presence-admin-toolbar span{font-weight:800;color:#ffe08a}
+.presence-admin-secondary{background:#263b54;color:#eef5ff;border-color:#526983;padding:8px 11px}
+.presence-admin-list{display:flex;flex-direction:column;gap:9px;margin-top:12px}
+.presence-admin-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid #30445e;border-radius:12px;background:#0a192b}
+.presence-admin-person{min-width:0}.presence-admin-person strong{display:block;overflow-wrap:anywhere}
+.presence-admin-meta{font-size:12px;color:#aebed1;margin-top:4px}
+.presence-admin-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.presence-admin-actions button{padding:8px 10px;font-size:12px}
+.presence-admin-actions .absent{background:#3a2730;color:#ffd6d6;border-color:#87505a}
+.presence-admin-actions button:disabled{opacity:.55}
+.presence-admin-status{font-size:12px;font-weight:800;color:#a7f2c7}
+@media(max-width:620px){.presence-admin-card{padding:18px 14px}.presence-admin-login{grid-template-columns:1fr}.presence-admin-row{align-items:flex-start;flex-direction:column}.presence-admin-actions{width:100%;justify-content:stretch}.presence-admin-actions button{flex:1}}
+</style>
+<script>
+(() => {
+  const modal=document.getElementById('presence-admin-modal');
+  const trigger=document.getElementById('secret-management-entry');
+  if(!modal||!trigger)return;
+  const $=id=>document.getElementById(id);
+  const API='https://hsrzvjwygzoleylunihi.supabase.co/functions/v1/panel-admin-access';
+  const PUBLIC_KEY='sb_publishable_04GxH8RQgOJXlrROGPugew_GrHcTMy8';
+  const TOKEN_KEY='pelada_public_presence_admin_token_v1';
+  let token=sessionStorage.getItem(TOKEN_KEY)||'';
+  let adminName='';
+  const feedback=message=>{$('presence-admin-feedback').textContent=message||'';};
+  async function call(action,data={},useToken=true){
+    const headers={'Content-Type':'application/json','apikey':PUBLIC_KEY,'Authorization':'Bearer '+(useToken&&token?token:PUBLIC_KEY)};
+    const response=await fetch(API,{method:'POST',headers,body:JSON.stringify({action,...data})});
+    const payload=await response.json().catch(()=>({error:'Resposta inválida do servidor.'}));
+    if(!response.ok)throw new Error(payload.error||'Não foi possível concluir a operação.');
+    return payload;
+  }
+  function open(){modal.hidden=false;document.body.style.overflow='hidden';feedback('');if(token)validateSession();}
+  function close(){modal.hidden=true;document.body.style.overflow='';}
+  trigger.addEventListener('click',event=>{event.preventDefault();open();});
+  $('presence-admin-close').addEventListener('click',close);
+  modal.addEventListener('click',event=>{if(event.target===modal)close();});
+  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!modal.hidden)close();});
+  function showLoggedIn(name){
+    $('presence-admin-login').hidden=true;
+    $('presence-admin-content').hidden=false;
+    $('presence-admin-user').textContent='ADM: '+name;
+  }
+  function showLoggedOut(){
+    token='';adminName='';sessionStorage.removeItem(TOKEN_KEY);
+    $('presence-admin-login').hidden=false;
+    $('presence-admin-content').hidden=true;
+    $('presence-admin-list').replaceChildren();
+  }
+  async function validateSession(){
+    try{const result=await call('me');adminName=result.admin.name;showLoggedIn(adminName);await loadList();}
+    catch(error){showLoggedOut();feedback('Sessão encerrada. Entre novamente com seu acesso ADM.');}
+  }
+  $('presence-admin-login').addEventListener('submit',async event=>{
+    event.preventDefault();
+    const name=$('presence-admin-name').value.trim();
+    const pin=$('presence-admin-pin').value.trim();
+    feedback('Validando acesso ADM...');
+    try{
+      const result=await call('login',{name,pin},false);
+      token=result.token;adminName=result.admin.name;sessionStorage.setItem(TOKEN_KEY,token);
+      $('presence-admin-pin').value='';showLoggedIn(adminName);feedback('Acesso autorizado.');await loadList();
+    }catch(error){feedback(error.message);}
+  });
+  async function loadList(){
+    $('presence-admin-list').innerHTML='<div class="empty">Carregando participantes desta semana...</div>';
+    try{
+      const result=await call('pelada_manual_presence_list');
+      $('presence-admin-list').replaceChildren();
+      if(!result.entries?.length){$('presence-admin-list').innerHTML='<div class="empty">Nenhum participante elegível registrado nesta semana.</div>';return;}
+      result.entries.forEach(entry=>{
+        const row=document.createElement('article');row.className='presence-admin-row';
+        const person=document.createElement('div');person.className='presence-admin-person';
+        const name=document.createElement('strong');name.textContent=entry.display_name;
+        const meta=document.createElement('div');meta.className='presence-admin-meta';meta.textContent='Nível atual: '+entry.current_level;
+        person.append(name,meta);
+        const actions=document.createElement('div');actions.className='presence-admin-actions';
+        if(entry.confirmation){
+          const status=document.createElement('div');status.className='presence-admin-status';
+          const present=entry.confirmation.attendance_status==='present';
+          status.textContent=(present?'✓ PRESENTE — nível '+entry.confirmation.previous_level+' → '+entry.confirmation.new_level:'✓ FALTOU — permanece no nível '+entry.confirmation.new_level)+' • '+entry.confirmation.confirmed_by;
+          actions.append(status);
+        }else{
+          for(const choice of [{value:'present',label:'PRESENTE',className:''},{value:'absent',label:'FALTOU',className:'absent'}]){
+            const button=document.createElement('button');button.type='button';button.textContent=choice.label;if(choice.className)button.className=choice.className;
+            button.addEventListener('click',async()=>{
+              button.disabled=true;feedback('Salvando confirmação de '+entry.display_name+'...');
+              try{
+                const saved=await call('pelada_manual_presence_save',{normalized_name:entry.normalized_name,attendance_status:choice.value});
+                feedback(saved.name+': confirmação registrada. '+(choice.value==='present'?'Subiu para o nível '+saved.new_level+'.':'Permanece no nível '+saved.new_level+'.'));
+                await loadList();
+              }catch(error){feedback(error.message);button.disabled=false;}
+            });
+            actions.append(button);
+          }
+        }
+        row.append(person,actions);$('presence-admin-list').append(row);
+      });
+    }catch(error){$('presence-admin-list').innerHTML='<div class="empty"></div>';feedback(error.message);}
+  }
+  $('presence-admin-refresh').addEventListener('click',loadList);
+  $('presence-admin-logout').addEventListener('click',async()=>{
+    try{await call('logout');}catch(_){}
+    showLoggedOut();feedback('Você saiu da área reservada.');
+  });
+})();
+</script>
+
 </body></html>
 <style>
 /* Texto da opção ADM em preto, mantendo o efeito dourado do painel. */
