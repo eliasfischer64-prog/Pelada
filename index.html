@@ -457,6 +457,14 @@ button:not(.remove){background:linear-gradient(135deg,#267b49,#b58a2d)!important
 @media(prefers-reduced-motion:reduce){body:before{animation:none}}
 </style>
 
+<style>
+/* Insígnias autorais das 100 patentes, inspiradas em divisas e medalhas de games. */
+.queue-level-badge{display:inline-flex;align-items:center;gap:4px}
+.level-insignia{display:inline-flex;align-items:center;justify-content:center;min-width:13px;font-size:12px;font-weight:1000;line-height:1;color:currentColor;letter-spacing:-1px;filter:drop-shadow(0 0 2px rgba(255,255,255,.35))}
+.level-insignia i{font-style:normal;font-size:9px;margin-left:1px;opacity:.95}
+.queue-level-badge.level-tier-100 .level-insignia{font-size:17px;color:#263a57;filter:drop-shadow(0 1px 2px #fff)}
+@media(max-width:420px){.level-insignia{font-size:11px;min-width:11px}}
+</style>
 </head>
 <body>
 <div id="site-maintenance-overlay" hidden role="alert" aria-live="assertive">
@@ -1266,13 +1274,27 @@ window.supabaseReady.then(async () => {
     return 'color:' + palette.name + ';text-shadow:0 0 8px ' + palette.name + '66';
   }
 
+  // Insígnias autorais com linguagem visual de patentes de jogos:
+  // divisas, barras, estrelas e escudos; sem copiar artes de CrossFire.
+  function getLevelInsignia(level) {
+    const motifs = ['⌃','◆','✦','★','⬟','❖','✧','✪','♜'];
+    const group = Math.floor((level - 1) / 10);
+    const primary = motifs[group % motifs.length];
+    const secondary = motifs[(level + group * 2) % motifs.length];
+    const count = 1 + (level % 3);
+    return '<span class="level-insignia" aria-hidden="true">' +
+      (level >= 90 ? '♛' : primary.repeat(count)) +
+      (level % 2 === 0 ? '<i>' + secondary + '</i>' : '') +
+      '</span>';
+  }
+
   function getLevelBadgeHtml(level) {
     const palette = getLevelPalette(level);
     if (!palette) return '';
     if (level === 100) {
-      return '<span class="queue-level-badge level-tier-100" style="--level-bg:linear-gradient(135deg,#eef4ff,#aebbd0);--level-border:#eaf2ff;--level-glow:rgba(220,230,245,.98)" title="Nível máximo: 100 — 990 pontos acumulados ou mais">👑 Nível 100</span>';
+      return '<span class="queue-level-badge level-tier-100" style="--level-bg:linear-gradient(135deg,#eef4ff,#aebbd0);--level-border:#eaf2ff;--level-glow:rgba(220,230,245,.98)" title="Patente máxima: nível 100 — 990 pontos ou mais"><span class="level-insignia" aria-hidden="true">♛</span> Nível 100</span>';
     }
-    return '<span class="queue-level-badge ' + palette.tier + ' ' + palette.pattern + '" style="--level-bg:' + palette.badge + ';--level-border:' + palette.border + ';--level-glow:' + palette.glow + ';background:' + palette.badge + ';border-color:' + palette.border + '" title="Nível ' + level + ' — identidade visual exclusiva">✦ Nível ' + level + '</span>';
+    return '<span class="queue-level-badge ' + palette.tier + ' ' + palette.pattern + '" style="--level-bg:' + palette.badge + ';--level-border:' + palette.border + ';--level-glow:' + palette.glow + ';background:' + palette.badge + ';border-color:' + palette.border + '" title="Patente ' + level + ' — insígnia exclusiva">' + getLevelInsignia(level) + ' Nível ' + level + '</span>';
   }
 
   async function fetchQueue() {
