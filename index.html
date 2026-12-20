@@ -500,6 +500,24 @@ button:not(.remove){background:linear-gradient(135deg,#267b49,#b58a2d)!important
 @media(max-width:650px){.queue-table-head,.queue-table-row{grid-template-columns:48px 125px minmax(130px,1fr) 78px 128px;gap:6px;padding-left:8px;padding-right:8px}.queue-table-head{font-size:12px}.queue-position{font-size:16px}.queue-player-name{font-size:14px}.queue-entry-time{font-size:11px}.queue-rank-cell .queue-level-badge{font-size:10px}.queue-rank-cell .rank-shield{width:25px;height:29px}}
 </style>
 
+
+<style id="christmas-candy-borders">
+/* Bordas natalinas inspiradas em bengala doce: vermelho, creme e dourado. */
+:root{--candy-red:#bd2638;--candy-cream:#fff2df;--candy-gold:#e6bd63}
+button,input:not([type="checkbox"]),select,textarea,.tab,.queue-tab,.world-champion-tab{
+  border:2px solid var(--candy-cream)!important;
+  outline:1px solid rgba(189,38,56,.88);
+  outline-offset:-4px;
+  box-shadow:0 0 0 1px rgba(230,189,99,.34),inset 0 0 0 1px rgba(189,38,56,.24)!important;
+}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.tab:focus-visible{
+  outline:2px solid var(--candy-gold)!important;outline-offset:2px;
+}
+.panel,.card,.queue-panel,.countdown-panel,.location-panel,.entry-grid .panel{
+  border:2px solid var(--candy-cream)!important;
+  box-shadow:0 0 0 1px var(--candy-red),0 0 0 3px rgba(230,189,99,.28),0 10px 30px rgba(0,0,0,.25)!important;
+}
+</style>
 </head>
 <body>
 <div id="site-maintenance-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="maintenance-title">
