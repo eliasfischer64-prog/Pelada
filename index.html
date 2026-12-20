@@ -1163,42 +1163,14 @@ window.supabaseReady.then(async () => {
     }
   }
 
-  function getGuestLevel(createdAt) {
-    if (!createdAt) return 1;
-    const registered = new Date(createdAt);
-    if (Number.isNaN(registered.getTime())) return 1;
-    const parts = date => {
-      const values = new Intl.DateTimeFormat('en-US', {timeZone:'America/Fortaleza',year:'numeric',month:'numeric'}).formatToParts(date);
-      return {year:Number(values.find(part=>part.type==='year')?.value),month:Number(values.find(part=>part.type==='month')?.value)};
-    };
-    const start = parts(registered), current = parts(new Date());
-    const monthlyLevel = Math.max(1, Math.min(100, (current.year-start.year)*12 + current.month-start.month + 1));
-    return monthlyLevel;
+  function getGuestLevel(playerName) {
+    if (!playerName) return 1;
+    const pointsLevels = accumulatedPointLevels.get(normalizePersonName(playerName)) || 0;
+    return Math.min(100, Math.max(1, 1 + pointsLevels));
   }
 
-  function getApprovedZapLevel(playerName, promotionReductionDays = 0, fallbackCreatedAt = null) {
-    const progress = approvedZapRegistrationDates.get(normalizePersonName(playerName));
-    // Quem já está na fila é considerado aprovado para exibição do nível.
-    // Se não houver cadastro auxiliar aprovado, usa a data de criação do jogador.
-    const requestedAt = progress?.requestedAt || fallbackCreatedAt;
-    if (!requestedAt) return null;
-    // Um nível definido manualmente pelo ADM tem prioridade sobre a progressão automática.
-    const pointsBonus = accumulatedPointLevels.get(normalizePersonName(playerName)) || 0;
-    if (Number.isInteger(progress?.adminLevelOverride) && progress.adminLevelOverride >= 1 && progress.adminLevelOverride <= 100) {
-      return Math.min(100, progress.adminLevelOverride + pointsBonus);
-    }
-    const registered = new Date(requestedAt);
-    if (Number.isNaN(registered.getTime())) return null;
-    const absenceDays = Number(progress?.absenceDays || 0);
-    registered.setTime(registered.getTime() + (absenceDays - Math.max(0, Number(promotionReductionDays) || 0)) * 86400000);
-    const now = new Date();
-    const dateParts = date => {
-      const parts = new Intl.DateTimeFormat('en-US', {timeZone:'America/Fortaleza',year:'numeric',month:'numeric'}).formatToParts(date);
-      return {year:Number(parts.find(part => part.type === 'year')?.value),month:Number(parts.find(part => part.type === 'month')?.value)};
-    };
-    const start = dateParts(registered);
-    const current = dateParts(now);
-    return Math.min(100, Math.max(1, (current.year - start.year) * 12 + current.month - start.month + 1) + pointsBonus);
+  function getApprovedZapLevel(playerName) {
+    return getGuestLevel(playerName);
   }
 
   // Paleta oficial atualizada dos níveis do Site Pelada.
@@ -1267,9 +1239,9 @@ window.supabaseReady.then(async () => {
     const palette = getLevelPalette(level);
     if (!palette) return '';
     if (level === 100) {
-      return '';
+      return '<span class="queue-level-badge level-tier-100" style="--level-bg:linear-gradient(135deg,#eef4ff,#aebbd0);--level-border:#eaf2ff;--level-glow:rgba(220,230,245,.98)" title="Nível máximo: 100 — 990 pontos acumulados ou mais">👑 Nível 100</span>';
     }
-    return '<span class="queue-level-badge ' + palette.tier + '" style="--level-bg:' + palette.badge + ';--level-border:' + palette.border + ';--level-glow:' + palette.glow + '" title="Nível do participante: tempo de cadastro e critérios de promoção">Nível ' + level + '</span>';
+    return '<span class="queue-level-badge ' + palette.tier + '" style="--level-bg:' + palette.badge + ';--level-border:' + palette.border + ';--level-glow:' + palette.glow + '" title="Nível por pontos acumulados: cada 10 pontos avança um nível">Nível ' + level + '</span>';
   }
 
   async function fetchQueue() {
@@ -1316,7 +1288,7 @@ window.supabaseReady.then(async () => {
         const category = 'Convidado';
         const adminPlayer = false;
         const promotionReductionDays = 0;
-        const zapLevel = getGuestLevel(player.player?.created_at);
+        const zapLevel = getGuestLevel(player.player?.name);
         const nameClass = 'guest-name';
         const nameStyle = ' style="' + getLevelNameStyle(zapLevel) + '"';
         return `
@@ -2168,3 +2140,21 @@ window.supabaseReady.then(async () => {
 
 
 
+
+
+<style>
+/* Nível máximo: coroa prateada. */
+.queue-level-badge.level-tier-100{
+  color:#142033;
+  border:1px solid #f4f8ff;
+  background:linear-gradient(120deg,#f8fbff 0%,#aebbd0 22%,#ffffff 42%,#8495ad 62%,#f5f8ff 82%,#b7c4d8 100%);
+  box-shadow:0 0 8px rgba(235,244,255,.9),0 0 20px rgba(170,190,220,.8),inset 0 0 8px rgba(255,255,255,.95);
+  text-shadow:0 1px 1px rgba(255,255,255,.7);
+  animation:level100CrownShine 2.2s linear infinite;
+}
+@keyframes level100CrownShine{
+  0%,100%{filter:brightness(1)}
+  50%{filter:brightness(1.35)}
+}
+@media(prefers-reduced-motion:reduce){.queue-level-badge.level-tier-100{animation:none}}
+</style>
