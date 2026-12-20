@@ -1226,7 +1226,38 @@ window.supabaseReady.then(async () => {
       {min:96,max:99,name:'#ffffff',badge:'linear-gradient(110deg,#ef3340 0%,#ff9f1c 18%,#ffe45c 36%,#35c46a 54%,#168bff 72%,#8b4de8 90%,#ef3340 100%)',border:'#ffd700',glow:'rgba(255,215,0,.98)',tier:'level-tier-gold'}
     ];
     const tier = tiers.find(item => level >= item.min && level <= item.max);
-    return tier ? {...tier} : null;
+    if (!tier) return null;
+
+    // Cada nível recebe uma variação própria de cor e acabamento,
+    // mantendo a família cromática definida para sua faixa.
+    const family = level <= 9 ? {h:215,s:18,l:96} :
+      level <= 19 ? {h:215,s:9,l:58} :
+      level <= 29 ? {h:210,s:78,l:46} :
+      level <= 39 ? {h:46,s:88,l:48} :
+      level <= 49 ? {h:25,s:88,l:48} :
+      level <= 59 ? {h:145,s:68,l:35} :
+      level <= 69 ? {h:270,s:65,l:43} :
+      level <= 79 ? {h:27,s:48,l:34} :
+      level <= 89 ? {h:218,s:12,l:30} :
+      {h:350,s:72,l:40};
+    const variation = ((level * 7) % 17) - 8;
+    const hue = (family.h + variation + 360) % 360;
+    const light = Math.max(22, Math.min(97, family.l + (((level * 3) % 9) - 4)));
+    const sat = Math.max(5, Math.min(92, family.s + (((level * 5) % 13) - 6)));
+    const main = 'hsl(' + hue + ',' + sat + '%,' + light + '%)';
+    const dark = 'hsl(' + hue + ',' + sat + '%,' + Math.max(12, light - 18) + '%)';
+    const border = 'hsl(' + ((hue + 13) % 360) + ',' + Math.min(95, sat + 8) + '%,' + Math.min(96, light + 15) + '%)';
+    const stripeCount = (level % 5) + 1;
+    const stripe = level % 2 ? 'rgba(255,255,255,.13)' : 'rgba(0,0,0,.14)';
+    const pattern = 'repeating-linear-gradient(' + (35 + (level % 4) * 20) + 'deg,transparent 0px,transparent ' + (5 + level % 4) + 'px,' + stripe + ' ' + (5 + level % 4) + 'px,' + stripe + ' ' + (7 + level % 4) + 'px),';
+    return {
+      ...tier,
+      name: main,
+      badge: pattern + 'linear-gradient(135deg,' + main + ' 0%,' + dark + ' 58%,' + main + ' 100%)',
+      border,
+      glow: 'hsla(' + hue + ',' + sat + '%, ' + light + '%, .58)',
+      pattern: 'level-pattern-' + stripeCount
+    };
   }
 
   function getLevelNameStyle(level) {
@@ -1241,7 +1272,7 @@ window.supabaseReady.then(async () => {
     if (level === 100) {
       return '<span class="queue-level-badge level-tier-100" style="--level-bg:linear-gradient(135deg,#eef4ff,#aebbd0);--level-border:#eaf2ff;--level-glow:rgba(220,230,245,.98)" title="Nível máximo: 100 — 990 pontos acumulados ou mais">👑 Nível 100</span>';
     }
-    return '<span class="queue-level-badge ' + palette.tier + '" style="--level-bg:' + palette.badge + ';--level-border:' + palette.border + ';--level-glow:' + palette.glow + '" title="Nível por pontos acumulados: cada 10 pontos avança um nível">Nível ' + level + '</span>';
+    return '<span class="queue-level-badge ' + palette.tier + ' ' + palette.pattern + '" style="--level-bg:' + palette.badge + ';--level-border:' + palette.border + ';--level-glow:' + palette.glow + ';background:' + palette.badge + ';border-color:' + palette.border + '" title="Nível ' + level + ' — identidade visual exclusiva">✦ Nível ' + level + '</span>';
   }
 
   async function fetchQueue() {
