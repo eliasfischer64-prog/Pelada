@@ -526,6 +526,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     <p class="maintenance-kicker">PELADA ONLINE • QUADRA CJ ALVORADA</p>
     <h1 id="maintenance-title">Site em Manutenção</h1>
     <p class="maintenance-message">A área pública está temporariamente indisponível. Aguarde a abertura oficial da fila.</p>
+    <button type="button" id="maintenance-entry-sound" class="secondary" style="width:100%;margin-top:14px;border-color:rgba(255,207,77,.7);color:#ffe28a;background:linear-gradient(135deg,#263d58,#12243a)">🔊 Ativar vinheta de entrada</button>
     <div class="maintenance-divider"></div>
     <form id="maintenance-admin-login" class="maintenance-login">
       <h2>🔐 Acesso exclusivo do ADM</h2>
@@ -2636,6 +2637,71 @@ window.supabaseReady.then(async () => {
   validateSavedSession();
 })();
 </script>
+
+<script>
+/* Vinheta original de entrada: fanfarra esportiva sintetizada, sem áudio protegido. */
+(() => {
+  const button = document.getElementById('maintenance-entry-sound');
+  if (!button) return;
+  let played = false;
+  button.addEventListener('click', async () => {
+    if (played) return;
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) {
+      button.textContent = 'Áudio não disponível neste navegador';
+      return;
+    }
+    button.disabled = true;
+    button.textContent = '🎺 Tocando vinheta...';
+    try {
+      const ctx = new AudioContextClass();
+      await ctx.resume();
+      const master = ctx.createGain();
+      master.gain.setValueAtTime(0.0001, ctx.currentTime);
+      master.gain.exponentialRampToValueAtTime(0.16, ctx.currentTime + 0.18);
+      master.gain.setValueAtTime(0.16, ctx.currentTime + 3.1);
+      master.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 4.2);
+      master.connect(ctx.destination);
+      const notes = [
+        [392,0,0.55],[523.25,0.42,0.55],[659.25,0.84,0.7],
+        [783.99,1.35,0.85],[659.25,2.2,0.45],[783.99,2.55,0.45],
+        [1046.5,3.0,1.05]
+      ];
+      notes.forEach(([frequency,start,duration]) => {
+        const osc = ctx.createOscillator();
+        const tone = ctx.createGain();
+        const filter = ctx.createBiquadFilter();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(frequency,ctx.currentTime+start);
+        filter.type='lowpass'; filter.frequency.setValueAtTime(1800,ctx.currentTime+start);
+        tone.gain.setValueAtTime(0.0001,ctx.currentTime+start);
+        tone.gain.exponentialRampToValueAtTime(0.24,ctx.currentTime+start+0.07);
+        tone.gain.setValueAtTime(0.18,ctx.currentTime+start+Math.max(0.08,duration-0.12));
+        tone.gain.exponentialRampToValueAtTime(0.0001,ctx.currentTime+start+duration);
+        osc.connect(filter); filter.connect(tone); tone.connect(master);
+        osc.start(ctx.currentTime+start); osc.stop(ctx.currentTime+start+duration+0.03);
+      });
+      /* Acordes de apoio dão sensação de cerimônia esportiva. */
+      [[196,0],[246.94,0],[293.66,0],[261.63,1.45],[329.63,1.45],[392,1.45]].forEach(([frequency,start])=>{
+        const osc=ctx.createOscillator(), gain=ctx.createGain();
+        osc.type='triangle'; osc.frequency.value=frequency;
+        gain.gain.setValueAtTime(0.0001,ctx.currentTime+start);
+        gain.gain.exponentialRampToValueAtTime(0.07,ctx.currentTime+start+0.2);
+        gain.gain.exponentialRampToValueAtTime(0.0001,ctx.currentTime+start+2.5);
+        osc.connect(gain); gain.connect(master);
+        osc.start(ctx.currentTime+start); osc.stop(ctx.currentTime+2.6);
+      });
+      played = true;
+      button.textContent = '✓ Vinheta reproduzida';
+      window.setTimeout(() => ctx.close().catch(()=>{}), 4700);
+    } catch (error) {
+      button.disabled = false;
+      button.textContent = '🔊 Tentar ativar o som novamente';
+    }
+  });
+})();
+</script>
+
 </body></html>
 <style>
 /* Texto da opção ADM em preto, mantendo o efeito dourado do painel. */
