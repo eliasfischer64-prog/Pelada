@@ -544,6 +544,13 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       <button type="submit" id="maintenance-public-submit">Enviar pedido ao ADM</button>
       <p id="maintenance-public-feedback" role="status" aria-live="polite"></p>
     </form>
+    <section id="maintenance-admin-requests-panel" class="maintenance-login" hidden>
+      <h2>📋 Pedidos aguardando aprovação</h2>
+      <p>Somente Lins Fischer pode aprovar ou recusar pedidos de entrada durante a manutenção.</p>
+      <div id="maintenance-admin-requests-list" aria-live="polite"></div>
+      <button type="button" id="maintenance-admin-continue">Entrar no Site</button>
+      <p id="maintenance-admin-requests-feedback" role="status" aria-live="polite"></p>
+    </section>
     <p class="maintenance-footnote">O acesso público será liberado automaticamente no horário oficial de abertura: segunda-feira, às 12h (horário de Natal/RN).</p>
     <span class="maintenance-preservation">Seus dados e seu histórico permanecem preservados.</span>
   </div>
@@ -2552,23 +2559,66 @@ window.supabaseReady.then(async () => {
   const feedback=document.getElementById('maintenance-admin-feedback');
   const pin=document.getElementById('maintenance-admin-pin');
   const submit=document.getElementById('maintenance-admin-submit');
-  async function call(action,token){
-    const response=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json','apikey':PUBLIC_KEY,'Authorization':'Bearer '+(token||PUBLIC_KEY)},body:JSON.stringify({action,name:'Lins Fischer',...(action==='login'?{pin:pin.value.trim()}:{})})});
+  async function call(action,token,extra={}){
+    const response=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json','apikey':PUBLIC_KEY,'Authorization':'Bearer '+(token||PUBLIC_KEY)},body:JSON.stringify({action,name:'Lins Fischer',...(action==='login'?{pin:pin.value.trim()}:{}),...extra})});
     const payload=await response.json().catch(()=>({error:'Resposta inválida do servidor.'}));
     if(!response.ok)throw new Error(payload.error||'Não foi possível validar o acesso.');
     return payload;
+  }
+  const adminRequestsPanel=document.getElementById('maintenance-admin-requests-panel');
+  const adminRequestList=document.getElementById('maintenance-admin-requests-list');
+  const adminRequestFeedback=document.getElementById('maintenance-admin-requests-feedback');
+  let maintenanceAdminToken='';
+  async function loadMaintenanceAdminRequests(){
+    if(!maintenanceAdminToken||!adminRequestList)return;
+    adminRequestList.textContent='Carregando pedidos…';
+    try{
+      const data=await call('list_maintenance_access_requests',maintenanceAdminToken);
+      adminRequestList.replaceChildren();
+      const pending=data.pending||[];
+      if(!pending.length){adminRequestList.textContent='Nenhum pedido aguardando aprovação.';return;}
+      for(const item of pending){
+        const card=document.createElement('article');
+        card.style.cssText='padding:12px;margin:9px 0;border:2px solid #fff2df;border-radius:12px;background:#101b2b';
+        const name=document.createElement('strong');name.textContent=item.display_name;
+        const date=document.createElement('p');date.textContent='Solicitado em '+new Date(item.requested_at).toLocaleString('pt-BR');date.style.fontSize='12px';
+        const actions=document.createElement('div');actions.style.cssText='display:flex;gap:8px;flex-wrap:wrap';
+        for(const [decision,label] of [['approve','Aprovar'],['reject','Recusar']]){
+          const button=document.createElement('button');button.type='button';button.textContent=label;
+          if(decision==='reject')button.classList.add('secondary');
+          button.addEventListener('click',async()=>{
+            button.disabled=true;
+            try{
+              const result=await call('decide_maintenance_access_request',maintenanceAdminToken,{request_id:item.id,decision});
+              adminRequestFeedback.textContent=result.status==='approved'?'Entrada aprovada para '+result.name+'.':'Pedido de '+result.name+' recusado.';
+              await loadMaintenanceAdminRequests();
+            }catch(error){adminRequestFeedback.textContent=error.message;button.disabled=false;}
+          });
+          actions.append(button);
+        }
+        card.append(name,date,actions);adminRequestList.append(card);
+      }
+    }catch(error){adminRequestList.textContent='Não foi possível carregar os pedidos: '+error.message;}
+  }
+  function showAdminApprovalPanel(token){
+    maintenanceAdminToken=token;
+    form.hidden=true;
+    if(requestForm)requestForm.hidden=true;
+    if(adminRequestsPanel)adminRequestsPanel.hidden=false;
+    feedback.textContent='Acesso ADM autorizado. Analise os pedidos abaixo.';
+    loadMaintenanceAdminRequests();
   }
   function enterAsAdmin(){
     window.PELADA_MAINTENANCE_ADMIN_BYPASS=true;
     const overlay=document.getElementById('site-maintenance-overlay');
     if(overlay)overlay.hidden=true;
     document.body.style.overflow='';
-    feedback.textContent='Acesso ADM autorizado.';
   }
+  document.getElementById('maintenance-admin-continue')?.addEventListener('click',enterAsAdmin);
   async function validateSavedSession(){
     const token=sessionStorage.getItem(TOKEN_KEY);
     if(!token)return;
-    try{await call('me',token);enterAsAdmin();}
+    try{await call('me',token);showAdminApprovalPanel(token);}
     catch{sessionStorage.removeItem(TOKEN_KEY);}
   }
   form.addEventListener('submit',async event=>{
@@ -2579,7 +2629,7 @@ window.supabaseReady.then(async () => {
       const result=await call('login');
       sessionStorage.setItem(TOKEN_KEY,result.token);
       pin.value='';
-      enterAsAdmin();
+      showAdminApprovalPanel(result.token);
     }catch(error){feedback.textContent=error.message;}
     finally{submit.disabled=false;}
   });
