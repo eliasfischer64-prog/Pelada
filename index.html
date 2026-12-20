@@ -1259,36 +1259,16 @@ window.supabaseReady.then(async () => {
     const tier = tiers.find(item => level >= item.min && level <= item.max);
     if (!tier) return null;
 
-    // Cada nível recebe uma variação própria de cor e acabamento,
-    // mantendo a família cromática definida para sua faixa.
-    const family = level <= 9 ? {h:215,s:18,l:96} :
-      level <= 19 ? {h:215,s:9,l:58} :
-      level <= 29 ? {h:210,s:78,l:46} :
-      level <= 39 ? {h:46,s:88,l:48} :
-      level <= 49 ? {h:25,s:88,l:48} :
-      level <= 59 ? {h:145,s:68,l:35} :
-      level <= 69 ? {h:270,s:65,l:43} :
-      level <= 79 ? {h:27,s:48,l:34} :
-      level <= 89 ? {h:218,s:12,l:30} :
-      {h:350,s:72,l:40};
-    const variation = ((level * 7) % 17) - 8;
-    const hue = (family.h + variation + 360) % 360;
-    const light = Math.max(22, Math.min(97, family.l + (((level * 3) % 9) - 4)));
-    const sat = Math.max(5, Math.min(92, family.s + (((level * 5) % 13) - 6)));
-    const main = 'hsl(' + hue + ',' + sat + '%,' + light + '%)';
-    const dark = 'hsl(' + hue + ',' + sat + '%,' + Math.max(12, light - 18) + '%)';
-    const border = 'hsl(' + ((hue + 13) % 360) + ',' + Math.min(95, sat + 8) + '%,' + Math.min(96, light + 15) + '%)';
-    const stripeCount = (level % 5) + 1;
-    const stripe = level % 2 ? 'rgba(255,255,255,.13)' : 'rgba(0,0,0,.14)';
-    const pattern = 'repeating-linear-gradient(' + (35 + (level % 4) * 20) + 'deg,transparent 0px,transparent ' + (5 + level % 4) + 'px,' + stripe + ' ' + (5 + level % 4) + 'px,' + stripe + ' ' + (7 + level % 4) + 'px),';
-    return {
-      ...tier,
-      name: main,
-      badge: pattern + 'linear-gradient(135deg,' + main + ' 0%,' + dark + ' 58%,' + main + ' 100%)',
-      border,
-      glow: 'hsla(' + hue + ',' + sat + '%, ' + light + '%, .58)',
-      pattern: 'level-pattern-' + stripeCount
-    };
+    // Cor principal exclusiva por nível, distribuída em 100 posições cromáticas.
+    const hue = ((level - 1) * 137.508 + 8) % 360;
+    const sat = 68 + ((level * 11) % 25);
+    const light = 39 + ((level * 7) % 20);
+    const main = 'hsl(' + hue.toFixed(2) + ',' + sat + '%,' + light + '%)';
+    const dark = 'hsl(' + hue.toFixed(2) + ',' + sat + '%,' + Math.max(17, light - 19) + '%)';
+    const border = 'hsl(' + ((hue + 24) % 360).toFixed(2) + ',' + Math.min(98, sat + 10) + '%,' + Math.min(91, light + 23) + '%)';
+    const stripe = level % 2 ? 'rgba(255,255,255,.18)' : 'rgba(0,0,0,.18)';
+    const pattern = 'repeating-linear-gradient(' + (25 + (level % 7) * 13) + 'deg,transparent 0px,transparent ' + (4 + level % 5) + 'px,' + stripe + ' ' + (4 + level % 5) + 'px,' + stripe + ' ' + (6 + level % 5) + 'px),';
+    return {...tier,name:main,badge:pattern + 'linear-gradient(135deg,' + main + ' 0%,' + dark + ' 58%,' + main + ' 100%)',border,glow:'hsla(' + hue.toFixed(2) + ',' + sat + '%, ' + light + '%, .62)',pattern:'level-pattern-' + ((level % 5) + 1)};
   }
 
   function getLevelNameStyle(level) {
@@ -1302,23 +1282,30 @@ window.supabaseReady.then(async () => {
   function getLevelInsignia(level) {
     if (level === 100) return '<span class="level-insignia level-insignia-max" aria-hidden="true">♛</span>';
     const palette = getLevelPalette(level);
+    // Silhueta poligonal própria para cada patente (varia lados e proporções).
+    const sides = 5 + ((level * 7) % 6);
+    const points = [];
+    for (let i = 0; i < sides; i++) {
+      const angle = -Math.PI / 2 + i * Math.PI * 2 / sides + (level % 9) * .013;
+      const radius = 13 + ((level * (i + 3) * 17) % 8);
+      points.push([21 + Math.cos(angle) * radius, 23 + Math.sin(angle) * radius]);
+    }
+    const outerPath = points.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ')+' Z';
+    const innerPoints = points.map(p=>[21+(p[0]-21)*.78,23+(p[1]-23)*.78]);
+    const innerPath = innerPoints.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ')+' Z';
     const symbols = ['✦','◆','★','⬟','✧','✪','❖','⬢','✥','✣'];
     const code = level - 1;
-    const a = Math.floor(code / 100) % 10;
-    const b = Math.floor(code / 10) % 10;
-    const c = code % 10;
-    const echelon = Math.floor((level - 1) / 10) + 1;
-    const bars = Math.min(5, echelon);
-    const glyphs = symbols[a] + symbols[b] + symbols[c];
-    const shield = '<svg class="rank-shield" viewBox="0 0 42 48" role="img" aria-label="Insígnia exclusiva do nível ' + level + '">' +
-      '<defs><linearGradient id="rank-metal-' + level + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff7d6"/><stop offset=".38" stop-color="' + (palette?.border || '#d8e1ef') + '"/><stop offset="1" stop-color="#4b5563"/></linearGradient></defs>' +
-      '<path d="M21 2 L38 9 L36 29 Q32 40 21 46 Q10 40 6 29 L4 9 Z" fill="url(#rank-metal-' + level + ')" stroke="#f7e7ad" stroke-width="1.5"/>' +
-      '<path d="M21 5 L34 11 L32 28 Q29 36 21 41 Q13 36 10 28 L8 11 Z" fill="' + (palette?.badge || '#536273') + '" stroke="#111827" stroke-width="1"/>' +
+    const glyphs = symbols[Math.floor(code/100)%10] + symbols[Math.floor(code/10)%10] + symbols[code%10];
+    const bars = Math.min(5,Math.floor((level-1)/10)+1);
+    const shield = '<svg class="rank-shield" viewBox="0 0 42 48" role="img" aria-label="Patente exclusiva do nível '+level+'">' +
+      '<defs><linearGradient id="rank-metal-'+level+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff7d6"/><stop offset=".38" stop-color="'+(palette?.border||'#d8e1ef')+'"/><stop offset="1" stop-color="#4b5563"/></linearGradient></defs>' +
+      '<path d="'+outerPath+'" transform="translate(0 2)" fill="url(#rank-metal-'+level+')" stroke="#f7e7ad" stroke-width="1.5"/>' +
+      '<path d="'+innerPath+'" transform="translate(0 2)" fill="'+(palette?.badge||'#536273')+'" stroke="#111827" stroke-width="1"/>' +
       '<path d="M12 14 L21 9 L30 14 L28 18 L21 14 L14 18 Z" fill="#fff2c6" opacity=".9"/>' +
-      '<text x="21" y="27" text-anchor="middle" font-size="9" font-weight="900" fill="#fff">' + glyphs + '</text>' +
-      '<path d="' + Array.from({length:bars},(_,i)=>'<path d="M' + (13+i*3.2) + ' 32 l3 3 l3 -3" fill="none" stroke="#fff0bd" stroke-width="1.6"/>').join('') + '" />' +
+      '<text x="21" y="27" text-anchor="middle" font-size="9" font-weight="900" fill="#fff">'+glyphs+'</text>' +
+      '<path d="'+Array.from({length:bars},(_,i)=>'<path d="M'+(13+i*3.2)+' 32 l3 3 l3 -3" fill="none" stroke="#fff0bd" stroke-width="1.6"/>').join('')+'" />' +
       '</svg>';
-    return '<span class="level-insignia" aria-hidden="true">' + shield + '</span>';
+    return '<span class="level-insignia" aria-hidden="true">'+shield+'</span>';
   }
 
   function getLevelBadgeHtml(level) {
