@@ -2180,6 +2180,16 @@ window.supabaseReady.then(async () => {
         <div id="registration-delete-feedback" class="presence-admin-feedback" role="status" aria-live="polite"></div>
         <div id="registration-delete-results" class="presence-admin-list"><div class="empty">Digite um nome para pesquisar.</div></div>
       </section>
+      <section class="registration-reactivate-panel" aria-labelledby="registration-reactivate-title">
+        <h3 id="registration-reactivate-title">♻️ Reativação de Cadastro</h3>
+        <p class="presence-admin-help">Pesquise cadastros excluídos e restaure o acesso. A reativação é exclusiva para ADM e mantém o histórico administrativo.</p>
+        <div class="registration-reactivate-search">
+          <input id="registration-reactivate-query" type="search" placeholder="Pesquisar cadastro excluído" autocomplete="off" maxlength="80">
+          <button type="button" id="registration-reactivate-search-btn">Pesquisar excluídos</button>
+        </div>
+        <div id="registration-reactivate-feedback" class="presence-admin-feedback" role="status" aria-live="polite"></div>
+        <div id="registration-reactivate-results" class="presence-admin-list"><div class="empty">Pesquise para localizar cadastros excluídos.</div></div>
+      </section>
     </div>
   </section>
 </div>
@@ -2333,6 +2343,50 @@ window.supabaseReady.then(async () => {
       deleteFeedback.textContent=result.results.length+' cadastro(s) encontrado(s).';
     }catch(error){deleteFeedback.textContent=error.message;deleteResults.innerHTML='<div class="empty">Não foi possível pesquisar os cadastros.</div>';}
   }
+  const reactivateQuery=$('registration-reactivate-query');
+  const reactivateResults=$('registration-reactivate-results');
+  const reactivateFeedback=$('registration-reactivate-feedback');
+  async function searchDeletedRegistrations(){
+    const query=reactivateQuery.value.trim().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase();
+    if(query.length<2){reactivateFeedback.textContent='Digite pelo menos 2 letras.';return;}
+    reactivateFeedback.textContent='Pesquisando histórico de exclusões...';
+    reactivateResults.replaceChildren();
+    try{
+      const history=await call('pelada_movement_history',{});
+      const seen=new Map();
+      (history.registration_actions||[]).filter(item=>item.action_type==='deleted' && (item.normalized_name||'').includes(query)).forEach(item=>{
+        if(!seen.has(item.normalized_name))seen.set(item.normalized_name,item);
+      });
+      const entries=[...seen.values()];
+      if(!entries.length){
+        reactivateResults.innerHTML='<div class="empty">Nenhum cadastro excluído encontrado no histórico disponível.</div>';
+        reactivateFeedback.textContent='Pesquisa concluída.';
+        return;
+      }
+      entries.forEach(entry=>{
+        const row=document.createElement('article');row.className='presence-admin-row';
+        const person=document.createElement('div');person.className='presence-admin-person';
+        const name=document.createElement('strong');name.textContent=entry.display_name;
+        const meta=document.createElement('div');meta.className='presence-admin-meta';meta.textContent='Excluído por '+entry.admin_name+' · '+new Date(entry.occurred_at).toLocaleString('pt-BR');
+        person.append(name,meta);
+        const actions=document.createElement('div');actions.className='presence-admin-actions';
+        const restore=document.createElement('button');restore.type='button';restore.className='present';restore.textContent='Reativar cadastro';
+        restore.addEventListener('click',async()=>{
+          if(!window.confirm('Confirma a reativação do cadastro de '+entry.display_name+'?'))return;
+          restore.disabled=true;reactivateFeedback.textContent='Reativando '+entry.display_name+'...';
+          try{
+            const saved=await call('pelada_reactivate_registration',{normalized_name:entry.normalized_name});
+            reactivateFeedback.textContent='Cadastro de '+saved.name+' reativado por '+saved.admin_name+'. Histórico preservado.';
+            await searchDeletedRegistrations();
+          }catch(error){reactivateFeedback.textContent=error.message;restore.disabled=false;}
+        });
+        actions.append(restore);row.append(person,actions);reactivateResults.append(row);
+      });
+      reactivateFeedback.textContent=entries.length+' cadastro(s) excluído(s) encontrado(s).';
+    }catch(error){reactivateFeedback.textContent=error.message;reactivateResults.innerHTML='<div class="empty">Não foi possível consultar o histórico.</div>';}
+  }
+  $('registration-reactivate-search-btn').addEventListener('click',searchDeletedRegistrations);
+  reactivateQuery.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();searchDeletedRegistrations();}});
   $('registration-delete-search-btn').addEventListener('click',searchRegistrations);
   deleteQuery.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();searchRegistrations();}});
   $('presence-admin-refresh').addEventListener('click',loadList);
@@ -2344,6 +2398,12 @@ window.supabaseReady.then(async () => {
 </script>
 
 <style>
+.registration-reactivate-panel{margin-top:24px;padding:16px;border:1px solid rgba(57,217,138,.42);border-radius:15px;background:rgba(14,48,37,.3)}
+.registration-reactivate-panel h3{margin:0 0 8px;color:#8af0ba;font-size:17px}
+.registration-reactivate-search{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px}
+.registration-reactivate-search input{width:100%;background:#f8fbff;color:#111827}
+.registration-reactivate-search button{background:linear-gradient(135deg,#73e7a8,#27b875);border-color:#73e7a8;color:#062015}
+@media(max-width:620px){.registration-reactivate-search{grid-template-columns:1fr}.registration-reactivate-search button{width:100%}}
 .registration-delete-panel{margin-top:24px;padding:16px;border:1px solid rgba(255,112,112,.42);border-radius:15px;background:rgba(44,20,29,.32)}
 .registration-delete-panel h3{margin:0 0 8px;color:#ffb7b7;font-size:17px}
 .registration-delete-search{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px}
