@@ -31,6 +31,26 @@
 @media(prefers-reduced-motion:reduce){.lv-bronze,.lv-silver,.lv-gold{animation:none}}
 .legend{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.legend span{font-size:12px;border:1px solid var(--line);border-radius:8px;padding:5px 8px}
 
+
+.rank-guide-demo{margin:14px 0;border:1px solid #28517a;border-radius:14px;overflow:hidden;background:#07182b}
+.rank-guide-row{display:grid;grid-template-columns:34px 44px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:53px;padding:7px 12px;border-bottom:1px solid #29415f;background:linear-gradient(100deg,#07182b,#10243b)}
+.rank-guide-row:last-child{border-bottom:0}
+.rank-guide-row>b{color:#ffd15b;text-align:center;font-size:17px}
+.rank-guide-row>strong{overflow-wrap:anywhere}
+.rank-mini{width:31px;height:35px;display:grid;place-items:center;clip-path:polygon(50% 0,95% 18%,88% 70%,50% 100%,12% 70%,5% 18%);border:2px solid #e9edf5;box-shadow:0 0 8px #fff5}
+.rank-mini i{font-style:normal;color:#fff;font-size:16px;text-shadow:0 1px 3px #000}
+.rank-white{background:linear-gradient(135deg,#fff,#cbd5e1);border-color:#fff}
+.rank-white i{color:#243044}
+.rank-gray{background:linear-gradient(135deg,#cbd5e1,#596575);border-color:#e2e8f0}
+.rank-blue{background:linear-gradient(135deg,#39a8ff,#064b9b);border-color:#7bc5ff}
+.rank-yellow{background:linear-gradient(135deg,#fff16a,#b98a00);border-color:#fff16a}
+.rank-green{background:linear-gradient(135deg,#63ed9b,#08753b);border-color:#8affb7}
+.rank-black{background:linear-gradient(135deg,#697386,#080b12);border-color:#c0cce0}
+.rank-max{background:linear-gradient(135deg,#f7fbff,#9eabc0);border:2px solid #fff;color:#23334a;box-shadow:0 0 12px #dce6f5}
+.rank-max i{color:#263a57;font-size:21px}
+.rank-label{color:#ffd15b;font-size:12px;font-weight:900;white-space:nowrap}
+@media(max-width:440px){.rank-guide-row{grid-template-columns:27px 36px minmax(0,1fr) auto;gap:7px;padding:7px}.rank-label{font-size:11px}}
+
 </style>
 </head>
 <body><main>
@@ -107,6 +127,27 @@
 
 <section class="panel">
 <h2>7. Tabela de cores e níveis</h2>
+<h3>Como as patentes aparecem na fila</h3>
+<p>Na lista de confirmação, cada participante tem sua posição, a patente correspondente ao nível, o nome, a categoria e o horário de entrada. A patente é exibida em um escudo esportivo com acabamento metálico, cor e símbolos progressivos.</p>
+<div class="rank-guide-demo" aria-label="Exemplos ilustrativos de patentes">
+  <div class="rank-guide-row"><b>1º</b><span class="rank-mini rank-white"><i>✦</i></span><strong>Participante</strong><span class="rank-label">Nível 1</span></div>
+  <div class="rank-guide-row"><b>2º</b><span class="rank-mini rank-gray"><i>◆</i></span><strong>Participante</strong><span class="rank-label">Nível 10</span></div>
+  <div class="rank-guide-row"><b>3º</b><span class="rank-mini rank-blue"><i>★</i></span><strong>Participante</strong><span class="rank-label">Nível 20</span></div>
+  <div class="rank-guide-row"><b>4º</b><span class="rank-mini rank-yellow"><i>✪</i></span><strong>Participante</strong><span class="rank-label">Nível 30</span></div>
+  <div class="rank-guide-row"><b>5º</b><span class="rank-mini rank-green"><i>❖</i></span><strong>Participante</strong><span class="rank-label">Nível 50</span></div>
+  <div class="rank-guide-row"><b>6º</b><span class="rank-mini rank-black"><i>⬟</i></span><strong>Participante</strong><span class="rank-label">Nível 80</span></div>
+  <div class="rank-guide-row"><b>7º</b><span class="rank-mini rank-max"><i>♛</i></span><strong>Participante</strong><span class="rank-label">Nível 100</span></div>
+</div>
+<p class="muted">Os nomes e posições acima são apenas exemplos para explicar o visual. Na fila real aparecem os participantes cadastrados, na ordem atual. A patente acompanha automaticamente o nível de cada pessoa. O nível 100 recebe a coroa prateada especial.</p>
+<h3>Como ler a fila</h3>
+<ul>
+<li><strong>Posição:</strong> ordem atual de chegada.</li>
+<li><strong>Patente:</strong> escudo e identificação do nível do participante.</li>
+<li><strong>Nome:</strong> nome exibido no cadastro.</li>
+<li><strong>Categoria:</strong> ADM, ZAP ou CON, conforme o cadastro e as permissões.</li>
+<li><strong>Entrada:</strong> data e hora registradas pelo sistema.</li>
+</ul>
+
 <h3>Níveis 1 a 100</h3>
 
 <div class="level-grid" aria-label="Representação visual dos níveis de 1 a 100">
