@@ -1282,28 +1282,37 @@ window.supabaseReady.then(async () => {
   function getLevelInsignia(level) {
     if (level === 100) return '<span class="level-insignia level-insignia-max" aria-hidden="true">♛</span>';
     const palette = getLevelPalette(level);
-    // Silhueta poligonal própria para cada patente (varia lados e proporções).
-    const sides = 5 + ((level * 7) % 6);
-    const points = [];
-    for (let i = 0; i < sides; i++) {
-      const angle = -Math.PI / 2 + i * Math.PI * 2 / sides + (level % 9) * .013;
-      const radius = 13 + ((level * (i + 3) * 17) % 8);
-      points.push([21 + Math.cos(angle) * radius, 23 + Math.sin(angle) * radius]);
-    }
-    const outerPath = points.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ')+' Z';
-    const innerPoints = points.map(p=>[21+(p[0]-21)*.78,23+(p[1]-23)*.78]);
-    const innerPath = innerPoints.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ')+' Z';
+    // Código visual de três símbolos: combinação exclusiva para cada nível 1–99.
     const symbols = ['✦','◆','★','⬟','✧','✪','❖','⬢','✥','✣'];
     const code = level - 1;
     const glyphs = symbols[Math.floor(code/100)%10] + symbols[Math.floor(code/10)%10] + symbols[code%10];
-    const bars = Math.min(5,Math.floor((level-1)/10)+1);
-    const shield = '<svg class="rank-shield" viewBox="0 0 42 48" role="img" aria-label="Patente exclusiva do nível '+level+'">' +
+    // A silhueta combina número de lados, proporção, inclinação e recortes
+    // calculados pelo nível, evitando repetir a mesma composição de patente.
+    const sides = 5 + (level % 6);
+    const rotation = -Math.PI / 2 + ((level % 11) - 5) * .018;
+    const widthFactor = .78 + ((level * 7) % 23) / 100;
+    const heightFactor = .82 + ((level * 13) % 19) / 100;
+    const points = [];
+    for (let i = 0; i < sides; i++) {
+      const angle = rotation + i * Math.PI * 2 / sides;
+      const pulse = ((level * (i + 3) * 17) % 9) - 4;
+      const radius = 15 + pulse * .55;
+      points.push([21 + Math.cos(angle) * radius * widthFactor, 23 + Math.sin(angle) * radius * heightFactor]);
+    }
+    const outerPath = points.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ')+' Z';
+    const innerPoints = points.map((p,i)=>[21+(p[0]-21)*(.70 + (level%4)*.025),23+(p[1]-23)*(.70 + (level%4)*.025)]);
+    const innerPath = innerPoints.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ')+' Z';
+    const bars = 1 + (level % 5);
+    const crest = ['★','♛','✦','⚽','◆','✪'][level % 6];
+    const sideMark = level % 2 ? 'M5 18 L10 13 L12 17 L8 22 Z' : 'M37 18 L32 13 L30 17 L34 22 Z';
+    const shield = '<svg class="rank-shield rank-shield-' + level + '" viewBox="0 0 42 48" role="img" aria-label="Patente exclusiva do nível '+level+'">' +
       '<defs><linearGradient id="rank-metal-'+level+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff7d6"/><stop offset=".38" stop-color="'+(palette?.border||'#d8e1ef')+'"/><stop offset="1" stop-color="#4b5563"/></linearGradient></defs>' +
       '<path d="'+outerPath+'" transform="translate(0 2)" fill="url(#rank-metal-'+level+')" stroke="#f7e7ad" stroke-width="1.5"/>' +
       '<path d="'+innerPath+'" transform="translate(0 2)" fill="'+(palette?.badge||'#536273')+'" stroke="#111827" stroke-width="1"/>' +
-      '<path d="M12 14 L21 9 L30 14 L28 18 L21 14 L14 18 Z" fill="#fff2c6" opacity=".9"/>' +
+      '<path d="'+sideMark+'" fill="#fff2c6" opacity=".9"/>' +
+      '<text x="21" y="13" text-anchor="middle" font-size="6" font-weight="900" fill="#fff2c6">'+crest+'</text>' +
       '<text x="21" y="27" text-anchor="middle" font-size="9" font-weight="900" fill="#fff">'+glyphs+'</text>' +
-      '<path d="'+Array.from({length:bars},(_,i)=>'<path d="M'+(13+i*3.2)+' 32 l3 3 l3 -3" fill="none" stroke="#fff0bd" stroke-width="1.6"/>').join('')+'" />' +
+      Array.from({length:bars},(_,i)=>'<path d="M'+(13+i*3.2)+' 33 l3 3 l3 -3" fill="none" stroke="#fff0bd" stroke-width="1.5"/>').join('') +
       '</svg>';
     return '<span class="level-insignia" aria-hidden="true">'+shield+'</span>';
   }
