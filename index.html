@@ -466,6 +466,28 @@ button:not(.remove){background:linear-gradient(135deg,#267b49,#b58a2d)!important
 .queue-level-badge.level-tier-100{border:1px solid #eaf2ff!important;background:linear-gradient(135deg,#eef4ff,#aebbd0)!important;color:#263a57!important}
 @media(max-width:420px){.queue-level-badge{gap:4px;padding:2px 6px;font-size:11px}.rank-shield{width:25px;height:29px}}
 </style>
+
+<style>
+/* Fila em formato de tabela, seguindo a referência visual enviada. */
+.queue-table-wrap{width:100%;overflow-x:auto;border:1px solid rgba(65,166,255,.65);border-radius:16px;background:rgba(1,8,20,.92);box-shadow:0 0 22px rgba(0,125,255,.16)}
+.queue-table-head,.queue-table-row{display:grid;grid-template-columns:68px minmax(145px,190px) minmax(150px,1fr) 112px 150px;align-items:center;gap:10px}
+.queue-table-head{min-width:700px;padding:13px 12px;background:linear-gradient(180deg,#0c3158,#07182e);border-bottom:2px solid #168fe4;color:#f5f9ff;font-weight:950;text-align:center;text-shadow:0 1px 5px #000}
+.queue-table-body{display:flex;flex-direction:column;gap:0;min-width:700px}
+.queue-table-row{min-height:58px;padding:8px 12px;border:0;border-bottom:1px solid rgba(108,158,208,.34);border-radius:0;background:linear-gradient(100deg,rgba(4,16,34,.98),rgba(7,23,43,.96));box-shadow:none}
+.queue-table-row:last-child{border-bottom:0}
+.queue-table-row:hover{transform:none;background:linear-gradient(100deg,rgba(8,35,66,.98),rgba(8,27,49,.98));border-color:rgba(48,174,255,.65)}
+.queue-position{text-align:center;font-size:19px;font-weight:1000;color:#f5d34f;text-shadow:0 0 9px rgba(255,205,45,.25)}
+.queue-rank-cell{display:flex;justify-content:center;align-items:center;min-width:0}
+.queue-rank-cell .queue-level-badge{margin:0;justify-content:center;max-width:100%;font-size:11px}
+.queue-rank-cell .rank-shield{width:30px;height:34px}
+.queue-player-name{min-width:0;overflow-wrap:anywhere;font-size:16px;font-weight:850;color:#fff}
+.queue-category-tag{justify-self:center;margin:0;min-width:68px;text-align:center}
+.queue-category-tag.adm-category-tag{color:#ffe08a;background:rgba(255,190,35,.16);border:1px solid rgba(255,205,65,.72);box-shadow:0 0 10px rgba(255,190,35,.18)}
+.queue-entry-time{text-align:center;color:#e8f1fc;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.queue-admin-rank{display:inline-flex;align-items:center;gap:5px;padding:5px 8px;border-radius:8px;background:linear-gradient(135deg,#fff0a6,#d89c20);border:1px solid #fff0a6;color:#251a00;font-size:12px;font-weight:1000;white-space:nowrap}
+@media(max-width:650px){.queue-table-head,.queue-table-row{grid-template-columns:48px 125px minmax(130px,1fr) 78px 128px;gap:6px;padding-left:8px;padding-right:8px}.queue-table-head{font-size:12px}.queue-position{font-size:16px}.queue-player-name{font-size:14px}.queue-entry-time{font-size:11px}.queue-rank-cell .queue-level-badge{font-size:10px}.queue-rank-cell .rank-shield{width:25px;height:29px}}
+</style>
+
 </head>
 <body>
 <div id="site-maintenance-overlay" hidden role="alert" aria-live="assertive">
@@ -530,7 +552,7 @@ button:not(.remove){background:linear-gradient(135deg,#267b49,#b58a2d)!important
  <div class="card"><div class="muted">👥 Lista atual</div><div class="metric" id="count">0</div></div>
  <div class="card"><div class="muted">🧤 Goleiros</div><div class="metric" id="keepers">0</div></div>
 </section>
-<section class="panel queue-panel"><h2>📋 LISTA DE CONFIRMAÇÃO PELADA</h2><div id="sundayDates" class="muted" aria-live="polite" style="margin:-5px 0 14px;line-height:1.8;color:#ffd34a;font-weight:750">Carregando domingos do ano...</div><div class="actions" style="margin-bottom:14px"><button class="secondary" id="copyNamesBtn" type="button">COPIAR NOMES</button><span id="copyNamesResult" class="muted" role="status" aria-live="polite"></span><button class="secondary" id="refreshBtn">Atualizar lista</button></div><div id="queue" class="list"><div class="empty">Carregando jogadores...</div></div></section>
+<section class="panel queue-panel"><h2>📋 LISTA DE CONFIRMAÇÃO PELADA</h2><div id="sundayDates" class="muted" aria-live="polite" style="margin:-5px 0 14px;line-height:1.8;color:#ffd34a;font-weight:750">Carregando domingos do ano...</div><div class="actions" style="margin-bottom:14px"><button class="secondary" id="copyNamesBtn" type="button">COPIAR NOMES</button><span id="copyNamesResult" class="muted" role="status" aria-live="polite"></span><button class="secondary" id="refreshBtn">Atualizar lista</button></div><div class="queue-table-wrap"><div class="queue-table-head" aria-hidden="true"><span>Posição</span><span>Patente</span><span>Nome</span><span>Categoria</span><span>Entrada</span></div><div id="queue" class="list queue-table-body"><div class="empty">Carregando jogadores...</div></div></div></section>
 <section class="panel teams-panel" aria-labelledby="teamsTitle">
   <h2 id="teamsTitle">⚽ FORMAR TIMES</h2>
   <div class="muted" style="margin:-5px 0 13px">Sorteio aleatório dos jogadores de linha em equipes de 4. Os goleiros ficam separados e não ocupam vagas.</div>
@@ -1349,25 +1371,22 @@ window.supabaseReady.then(async () => {
       const linePlayers = players.filter(player => !player.is_goalkeeper);
       const goalkeeperPlayers = players.filter(player => player.is_goalkeeper);
       const renderPlayer = (player, index, showKeeperTag = false) => {
-        const category = 'Convidado';
-        const adminPlayer = false;
-        const promotionReductionDays = 0;
-        const zapLevel = getGuestLevel(player.player?.name);
-        const nameClass = 'guest-name';
-        const nameStyle = ' style="' + getLevelNameStyle(zapLevel) + '"';
+        const rawCategory = String(player.player?.entry_category || '').trim().toUpperCase();
+        const adminPlayer = rawCategory === 'ADM';
+        const guestPlayer = player.is_guest === true || rawCategory === 'CONVIDADO' || rawCategory === 'CON';
+        const categoryLabel = adminPlayer ? 'ADM' : guestPlayer ? 'CON' : 'ZAP';
+        const zapLevel = adminPlayer ? null : getGuestLevel(player.player?.name);
+        const playerName = escapeHtml(displayPlayerName(player.player?.name));
+        const entryTime = player.arrived_at
+          ? new Intl.DateTimeFormat('pt-BR', {timeZone:'America/Fortaleza', day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'}).format(new Date(player.arrived_at))
+          : '—';
         return `
-        <div class="person">
-          <div class="left">
-            <div class="num ${adminPlayer ? 'adm-position-num' : ''}">${index + 1}</div>
-            <div>
-              <span class="name ${nameClass}"${nameStyle}>${escapeHtml(displayPlayerName(player.player?.name))}</span>
-              ${!adminPlayer ? getLevelBadgeHtml(zapLevel) : ''}
-              
-              <span class="queue-category-tag guest-tag">CONVIDADO</span>
-              ${showKeeperTag ? '<span class="tag">🧤 GOLEIRO</span>' : ''}
-              <div class="muted">${new Intl.DateTimeFormat('pt-BR', {timeZone:'America/Fortaleza', day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'}).format(new Date(player.arrived_at))} • entrada na lista</div>
-            </div>
-          </div>
+        <div class="person queue-table-row">
+          <span class="queue-position ${adminPlayer ? 'adm-position-num' : ''}">${index + 1}º</span>
+          <span class="queue-rank-cell">${adminPlayer ? '<span class="queue-admin-rank" title="Administrador">♛ ADM</span>' : getLevelBadgeHtml(zapLevel)}</span>
+          <span class="queue-player-name"><span class="name ${adminPlayer ? 'adm-name' : guestPlayer ? 'guest-name' : 'zap-name'}">${playerName}</span>${showKeeperTag ? '<span class="tag">🧤 GOLEIRO</span>' : ''}</span>
+          <span class="queue-category-tag ${adminPlayer ? 'adm-category-tag' : guestPlayer ? 'guest-tag' : 'group-tag'}">${categoryLabel}</span>
+          <span class="queue-entry-time">${entryTime}</span>
         </div>`;
       };
       $('queue').innerHTML = linePlayers.length ? linePlayers.map((player, index) => renderPlayer(player, index)).join('') : '<div class="empty">Nenhum jogador de linha na fila.</div>';
