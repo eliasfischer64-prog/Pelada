@@ -465,7 +465,7 @@ button:hover:not(:disabled){box-shadow:none!important}
 <section class="panel queue-panel"><h2>📋 LISTA DE CONFIRMAÇÃO PELADA</h2><div id="sundayDates" class="muted" aria-live="polite" style="margin:-5px 0 14px;line-height:1.8;color:#ffd34a;font-weight:750">Carregando domingos do ano...</div><div class="actions" style="margin-bottom:14px"><button class="secondary" id="copyNamesBtn" type="button">COPIAR NOMES</button><span id="copyNamesResult" class="muted" role="status" aria-live="polite"></span><button class="secondary" id="refreshBtn">Atualizar lista</button></div><div id="queue" class="list"><div class="empty">Carregando jogadores...</div></div></section>
 <section class="panel teams-panel" aria-labelledby="teamsTitle">
   <h2 id="teamsTitle">⚽ FORMAR TIMES</h2>
-  <div class="muted" style="margin:-5px 0 13px">Sorteio aleatório usando os participantes que estão na fila. Cada equipe terá até 4 jogadores, contando os goleiros.</div>
+  <div class="muted" style="margin:-5px 0 13px">Sorteio aleatório dos jogadores de linha em equipes de 4. Os goleiros ficam separados e não ocupam vagas.</div>
   <div class="teams-actions">
     <button id="drawTeamsBtn" type="button">🎲 SORTEAR TIMES</button>
     <button id="copyTeamsBtn" class="secondary" type="button" disabled>📋 COPIAR TIMES</button>
@@ -1905,6 +1905,7 @@ window.supabaseReady.then(async () => {
 (() => {
   const byId = id => document.getElementById(id);
   let currentTeams = [];
+  let currentGoalkeepers = [];
   const getCurrentQueue = () => {
     const source = Array.isArray(window.PELADA_TEAM_QUEUE) ? window.PELADA_TEAM_QUEUE :
       (Array.isArray(window.__PELADA_FALLBACK_QUEUE) ? window.__PELADA_FALLBACK_QUEUE : []);
@@ -1936,12 +1937,14 @@ window.supabaseReady.then(async () => {
     const copy = byId('copyTeamsBtn');
     result.replaceChildren();
     currentTeams = [];
-    if (!queue.length) {
+    currentGoalkeepers = queue.filter(player => player.goalkeeper);
+    const fieldPlayers = queue.filter(player => !player.goalkeeper);
+    if (!fieldPlayers.length && !currentGoalkeepers.length) {
       status.textContent = 'A fila está vazia ou ainda está carregando. Atualize a lista e tente novamente.';
       copy.disabled = true;
       return;
     }
-    const shuffled = shuffle(queue);
+    const shuffled = shuffle(fieldPlayers);
     for (let i = 0; i < shuffled.length; i += 4) currentTeams.push(shuffled.slice(i, i + 4));
     currentTeams.forEach((team, index) => {
       const card = document.createElement('article');
@@ -1951,28 +1954,48 @@ window.supabaseReady.then(async () => {
       const list = document.createElement('ol');
       team.forEach(player => {
         const li = document.createElement('li');
-        li.textContent = player.name + (player.goalkeeper ? ' 🧤' : '');
+        li.textContent = player.name;
         list.append(li);
       });
       const count = document.createElement('div');
       count.className = 'team-count';
-      count.textContent = team.length + (team.length === 1 ? ' jogador' : ' jogadores');
+      count.textContent = team.length + (team.length === 1 ? ' jogador de linha' : ' jogadores de linha');
       card.append(heading, list, count);
       result.append(card);
     });
-    const remainder = queue.length % 4;
-    status.textContent = queue.length + ' participantes distribuídos em ' + currentTeams.length +
-      (currentTeams.length === 1 ? ' equipe.' : ' equipes.') +
-      (remainder ? ' A última equipe ficou com ' + remainder + ' jogador(es).' : ' Todas as equipes têm 4 jogadores.');
+    if (currentGoalkeepers.length) {
+      const card = document.createElement('article');
+      card.className = 'team-card';
+      const heading = document.createElement('h3');
+      heading.textContent = '🧤 GOLEIROS';
+      const list = document.createElement('ol');
+      currentGoalkeepers.forEach(player => {
+        const li = document.createElement('li');
+        li.textContent = player.name;
+        list.append(li);
+      });
+      const count = document.createElement('div');
+      count.className = 'team-count';
+      count.textContent = currentGoalkeepers.length + (currentGoalkeepers.length === 1 ? ' goleiro (fora da contagem dos times)' : ' goleiros (fora da contagem dos times)');
+      card.append(heading, list, count);
+      result.append(card);
+    }
+    const remainder = fieldPlayers.length % 4;
+    status.textContent = fieldPlayers.length + ' jogadores de linha distribuídos em ' + currentTeams.length +
+      (currentTeams.length === 1 ? ' time.' : ' times.') +
+      (remainder ? ' O último time ficou com ' + remainder + ' jogador(es).' : (fieldPlayers.length ? ' Todos os times têm 4 jogadores.' : '')) +
+      (currentGoalkeepers.length ? ' ' + currentGoalkeepers.length + (currentGoalkeepers.length === 1 ? ' goleiro exibido separadamente.' : ' goleiros exibidos separadamente.') : ' Nenhum goleiro na fila.');
     copy.disabled = false;
   }
   async function copyTeams() {
-    if (!currentTeams.length) return;
-    const text = currentTeams.map((team, index) =>
+    if (!currentTeams.length && !currentGoalkeepers.length) return;
+    const sections = currentTeams.map((team, index) =>
       'TIME ' + (index + 1) + '\n' + team.map((player, i) =>
-        (i + 1) + '. ' + player.name + (player.goalkeeper ? ' (GOLEIRO)' : '')
+        (i + 1) + '. ' + player.name
       ).join('\n')
-    ).join('\n\n');
+    );
+    if (currentGoalkeepers.length) sections.push('GOLEIROS (NÃO CONTAM NAS EQUIPES)\n' + currentGoalkeepers.map((player, i) => (i + 1) + '. ' + player.name).join('\n'));
+    const text = sections.join('\n\n');
     try {
       if (navigator.clipboard && window.isSecureContext) {
         await navigator.clipboard.writeText(text);
