@@ -526,7 +526,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     <p class="maintenance-kicker">PELADA ONLINE • QUADRA CJ ALVORADA</p>
     <h1 id="maintenance-title">Site em Manutenção</h1>
     <p class="maintenance-message">A área pública está temporariamente indisponível. Aguarde a abertura oficial da fila.</p>
-    <button type="button" id="maintenance-entry-sound" class="secondary" style="width:100%;margin-top:14px;border-color:rgba(255,207,77,.7);color:#ffe28a;background:linear-gradient(135deg,#263d58,#12243a)">🔊 Ativar vinheta de entrada</button>
+    <button type="button" id="maintenance-entry-sound" class="secondary" style="width:100%;margin-top:14px;border-color:rgba(255,207,77,.7);color:#ffe28a;background:linear-gradient(135deg,#263d58,#12243a)">🔊 Ativar música da manutenção</button>
     <div class="maintenance-divider"></div>
     <form id="maintenance-admin-login" class="maintenance-login">
       <h2>🔐 Acesso exclusivo do ADM</h2>
@@ -2639,40 +2639,41 @@ window.supabaseReady.then(async () => {
 </script>
 
 <script>
-/* Música da entrada pública: toca quando a permissão libera o acesso e para ao voltar à manutenção. */
+/* Música exclusiva da tela Site em Manutenção. Para ao liberar o site. */
 (() => {
   const button = document.getElementById('maintenance-entry-sound');
   const overlay = document.getElementById('site-maintenance-overlay');
   if (!overlay) return;
-  const audio = new Audio('/sunsides-exciting-sports-competitions-199525.mp3');
+  const audio = new Audio('https://assets.mixkit.co/music/184/184.mp3');
   audio.preload = 'auto';
   audio.loop = true;
   let active = false;
   const play = async () => {
+    if (overlay.hidden) return;
     try {
       await audio.play();
       active = true;
-      if (button) button.textContent = '🔊 Música da entrada ativada';
+      if (button) button.textContent = '🔊 Música da manutenção ativada';
     } catch {
-      if (button) button.textContent = '▶️ Tocar música da entrada';
+      if (button) button.textContent = '▶️ Tocar música da manutenção';
     }
   };
   const stop = () => {
     audio.pause();
     audio.currentTime = 0;
     active = false;
-    if (button) button.textContent = '▶️ Tocar música da entrada';
+    if (button) button.textContent = '🔊 Ativar música da manutenção';
   };
   button?.addEventListener('click', () => {
     if (active) { stop(); return; }
     play();
   });
   const sync = () => {
-    if (overlay.hidden) play();
-    else stop();
+    if (overlay.hidden) stop();
+    else play();
   };
   new MutationObserver(sync).observe(overlay, { attributes: true, attributeFilter: ['hidden'] });
-  if (overlay.hidden) play();
+  if (!overlay.hidden) play();
 })();
 </script>
 
