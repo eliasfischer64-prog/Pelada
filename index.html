@@ -536,6 +536,14 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       <button type="submit" id="maintenance-admin-submit">Entrar como ADM</button>
       <p id="maintenance-admin-feedback" role="status" aria-live="polite"></p>
     </form>
+    <div class="maintenance-divider"></div>
+    <form id="maintenance-public-request" class="maintenance-login">
+      <h2>🔑 Solicitar Permissão de Entrada</h2>
+      <label for="maintenance-public-name">Nome completo</label>
+      <input id="maintenance-public-name" name="public_name" autocomplete="name" minlength="2" maxlength="60" placeholder="Digite seu nome completo" required>
+      <button type="submit" id="maintenance-public-submit">Enviar pedido ao ADM</button>
+      <p id="maintenance-public-feedback" role="status" aria-live="polite"></p>
+    </form>
     <p class="maintenance-footnote">O acesso público será liberado automaticamente no horário oficial de abertura: segunda-feira, às 12h (horário de Natal/RN).</p>
     <span class="maintenance-preservation">Seus dados e seu histórico permanecem preservados.</span>
   </div>
@@ -2470,6 +2478,78 @@ window.supabaseReady.then(async () => {
   const API='https://hsrzvjwygzoleylunihi.supabase.co/functions/v1/panel-admin-access';
   const PUBLIC_KEY='sb_publishable_04GxH8RQgOJXlrROGPugew_GrHcTMy8';
   const TOKEN_KEY='pelada_maintenance_admin_token_v1';
+  const PUBLIC_ACCESS_KEY='pelada_maintenance_public_access_v1';
+  const REQUEST_KEY='pelada_maintenance_request_v1';
+  const requestForm=document.getElementById('maintenance-public-request');
+  const requestName=document.getElementById('maintenance-public-name');
+  const requestButton=document.getElementById('maintenance-public-submit');
+  const requestFeedback=document.getElementById('maintenance-public-feedback');
+  let requestPollTimer=null;
+  async function publicCall(action,body={}){
+    const response=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json','apikey':PUBLIC_KEY,'Authorization':'Bearer '+PUBLIC_KEY},body:JSON.stringify({action,...body})});
+    const payload=await response.json().catch(()=>({error:'Resposta inválida do servidor.'}));
+    if(!response.ok)throw new Error(payload.error||'Não foi possível concluir o pedido.');
+    return payload;
+  }
+  function enterWithPublicPermission(name){
+    sessionStorage.setItem(PUBLIC_ACCESS_KEY,'approved');
+    window.PELADA_MAINTENANCE_ADMIN_BYPASS=true;
+    const overlay=document.getElementById('site-maintenance-overlay');
+    if(overlay)overlay.hidden=true;
+    document.body.style.overflow='';
+    requestFeedback.textContent='Permissão aprovada para '+name+'. Acesso público liberado neste dispositivo.';
+  }
+  async function pollPublicRequest(){
+    const saved=JSON.parse(sessionStorage.getItem(REQUEST_KEY)||'null');
+    if(!saved?.request_id||!saved?.request_secret)return;
+    try{
+      const result=await publicCall('poll_maintenance_access',{request_id:saved.request_id,request_secret:saved.request_secret});
+      if(result.status==='approved'&&result.access_token){
+        sessionStorage.setItem(PUBLIC_ACCESS_KEY,result.access_token);
+        sessionStorage.removeItem(REQUEST_KEY);
+        enterWithPublicPermission(requestName?.value.trim()||'participante');
+        requestFeedback.textContent='Pedido aprovado! Entrada liberada durante a manutenção.';
+        if(requestPollTimer)clearInterval(requestPollTimer);
+        requestButton.disabled=false;
+        return;
+      }
+      if(result.status==='rejected'||result.status==='expired'){
+        sessionStorage.removeItem(REQUEST_KEY);
+        if(requestPollTimer)clearInterval(requestPollTimer);
+        requestFeedback.textContent=result.status==='rejected'?'Pedido recusado pelo ADM.':'Este pedido expirou. Envie uma nova solicitação.';
+        requestButton.disabled=false;
+        return;
+      }
+      requestFeedback.textContent='Pedido enviado. Aguardando aprovação de Lins Fischer…';
+    }catch(error){requestFeedback.textContent=error.message;}
+  }
+  requestForm?.addEventListener('submit',async event=>{
+    event.preventDefault();
+    const fullName=requestName.value.trim().replace(/\\s+/g,' ');
+    if(fullName.length<2){requestFeedback.textContent='Informe seu nome completo.';return;}
+    requestButton.disabled=true;
+    requestFeedback.textContent='Enviando pedido ao ADM…';
+    try{
+      const result=await publicCall('request_maintenance_access',{name:fullName});
+      sessionStorage.setItem(REQUEST_KEY,JSON.stringify({request_id:result.request_id,request_secret:result.request_secret}));
+      requestFeedback.textContent='Pedido enviado. Aguardando aprovação de Lins Fischer…';
+      if(requestPollTimer)clearInterval(requestPollTimer);
+      await pollPublicRequest();
+      requestPollTimer=setInterval(pollPublicRequest,4000);
+    }catch(error){requestFeedback.textContent=error.message;requestButton.disabled=false;}
+  });
+  async function validateSavedPublicAccess(){
+    const token=sessionStorage.getItem(PUBLIC_ACCESS_KEY);
+    if(!token||token==='approved')return;
+    try{
+      const result=await publicCall('validate_maintenance_access',{access_token:token});
+      enterWithPublicPermission(result.name);
+    }catch{sessionStorage.removeItem(PUBLIC_ACCESS_KEY);}
+  }
+  const pendingRequest=JSON.parse(sessionStorage.getItem(REQUEST_KEY)||'null');
+  if(pendingRequest){requestButton.disabled=true;pollPublicRequest();requestPollTimer=setInterval(pollPublicRequest,4000);}
+  validateSavedPublicAccess();
+
   const feedback=document.getElementById('maintenance-admin-feedback');
   const pin=document.getElementById('maintenance-admin-pin');
   const submit=document.getElementById('maintenance-admin-submit');
