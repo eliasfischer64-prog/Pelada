@@ -2531,7 +2531,7 @@ window.supabaseReady.then(async () => {
   }
   requestForm?.addEventListener('submit',async event=>{
     event.preventDefault();
-    const fullName=requestName.value.trim().replace(/\\s+/g,' ');
+    const fullName=requestName.value.trim().replace(/\s+/g,' ');
     if(fullName.length<2){requestFeedback.textContent='Informe seu nome completo.';return;}
     requestButton.disabled=true;
     requestFeedback.textContent='Enviando pedido ao ADM…';
