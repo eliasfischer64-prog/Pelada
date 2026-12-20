@@ -441,6 +441,22 @@ button.secondary{border-color:rgba(255,211,106,.38)}
 .foot::after{content:"  ✨ Feliz Natal! 🎄"}
 @media(prefers-reduced-motion:reduce){body::before{animation:none}}
 </style>
+
+<style id="site-pelada-christmas-theme">
+:root{--bg:#071b16;--panel:#102b22;--line:#b88b35;--muted:#c5d8cb;--green:#37d67a;--gold:#ffd166;--red:#d94747}
+body{background-image:linear-gradient(180deg,rgba(4,28,19,.76),rgba(5,16,24,.82)),url('/fundo_pelada_4k.jpg'),radial-gradient(ellipse at top,#17633f,#071b16)!important;background-color:#071b16!important}
+body:before{content:"";position:fixed;inset:0;z-index:9998;pointer-events:none;opacity:.48;background-image:radial-gradient(2px 2px at 20px 30px,#fff 98%,transparent),radial-gradient(2px 2px at 80px 120px,#fff 98%,transparent),radial-gradient(1.5px 1.5px at 150px 70px,#fff 98%,transparent),radial-gradient(2px 2px at 220px 180px,#fff 98%,transparent),radial-gradient(1.5px 1.5px at 300px 40px,#fff 98%,transparent);background-size:340px 220px;animation:peladaSnow 12s linear infinite}
+body:after{content:"🎄  TEMA NATALINO ATIVO  ✨";position:fixed;z-index:9999;top:10px;left:50%;transform:translateX(-50%);padding:8px 15px;border:1px solid #ffd166;border-radius:999px;background:linear-gradient(100deg,#9e2020,#145b37);color:#fff6d6;font-size:11px;font-weight:1000;letter-spacing:1px;box-shadow:0 3px 18px #0009,0 0 16px #ffd16655;white-space:nowrap;pointer-events:none}
+main{padding-top:62px!important}
+.card,.panel,.queue-panel,.entry-grid .panel{border-color:rgba(255,209,102,.58)!important;box-shadow:0 10px 30px rgba(0,0,0,.25),0 0 15px rgba(28,130,74,.16)!important}
+h1,.hero-head h1 span,.panel h2,.queue-panel h2{text-shadow:0 0 12px rgba(255,209,102,.28)}
+button:not(.remove){background:linear-gradient(135deg,#267b49,#b58a2d)!important;border-color:#ffd166!important;color:#fff!important}
+.clock,.metric-strip .card{border-color:#ffd166!important}
+.foot:after{content:"  •  ✨ FELIZ NATAL! 🎅🎁"}
+@keyframes peladaSnow{from{background-position:0 -220px,0 -220px,0 -220px,0 -220px,0 -220px}to{background-position:0 0,80px 220px,-40px 440px,30px 660px,100px 880px}}
+@media(prefers-reduced-motion:reduce){body:before{animation:none}}
+</style>
+
 </head>
 <body>
 <div id="site-maintenance-overlay" hidden role="alert" aria-live="assertive">
