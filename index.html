@@ -2677,6 +2677,44 @@ window.supabaseReady.then(async () => {
 })();
 </script>
 
+<script>
+/* Música do acesso público: toca com o site liberado e para ao entrar em manutenção. */
+(() => {
+  const overlay = document.getElementById('site-maintenance-overlay');
+  if (!overlay) return;
+  const audio = new Audio('/sunsides-exciting-sports-competitions-199525.mp3');
+  audio.preload = 'auto';
+  audio.loop = true;
+  let started = false;
+  const play = async () => {
+    if (!overlay.hidden) return;
+    try {
+      await audio.play();
+      started = true;
+    } catch {
+      /* O navegador pode exigir uma interação do visitante antes de liberar áudio. */
+    }
+  };
+  const stop = () => {
+    audio.pause();
+    audio.currentTime = 0;
+    started = false;
+  };
+  const sync = () => {
+    if (overlay.hidden) play();
+    else stop();
+  };
+  document.addEventListener('pointerdown', () => {
+    if (overlay.hidden && !started) play();
+  }, { passive: true });
+  document.addEventListener('keydown', () => {
+    if (overlay.hidden && !started) play();
+  });
+  new MutationObserver(sync).observe(overlay, { attributes: true, attributeFilter: ['hidden'] });
+  if (overlay.hidden) play();
+})();
+</script>
+
 </body></html>
 <style>
 /* Texto da opção ADM em preto, mantendo o efeito dourado do painel. */
