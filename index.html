@@ -398,6 +398,49 @@ button:hover:not(:disabled){box-shadow:none!important}
 .teams-status{min-height:20px;margin:8px 0;color:#b9d4e9;font-size:13px}
 @media(max-width:520px){.teams-actions button{width:100%}.teams-grid{grid-template-columns:1fr}}
 </style>
+<style>
+/* Edição especial de Natal — decoração visual, sem alterar a lógica da fila. */
+:root{
+  --green:#35d17b;
+  --gold:#ffd36a;
+  --red:#e84b55;
+  --green-glow:rgba(53,209,123,.22);
+  --gold-glow:rgba(255,211,106,.24);
+}
+body{position:relative}
+body::before{
+  content:"";
+  position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.32;
+  background-image:
+    radial-gradient(2px 2px at 24px 38px,rgba(255,255,255,.9) 98%,transparent),
+    radial-gradient(1.5px 1.5px at 110px 120px,rgba(255,255,255,.8) 98%,transparent),
+    radial-gradient(2px 2px at 190px 70px,rgba(255,255,255,.85) 98%,transparent),
+    radial-gradient(1.5px 1.5px at 280px 170px,rgba(255,255,255,.8) 98%,transparent);
+  background-size:320px 220px;
+  animation:natalSnow 18s linear infinite;
+}
+@keyframes natalSnow{from{background-position:0 -220px}to{background-position:0 220px}}
+main{position:relative;z-index:1}
+.hero-head .brand-kicker::after{
+  content:"  ✦ EDIÇÃO DE NATAL";
+  color:#ffd36a;
+  text-shadow:0 0 10px rgba(255,211,106,.5);
+}
+.hero-head h1 span{color:#ffd36a;text-shadow:0 0 16px rgba(255,211,106,.35)}
+.clock{border-color:rgba(255,211,106,.7);box-shadow:0 0 22px rgba(255,211,106,.2)}
+.card,.panel{border-color:rgba(255,211,106,.24)}
+.card:hover,.panel:hover{border-color:rgba(53,209,123,.55);box-shadow:0 16px 38px rgba(0,0,0,.28),0 0 24px rgba(53,209,123,.1)}
+.location-panel{border-color:rgba(232,75,85,.55);box-shadow:inset 4px 0 0 rgba(53,209,123,.8),0 8px 26px rgba(0,0,0,.25)}
+.countdown-panel{border-color:rgba(255,211,106,.58)}
+.countdown-headline{color:#76e6a7;text-shadow:0 0 16px rgba(53,209,123,.25)}
+.countdown-grid strong{color:#ffd36a}
+.person{border-color:rgba(53,209,123,.2)}
+.person:hover{border-color:rgba(255,211,106,.48)}
+button:not(.secondary):not(.remove){background:linear-gradient(135deg,#48dc8c,#18884e);border-color:#65e9a3;color:#052315}
+button.secondary{border-color:rgba(255,211,106,.38)}
+.foot::after{content:"  ✨ Feliz Natal! 🎄"}
+@media(prefers-reduced-motion:reduce){body::before{animation:none}}
+</style>
 </head>
 <body>
 <div id="site-maintenance-overlay" hidden role="alert" aria-live="assertive">
