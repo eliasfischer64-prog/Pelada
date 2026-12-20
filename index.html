@@ -2170,6 +2170,16 @@ window.supabaseReady.then(async () => {
       </div>
       <p class="presence-admin-help">Marque PRESENTE para autorizar +1 nível. Marque FALTOU para manter o nível atual. Após confirmar, o registro permanece até a abertura da próxima fila.</p>
       <div id="presence-admin-list" class="presence-admin-list"><div class="empty">Carregando participantes...</div></div>
+      <section class="registration-delete-panel" aria-labelledby="registration-delete-title">
+        <h3 id="registration-delete-title">🗂️ Exclusão de Cadastro</h3>
+        <p class="presence-admin-help">Pesquise pelo nome para localizar cadastro permanente, inclusive de convidados. A exclusão retira o participante da fila e preserva o histórico administrativo.</p>
+        <div class="registration-delete-search">
+          <input id="registration-delete-query" type="search" placeholder="Pesquisar nome do participante" autocomplete="off" maxlength="80">
+          <button type="button" id="registration-delete-search-btn">Pesquisar</button>
+        </div>
+        <div id="registration-delete-feedback" class="presence-admin-feedback" role="status" aria-live="polite"></div>
+        <div id="registration-delete-results" class="presence-admin-list"><div class="empty">Digite um nome para pesquisar.</div></div>
+      </section>
     </div>
   </section>
 </div>
@@ -2285,6 +2295,46 @@ window.supabaseReady.then(async () => {
       });
     }catch(error){$('presence-admin-list').innerHTML='<div class="empty"></div>';feedback(error.message);}
   }
+  const deleteQuery=$('registration-delete-query');
+  const deleteResults=$('registration-delete-results');
+  const deleteFeedback=$('registration-delete-feedback');
+  async function searchRegistrations(){
+    const query=deleteQuery.value.trim();
+    if(query.length<2){deleteFeedback.textContent='Digite pelo menos 2 letras.';return;}
+    deleteFeedback.textContent='Pesquisando cadastros...';
+    deleteResults.replaceChildren();
+    try{
+      const result=await call('pelada_registration_lookup',{query});
+      deleteResults.replaceChildren();
+      if(!result.results?.length){
+        deleteResults.innerHTML='<div class="empty">Nenhum cadastro ativo encontrado.</div>';
+        deleteFeedback.textContent='Pesquisa concluída.';
+        return;
+      }
+      result.results.forEach(entry=>{
+        const row=document.createElement('article');row.className='presence-admin-row';
+        const person=document.createElement('div');person.className='presence-admin-person';
+        const name=document.createElement('strong');name.textContent=entry.display_name;
+        const meta=document.createElement('div');meta.className='presence-admin-meta';meta.textContent='Categoria: '+entry.entry_category;
+        person.append(name,meta);
+        const actions=document.createElement('div');actions.className='presence-admin-actions';
+        const remove=document.createElement('button');remove.type='button';remove.className='absent';remove.textContent='Excluir cadastro';
+        remove.addEventListener('click',async()=>{
+          if(!window.confirm('Confirma a exclusão do cadastro de '+entry.display_name+'? O histórico será preservado.'))return;
+          remove.disabled=true;deleteFeedback.textContent='Excluindo '+entry.display_name+'...';
+          try{
+            const saved=await call('pelada_delete_registration',{normalized_name:entry.normalized_name});
+            deleteFeedback.textContent='Cadastro de '+saved.name+' excluído por '+saved.admin_name+'. Histórico preservado.';
+            await searchRegistrations();
+          }catch(error){deleteFeedback.textContent=error.message;remove.disabled=false;}
+        });
+        actions.append(remove);row.append(person,actions);deleteResults.append(row);
+      });
+      deleteFeedback.textContent=result.results.length+' cadastro(s) encontrado(s).';
+    }catch(error){deleteFeedback.textContent=error.message;deleteResults.innerHTML='<div class="empty">Não foi possível pesquisar os cadastros.</div>';}
+  }
+  $('registration-delete-search-btn').addEventListener('click',searchRegistrations);
+  deleteQuery.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();searchRegistrations();}});
   $('presence-admin-refresh').addEventListener('click',loadList);
   $('presence-admin-logout').addEventListener('click',async()=>{
     try{await call('logout');}catch(_){}
@@ -2293,6 +2343,14 @@ window.supabaseReady.then(async () => {
 })();
 </script>
 
+<style>
+.registration-delete-panel{margin-top:24px;padding:16px;border:1px solid rgba(255,112,112,.42);border-radius:15px;background:rgba(44,20,29,.32)}
+.registration-delete-panel h3{margin:0 0 8px;color:#ffb7b7;font-size:17px}
+.registration-delete-search{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px}
+.registration-delete-search input{width:100%;background:#f8fbff;color:#111827}
+.registration-delete-search button{background:linear-gradient(135deg,#ff8b8b,#d94c5c);border-color:#ff9da5;color:#26080d}
+@media(max-width:620px){.registration-delete-search{grid-template-columns:1fr}.registration-delete-search button{width:100%}}
+</style>
 </body></html>
 <style>
 /* Texto da opção ADM em preto, mantendo o efeito dourado do painel. */
