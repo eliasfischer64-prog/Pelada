@@ -2492,7 +2492,6 @@ window.supabaseReady.then(async () => {
     return payload;
   }
   function enterWithPublicPermission(name){
-    sessionStorage.setItem(PUBLIC_ACCESS_KEY,'approved');
     window.PELADA_MAINTENANCE_ADMIN_BYPASS=true;
     const overlay=document.getElementById('site-maintenance-overlay');
     if(overlay)overlay.hidden=true;
