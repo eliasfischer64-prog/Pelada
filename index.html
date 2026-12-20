@@ -2639,11 +2639,11 @@ window.supabaseReady.then(async () => {
 </script>
 
 <script>
-/* Áudio enviado pelo administrador: tenta tocar ao abrir a manutenção e oferece ativação manual se o navegador bloquear autoplay. */
+/* Música da entrada pública: toca quando a permissão libera o acesso e para ao voltar à manutenção. */
 (() => {
   const button = document.getElementById('maintenance-entry-sound');
   const overlay = document.getElementById('site-maintenance-overlay');
-  if (!button || !overlay) return;
+  if (!overlay) return;
   const audio = new Audio('/sunsides-exciting-sports-competitions-199525.mp3');
   audio.preload = 'auto';
   audio.loop = true;
@@ -2652,27 +2652,27 @@ window.supabaseReady.then(async () => {
     try {
       await audio.play();
       active = true;
-      button.textContent = '🔊 Música da entrada ativada';
+      if (button) button.textContent = '🔊 Música da entrada ativada';
     } catch {
-      button.textContent = '▶️ Ativar música da entrada';
+      if (button) button.textContent = '▶️ Tocar música da entrada';
     }
   };
   const stop = () => {
     audio.pause();
     audio.currentTime = 0;
     active = false;
-    button.textContent = '▶️ Ativar música da entrada';
+    if (button) button.textContent = '▶️ Tocar música da entrada';
   };
-  button.addEventListener('click', () => {
+  button?.addEventListener('click', () => {
     if (active) { stop(); return; }
     play();
   });
   const sync = () => {
-    if (overlay.hidden) stop();
-    else play();
+    if (overlay.hidden) play();
+    else stop();
   };
   new MutationObserver(sync).observe(overlay, { attributes: true, attributeFilter: ['hidden'] });
-  if (!overlay.hidden) play();
+  if (overlay.hidden) play();
 })();
 </script>
 
