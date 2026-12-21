@@ -798,7 +798,21 @@ window.supabaseReady.then(async () => {
         }
       }
     } catch (error) {
-      console.warn('Status de disponibilidade indisponível; mantendo o site e a fila carregáveis:', error);
+      console.warn('Não foi possível confirmar a disponibilidade; mantendo a fila desativada por segurança:', error);
+      window.PELADA_SITE_ACTIVE = false;
+      if ($('joinBtn')) $('joinBtn').disabled = true;
+      document.body.classList.add('site-disabled');
+      const farewell = $('siteFarewell');
+      if (farewell) farewell.hidden = false;
+      ['headlineStatus','countdownLabel','countdownGrid','scheduleMessage','entryGrid'].forEach(id => {
+        const element = $(id);
+        if (element) element.hidden = true;
+      });
+      if ($('statusNotice')) {
+        $('statusNotice').style.display = '';
+        $('statusNotice').className = 'notice closed';
+        $('statusNotice').textContent = '🔒 ENTRADA NA FILA DESLIGADA.';
+      }
     } finally {
       clearTimeout(timeoutId);
     }
