@@ -525,7 +525,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     <div class="maintenance-ball" aria-hidden="true">⚽</div>
     <p class="maintenance-kicker">PELADA ONLINE • QUADRA CJ ALVORADA</p>
     <h1 id="maintenance-title">Site em Manutenção</h1>
-    <p class="maintenance-message">O Site Pelada está temporariamente desligado para todos os participantes.</p>
+    <p class="maintenance-message">O Site Pelada está temporariamente desligado para todos os participantes. Estamos preparando tudo para voltar em um futuro bem próximo.</p>
     <p class="maintenance-thanks">Agradecemos por utilizar a Pelada Online, pela participação e pela confiança. Obrigado por fazer parte da nossa comunidade!</p>
     <button type="button" id="maintenance-entry-sound" class="secondary" style="width:100%;margin-top:14px;border-color:rgba(255,207,77,.7);color:#ffe28a;background:linear-gradient(135deg,#263d58,#12243a)">🔊 Ativar música da manutenção</button>
     <div class="maintenance-divider"></div>
@@ -539,21 +539,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       <p id="maintenance-admin-feedback" role="status" aria-live="polite"></p>
     </form>
     <div class="maintenance-divider"></div>
-    <form id="maintenance-public-request" class="maintenance-login">
-      <h2>🔑 Solicitar Permissão de Entrada</h2>
-      <label for="maintenance-public-name">Nome completo</label>
-      <input id="maintenance-public-name" name="public_name" autocomplete="name" minlength="2" maxlength="60" placeholder="Digite seu nome completo" required>
-      <button type="submit" id="maintenance-public-submit">Enviar pedido ao ADM</button>
-      <p id="maintenance-public-feedback" role="status" aria-live="polite"></p>
-    </form>
-    <section id="maintenance-admin-requests-panel" class="maintenance-login" hidden>
-      <h2>📋 Pedidos aguardando aprovação</h2>
-      <p>Somente Lins Fischer pode aprovar ou recusar pedidos de entrada durante a manutenção.</p>
-      <div id="maintenance-admin-requests-list" aria-live="polite"></div>
-      <button type="button" id="maintenance-admin-continue">Entrar no Site</button>
-      <p id="maintenance-admin-requests-feedback" role="status" aria-live="polite"></p>
-    </section>
-    <p class="maintenance-footnote">O acesso público será liberado quando a administração ligar novamente o site. Agradecemos a compreensão.</p>
+    <p class="maintenance-footnote">Voltaremos em um futuro bem próximo. Agradecemos sua paciência e compreensão.</p>
     <span class="maintenance-preservation">Seus dados e seu histórico permanecem preservados.</span>
   </div>
 </div>
@@ -829,7 +815,7 @@ window.supabaseReady.then(async () => {
   function applyMaintenanceVisibility() {
     if (!maintenanceOverlay) return;
     const siteOperational = window.PELADA_SITE_ACTIVE === true;
-    maintenanceOverlay.hidden = siteOperational || window.PELADA_QUEUE_IS_OPEN === true || window.PELADA_MAINTENANCE_ADMIN_BYPASS === true;
+    maintenanceOverlay.hidden = siteOperational || window.PELADA_MAINTENANCE_ADMIN_BYPASS === true;
   }
   async function refreshPublicSiteAvailability() {
     const controller = new AbortController();
@@ -2530,157 +2516,44 @@ window.supabaseReady.then(async () => {
 @media(max-width:620px){.registration-delete-search{grid-template-columns:1fr}.registration-delete-search button{width:100%}}
 </style>
 <script>
+/* Durante a manutenção, somente Lins Fischer pode entrar com seu código individual. */
 (() => {
   const form=document.getElementById('maintenance-admin-login');
   if(!form)return;
   const API='https://hsrzvjwygzoleylunihi.supabase.co/functions/v1/panel-admin-access';
   const PUBLIC_KEY='sb_publishable_04GxH8RQgOJXlrROGPugew_GrHcTMy8';
   const TOKEN_KEY='pelada_maintenance_admin_token_v1';
-  const PUBLIC_ACCESS_KEY='pelada_maintenance_public_access_v1';
-  const REQUEST_KEY='pelada_maintenance_request_v1';
-  const requestForm=document.getElementById('maintenance-public-request');
-  const requestName=document.getElementById('maintenance-public-name');
-  const requestButton=document.getElementById('maintenance-public-submit');
-  const requestFeedback=document.getElementById('maintenance-public-feedback');
-  let requestPollTimer=null;
-  async function publicCall(action,body={}){
-    const response=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json','apikey':PUBLIC_KEY,'Authorization':'Bearer '+PUBLIC_KEY},body:JSON.stringify({action,...body})});
-    const payload=await response.json().catch(()=>({error:'Resposta inválida do servidor.'}));
-    if(!response.ok)throw new Error(payload.error||'Não foi possível concluir o pedido.');
-    return payload;
-  }
-  function enterWithPublicPermission(name){
-    window.PELADA_MAINTENANCE_ADMIN_BYPASS=true;
-    const overlay=document.getElementById('site-maintenance-overlay');
-    if(overlay)overlay.hidden=true;
-    document.body.style.overflow='';
-    requestFeedback.textContent='Permissão aprovada para '+name+'. Acesso público liberado neste dispositivo.';
-  }
-  async function pollPublicRequest(){
-    const saved=JSON.parse(sessionStorage.getItem(REQUEST_KEY)||'null');
-    if(!saved?.request_id||!saved?.request_secret)return;
-    try{
-      const result=await publicCall('poll_maintenance_access',{request_id:saved.request_id,request_secret:saved.request_secret});
-      if(result.status==='approved'&&result.access_token){
-        sessionStorage.setItem(PUBLIC_ACCESS_KEY,result.access_token);
-        sessionStorage.removeItem(REQUEST_KEY);
-        enterWithPublicPermission(requestName?.value.trim()||'participante');
-        requestFeedback.textContent='Pedido aprovado! Entrada liberada durante a manutenção.';
-        if(requestPollTimer)clearInterval(requestPollTimer);
-        requestButton.disabled=false;
-        return;
-      }
-      if(result.status==='rejected'||result.status==='expired'){
-        sessionStorage.removeItem(REQUEST_KEY);
-        if(requestPollTimer)clearInterval(requestPollTimer);
-        requestFeedback.textContent=result.status==='rejected'?'Pedido recusado pelo ADM.':'Este pedido expirou. Envie uma nova solicitação.';
-        requestButton.disabled=false;
-        return;
-      }
-      requestFeedback.textContent='Pedido enviado. Aguardando aprovação de Lins Fischer…';
-    }catch(error){requestFeedback.textContent=error.message;}
-  }
-  requestForm?.addEventListener('submit',async event=>{
-    event.preventDefault();
-    const fullName=requestName.value.trim().replace(/\s+/g,' ');
-    if(fullName.length<2){requestFeedback.textContent='Informe seu nome completo.';return;}
-    requestButton.disabled=true;
-    requestFeedback.textContent='Enviando pedido ao ADM…';
-    try{
-      const result=await publicCall('request_maintenance_access',{name:fullName});
-      sessionStorage.setItem(REQUEST_KEY,JSON.stringify({request_id:result.request_id,request_secret:result.request_secret}));
-      requestFeedback.textContent='Pedido enviado. Aguardando aprovação de Lins Fischer…';
-      if(requestPollTimer)clearInterval(requestPollTimer);
-      await pollPublicRequest();
-      requestPollTimer=setInterval(pollPublicRequest,4000);
-    }catch(error){requestFeedback.textContent=error.message;requestButton.disabled=false;}
-  });
-  async function validateSavedPublicAccess(){
-    const token=sessionStorage.getItem(PUBLIC_ACCESS_KEY);
-    if(!token||token==='approved')return;
-    try{
-      const result=await publicCall('validate_maintenance_access',{access_token:token});
-      enterWithPublicPermission(result.name);
-    }catch{sessionStorage.removeItem(PUBLIC_ACCESS_KEY);}
-  }
-  const pendingRequest=JSON.parse(sessionStorage.getItem(REQUEST_KEY)||'null');
-  if(pendingRequest){requestButton.disabled=true;pollPublicRequest();requestPollTimer=setInterval(pollPublicRequest,4000);}
-  validateSavedPublicAccess();
-
   const feedback=document.getElementById('maintenance-admin-feedback');
   const pin=document.getElementById('maintenance-admin-pin');
   const submit=document.getElementById('maintenance-admin-submit');
-  async function call(action,token,extra={}){
-    const response=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json','apikey':PUBLIC_KEY,'Authorization':'Bearer '+(token||PUBLIC_KEY)},body:JSON.stringify({action,name:'Lins Fischer',...(action==='login'?{pin:pin.value.trim()}:{}),...extra})});
+  async function call(action,token){
+    const response=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json','apikey':PUBLIC_KEY,'Authorization':'Bearer '+(token||PUBLIC_KEY)},body:JSON.stringify({action,name:'Lins Fischer',...(action==='login'?{pin:pin.value.trim()}: {})})});
     const payload=await response.json().catch(()=>({error:'Resposta inválida do servidor.'}));
     if(!response.ok)throw new Error(payload.error||'Não foi possível validar o acesso.');
     return payload;
-  }
-  const adminRequestsPanel=document.getElementById('maintenance-admin-requests-panel');
-  const adminRequestList=document.getElementById('maintenance-admin-requests-list');
-  const adminRequestFeedback=document.getElementById('maintenance-admin-requests-feedback');
-  let maintenanceAdminToken='';
-  async function loadMaintenanceAdminRequests(){
-    if(!maintenanceAdminToken||!adminRequestList)return;
-    adminRequestList.textContent='Carregando pedidos…';
-    try{
-      const data=await call('list_maintenance_access_requests',maintenanceAdminToken);
-      adminRequestList.replaceChildren();
-      const pending=data.pending||[];
-      if(!pending.length){adminRequestList.textContent='Nenhum pedido aguardando aprovação.';return;}
-      for(const item of pending){
-        const card=document.createElement('article');
-        card.style.cssText='padding:12px;margin:9px 0;border:2px solid #fff2df;border-radius:12px;background:#101b2b';
-        const name=document.createElement('strong');name.textContent=item.display_name;
-        const date=document.createElement('p');date.textContent='Solicitado em '+new Date(item.requested_at).toLocaleString('pt-BR');date.style.fontSize='12px';
-        const actions=document.createElement('div');actions.style.cssText='display:flex;gap:8px;flex-wrap:wrap';
-        for(const [decision,label] of [['approve','Aprovar'],['reject','Recusar']]){
-          const button=document.createElement('button');button.type='button';button.textContent=label;
-          if(decision==='reject')button.classList.add('secondary');
-          button.addEventListener('click',async()=>{
-            button.disabled=true;
-            try{
-              const result=await call('decide_maintenance_access_request',maintenanceAdminToken,{request_id:item.id,decision});
-              adminRequestFeedback.textContent=result.status==='approved'?'Entrada aprovada para '+result.name+'.':'Pedido de '+result.name+' recusado.';
-              await loadMaintenanceAdminRequests();
-            }catch(error){adminRequestFeedback.textContent=error.message;button.disabled=false;}
-          });
-          actions.append(button);
-        }
-        card.append(name,date,actions);adminRequestList.append(card);
-      }
-    }catch(error){adminRequestList.textContent='Não foi possível carregar os pedidos: '+error.message;}
-  }
-  function showAdminApprovalPanel(token){
-    maintenanceAdminToken=token;
-    form.hidden=true;
-    if(requestForm)requestForm.hidden=true;
-    if(adminRequestsPanel)adminRequestsPanel.hidden=false;
-    feedback.textContent='Acesso ADM autorizado. Analise os pedidos abaixo.';
-    loadMaintenanceAdminRequests();
   }
   function enterAsAdmin(){
     window.PELADA_MAINTENANCE_ADMIN_BYPASS=true;
     const overlay=document.getElementById('site-maintenance-overlay');
     if(overlay)overlay.hidden=true;
     document.body.style.overflow='';
+    feedback.textContent='Acesso autorizado para Lins Fischer.';
   }
-  document.getElementById('maintenance-admin-continue')?.addEventListener('click',enterAsAdmin);
   async function validateSavedSession(){
     const token=sessionStorage.getItem(TOKEN_KEY);
     if(!token)return;
-    try{await call('me',token);showAdminApprovalPanel(token);}
+    try{await call('me',token);enterAsAdmin();}
     catch{sessionStorage.removeItem(TOKEN_KEY);}
   }
   form.addEventListener('submit',async event=>{
     event.preventDefault();
-    if(!/^\d{8}$/.test(pin.value.trim())){feedback.textContent='Digite o código de 8 dígitos.';return;}
-    submit.disabled=true;feedback.textContent='Validando acesso de Lins Fischer...';
+    if(!/^\\d{8}$/.test(pin.value.trim())){feedback.textContent='Digite o código individual de 8 dígitos.';return;}
+    submit.disabled=true;feedback.textContent='Validando acesso exclusivo de Lins Fischer...';
     try{
       const result=await call('login');
       sessionStorage.setItem(TOKEN_KEY,result.token);
       pin.value='';
-      showAdminApprovalPanel(result.token);
+      enterAsAdmin();
     }catch(error){feedback.textContent=error.message;}
     finally{submit.disabled=false;}
   });
