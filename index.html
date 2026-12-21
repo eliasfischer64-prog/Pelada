@@ -2312,10 +2312,6 @@ window.supabaseReady.then(async () => {
     return String(name||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase().replace(/\s+/g,' ')==='lins fischer';
   }
   async function changeSecretSiteStatus(active){
-    if(active&&!isLinsFischer(adminName)){
-      $('secret-site-status').textContent='A reativação é exclusiva do ADM Lins Fischer.';
-      return;
-    }
     const button=$(active?'secret-site-enable':'secret-site-disable');
     if(!window.confirm(active?'Confirma LIGAR o Site Pelada para todos?':'Confirma DESLIGAR o Site Pelada para todos os participantes?'))return;
     button.disabled=true;
@@ -2333,10 +2329,6 @@ window.supabaseReady.then(async () => {
     enableSiteButton.type='button';
     enableSiteButton.addEventListener('click',event=>{
       event.preventDefault();
-      if(!isLinsFischer(adminName)){
-        $('secret-site-status').textContent='A reativação é exclusiva do ADM Lins Fischer.';
-        return;
-      }
       changeSecretSiteStatus(true);
     });
   }
@@ -2346,12 +2338,11 @@ window.supabaseReady.then(async () => {
     $('presence-admin-login').hidden=true;
     $('presence-admin-content').hidden=false;
     $('presence-admin-user').textContent='ADM: '+adminName;
-    const canReactivate=isLinsFischer(adminName);
     const enableButton=$('secret-site-enable');
     if(enableButton){
-      enableButton.disabled=!canReactivate;
-      enableButton.title=canReactivate?'Somente Lins Fischer pode reativar o site.':'A reativação é exclusiva do ADM Lins Fischer.';
-      enableButton.textContent=canReactivate?'🟢 LIGAR SITE':'🔒 LIGAR SITE — EXCLUSIVO LINS';
+      enableButton.disabled=false;
+      enableButton.title='Solicitar ativação; o servidor valida a autorização exclusiva de Lins Fischer.';
+      enableButton.textContent='🟢 LIGAR SITE';
     }
     refreshSecretSiteStatus();
   }
