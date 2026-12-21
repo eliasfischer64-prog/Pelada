@@ -2308,7 +2308,14 @@ window.supabaseReady.then(async () => {
       status.textContent=active?'🟢 SITE LIGADO — acesso público liberado.':'🔴 SITE DESLIGADO — aviso de desligamento ativo para os participantes.';
     }catch(error){status.textContent='Não foi possível consultar o status: '+error.message;}
   }
+  function isLinsFischer(name){
+    return String(name||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase().replace(/\s+/g,' ')==='lins fischer';
+  }
   async function changeSecretSiteStatus(active){
+    if(active&&!isLinsFischer(adminName)){
+      $('secret-site-status').textContent='A reativação é exclusiva do ADM Lins Fischer.';
+      return;
+    }
     const button=$(active?'secret-site-enable':'secret-site-disable');
     if(!window.confirm(active?'Confirma LIGAR o Site Pelada para todos?':'Confirma DESLIGAR o Site Pelada para todos os participantes?'))return;
     button.disabled=true;
@@ -2321,13 +2328,25 @@ window.supabaseReady.then(async () => {
     }catch(error){$('secret-site-status').textContent='Não foi possível alterar o status: '+error.message;}
     finally{button.disabled=false;}
   }
-  $('secret-site-enable')?.addEventListener('click',()=>changeSecretSiteStatus(true));
+  const enableSiteButton=$('secret-site-enable');
+  if(enableSiteButton){
+    enableSiteButton.type='button';
+    enableSiteButton.addEventListener('click',event=>{
+      event.preventDefault();
+      if(!isLinsFischer(adminName)){
+        $('secret-site-status').textContent='A reativação é exclusiva do ADM Lins Fischer.';
+        return;
+      }
+      changeSecretSiteStatus(true);
+    });
+  }
   $('secret-site-disable')?.addEventListener('click',()=>changeSecretSiteStatus(false));
   function showLoggedIn(name){
+    adminName=String(name||'').trim();
     $('presence-admin-login').hidden=true;
     $('presence-admin-content').hidden=false;
-    $('presence-admin-user').textContent='ADM: '+name;
-    const canReactivate=String(name||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').trim().toLowerCase().replace(/\\s+/g,' ')==='lins fischer';
+    $('presence-admin-user').textContent='ADM: '+adminName;
+    const canReactivate=isLinsFischer(adminName);
     const enableButton=$('secret-site-enable');
     if(enableButton){
       enableButton.disabled=!canReactivate;
