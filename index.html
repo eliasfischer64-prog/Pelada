@@ -2237,6 +2237,15 @@ window.supabaseReady.then(async () => {
         <button type="button" id="presence-admin-refresh" class="presence-admin-secondary">Atualizar nomes</button>
         <button type="button" id="presence-admin-logout" class="presence-admin-secondary">Sair</button>
       </div>
+      <section class="site-control-panel" aria-labelledby="site-control-title">
+        <h3 id="site-control-title">⚙️ CONTROLE DO SITE PELADA</h3>
+        <p class="presence-admin-help">Controle geral de acesso público. Ao desligar, todos verão o aviso de desligamento e agradecimento. Os dados e a administração serão preservados.</p>
+        <div class="site-control-actions">
+          <button type="button" id="secret-site-enable">🟢 LIGAR SITE</button>
+          <button type="button" id="secret-site-disable" class="site-control-disable">🔴 DESLIGAR SITE</button>
+        </div>
+        <div id="secret-site-status" class="presence-admin-feedback" role="status" aria-live="polite">Consultando status do site...</div>
+      </section>
       <p class="presence-admin-help">Marque PRESENTE para autorizar +1 nível. Marque FALTOU para manter o nível atual. Após confirmar, o registro permanece até a abertura da próxima fila.</p>
       <div id="presence-admin-list" class="presence-admin-list"><div class="empty">Carregando participantes...</div></div>
       <section class="registration-delete-panel" aria-labelledby="registration-delete-title">
@@ -2285,6 +2294,13 @@ window.supabaseReady.then(async () => {
 .presence-admin-actions .absent{background:#3a2730;color:#ffd6d6;border-color:#87505a}
 .presence-admin-actions button:disabled{opacity:.55}
 .presence-admin-status{font-size:12px;font-weight:800;color:#a7f2c7}
+.site-control-panel{margin:16px 0;padding:16px;border:1px solid rgba(255,200,87,.42);border-radius:14px;background:linear-gradient(135deg,rgba(43,34,13,.55),rgba(7,16,29,.85))}
+.site-control-panel h3{margin:0 0 8px;color:#ffdc76;font-size:16px}
+.site-control-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.site-control-actions button{min-height:46px;font-weight:1000}
+.site-control-actions .site-control-disable{background:linear-gradient(135deg,#ff8585,#c83245);border-color:#ff929c;color:#fff}
+#secret-site-status{margin-top:10px}
+@media(max-width:620px){.site-control-actions{grid-template-columns:1fr}}
 @media(max-width:620px){.presence-admin-card{padding:18px 14px}.presence-admin-login{grid-template-columns:1fr}.presence-admin-row{align-items:flex-start;flex-direction:column}.presence-admin-actions{width:100%;justify-content:stretch}.presence-admin-actions button{flex:1}}
 </style>
 <script>
@@ -2312,10 +2328,36 @@ window.supabaseReady.then(async () => {
   $('presence-admin-close').addEventListener('click',close);
   modal.addEventListener('click',event=>{if(event.target===modal)close();});
   document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!modal.hidden)close();});
+  async function refreshSecretSiteStatus(){
+    const status=$('secret-site-status');
+    if(!status)return;
+    status.textContent='Consultando status do site...';
+    try{
+      const result=await call('get_site_status',{server_id:'servidor-01'});
+      const active=result.active===true;
+      status.textContent=active?'🟢 SITE LIGADO — acesso público liberado.':'🔴 SITE DESLIGADO — aviso de desligamento ativo para os participantes.';
+    }catch(error){status.textContent='Não foi possível consultar o status: '+error.message;}
+  }
+  async function changeSecretSiteStatus(active){
+    const button=$(active?'secret-site-enable':'secret-site-disable');
+    if(!window.confirm(active?'Confirma LIGAR o Site Pelada para todos?':'Confirma DESLIGAR o Site Pelada para todos os participantes?'))return;
+    button.disabled=true;
+    $('secret-site-status').textContent=active?'Ligando o site...':'Desligando o site...';
+    try{
+      await call('set_site_status',{server_id:'servidor-01',active});
+      $('secret-site-status').textContent=active?'✓ Site ligado. O acesso público será liberado.':'✓ Site desligado. O aviso público será exibido para todos.';
+      if(typeof window.PELADA_REFRESH_MAINTENANCE==='function')await window.PELADA_REFRESH_MAINTENANCE();
+      await refreshSecretSiteStatus();
+    }catch(error){$('secret-site-status').textContent='Não foi possível alterar o status: '+error.message;}
+    finally{button.disabled=false;}
+  }
+  $('secret-site-enable')?.addEventListener('click',()=>changeSecretSiteStatus(true));
+  $('secret-site-disable')?.addEventListener('click',()=>changeSecretSiteStatus(false));
   function showLoggedIn(name){
     $('presence-admin-login').hidden=true;
     $('presence-admin-content').hidden=false;
     $('presence-admin-user').textContent='ADM: '+name;
+    refreshSecretSiteStatus();
   }
   function showLoggedOut(){
     token='';adminName='';sessionStorage.removeItem(TOKEN_KEY);
