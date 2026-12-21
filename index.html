@@ -2526,6 +2526,9 @@ window.supabaseReady.then(async () => {
   }, { once: true });
   audio.addEventListener('play', update);
   audio.addEventListener('pause', update);
+
+  // Tenta iniciar automaticamente ao carregar; navegadores podem bloquear áudio sem interação.
+  play();
 })();
 </script>
 
