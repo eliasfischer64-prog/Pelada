@@ -2483,40 +2483,49 @@ window.supabaseReady.then(async () => {
 
 
 <script>
-/* Música do acesso público: toca com o site liberado e para ao entrar em manutenção. */
+/* Música do site público: inicia na primeira interação e oferece controle ao visitante. */
 (() => {
-  const overlay = document.getElementById('site-maintenance-overlay');
-  if (!overlay) return;
   const audio = new Audio('/sunsides-exciting-sports-competitions-199525.mp3');
   audio.preload = 'auto';
   audio.loop = true;
-  let started = false;
+  audio.volume = 0.35;
+
+  const control = document.createElement('button');
+  control.type = 'button';
+  control.id = 'public-music-toggle';
+  control.textContent = '♫ Ativar música';
+  control.setAttribute('aria-label', 'Ativar música do site');
+  control.style.cssText = 'position:fixed;right:14px;bottom:14px;z-index:9999;padding:11px 15px;border:1px solid rgba(255,210,70,.8);border-radius:999px;background:linear-gradient(135deg,#ffe45c,#e9a900);color:#201700;font:800 13px system-ui;box-shadow:0 5px 18px rgba(0,0,0,.38);cursor:pointer';
+  document.body.appendChild(control);
+
+  const update = () => {
+    const playing = !audio.paused;
+    control.textContent = playing ? '♫ Pausar música' : '♫ Ativar música';
+    control.setAttribute('aria-label', playing ? 'Pausar música do site' : 'Ativar música do site');
+  };
   const play = async () => {
-    if (!overlay.hidden) return;
     try {
       await audio.play();
-      started = true;
+      update();
     } catch {
-      /* O navegador pode exigir uma interação do visitante antes de liberar áudio. */
+      update();
     }
   };
-  const stop = () => {
-    audio.pause();
-    audio.currentTime = 0;
-    started = false;
-  };
-  const sync = () => {
-    if (overlay.hidden) play();
-    else stop();
-  };
-  document.addEventListener('pointerdown', () => {
-    if (overlay.hidden && !started) play();
-  }, { passive: true });
-  document.addEventListener('keydown', () => {
-    if (overlay.hidden && !started) play();
+  control.addEventListener('click', async () => {
+    if (audio.paused) await play();
+    else {
+      audio.pause();
+      update();
+    }
   });
-  new MutationObserver(sync).observe(overlay, { attributes: true, attributeFilter: ['hidden'] });
-  if (overlay.hidden) play();
+  document.addEventListener('pointerdown', event => {
+    if (event.target !== control && !control.contains(event.target) && audio.paused) play();
+  }, { once: true, passive: true });
+  document.addEventListener('keydown', () => {
+    if (audio.paused) play();
+  }, { once: true });
+  audio.addEventListener('play', update);
+  audio.addEventListener('pause', update);
 })();
 </script>
 
