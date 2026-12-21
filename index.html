@@ -517,19 +517,20 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 <section class="card countdown-panel" aria-live="polite">
  <div id="headlineStatus" class="countdown-headline">LISTA ABERTA PARA INSCRIÇÃO</div>
  <div id="countdownLabel" class="countdown-label">PRAZO PARA ENTRAR NA LISTA — DOMINGO ÀS 10:00</div>
- <div class="countdown-grid">
+ <div id="countdownGrid" class="countdown-grid">
   <div><strong id="cdDays">00</strong><span>DIAS</span></div>
   <div><strong id="cdHours">00</strong><span>HORAS</span></div>
   <div><strong id="cdMinutes">00</strong><span>MINUTOS</span></div>
   <div><strong id="cdSeconds">00</strong><span>SEGUNDOS</span></div>
  </div>
+ <div id="siteFarewell" class="site-farewell" hidden><div class="farewell-infinity" aria-hidden="true">∞</div><div class="farewell-title">Até logo... 💔</div><p>Hoje a nossa pelada fica em silêncio. Cada jogo, cada encontro e cada momento deixam saudade.</p><div class="farewell-signature">A história continua... ∞</div></div>
  <div id="scheduleMessage" class="countdown-foot">CRONOGRAMA AUTOMÁTICO ATIVO • ABERTURA: SEGUNDA-FEIRA ÀS 12:00 • FECHAMENTO: DOMINGO ÀS 10:00 • REINICIALIZAÇÃO: DOMINGO ÀS 10:00 (HORÁRIO DE NATAL/RN).</div>
 </section>
 
 
 
 <div id="statusNotice" class="notice status-banner">Carregando conexão com o banco de dados...</div>
-<section class="entry-grid">
+<section id="entryGrid" class="entry-grid">
  <section class="panel player-panel"><h2 id="entryPanelTitle">⚽ ENTRADA DE PARTICIPANTES</h2>
   <form id="joinForm" class="form player-form">
    <select id="savedVisitorSelect" aria-label="Selecione seu nome registrado" style="display:none"><option value="">Selecione seu nome registrado</option></select>
@@ -781,14 +782,20 @@ window.supabaseReady.then(async () => {
       window.PELADA_SITE_ACTIVE = result.active === true;
       const queueEnabled = window.PELADA_SITE_ACTIVE;
       if ($('joinBtn')) $('joinBtn').disabled = !isOpen || !queueEnabled;
-      if (!queueEnabled && $('headlineStatus')) {
-        $('headlineStatus').textContent = 'ENTRADA NA FILA DESLIGADA';
-        $('headlineStatus').style.color = '#ffaaaa';
-      }
-      if (!queueEnabled && $('statusNotice')) {
-        $('statusNotice').style.display = 'block';
-        $('statusNotice').className = 'notice closed';
-        $('statusNotice').textContent = '🔒 ENTRADA NA FILA DESLIGADA PELO ADM. O site continua disponível para consulta.';
+      document.body.classList.toggle('site-disabled', !queueEnabled);
+      const farewell = $('siteFarewell');
+      if (farewell) farewell.hidden = queueEnabled;
+      ['headlineStatus','countdownLabel','countdownGrid','scheduleMessage'].forEach(id => {
+        const element = $(id);
+        if (element) element.hidden = !queueEnabled;
+      });
+      if ($('entryGrid')) $('entryGrid').hidden = !queueEnabled;
+      if ($('statusNotice')) {
+        $('statusNotice').style.display = queueEnabled ? '' : 'none';
+        if (!queueEnabled) {
+          $('statusNotice').className = 'notice closed';
+          $('statusNotice').textContent = '🔒 ENTRADA NA FILA DESLIGADA.';
+        }
       }
     } catch (error) {
       console.warn('Status de disponibilidade indisponível; mantendo o site e a fila carregáveis:', error);
@@ -2481,6 +2488,21 @@ window.supabaseReady.then(async () => {
 
 
 
+
+
+<style>
+/* Tela pública de despedida quando o ADM desliga o site. */
+.site-farewell{padding:12px 8px 18px;text-align:center;color:#f1dfe4}
+.site-farewell[hidden]{display:none}
+.farewell-infinity{font-family:Georgia,serif;font-size:clamp(88px,19vw,150px);line-height:1.05;font-weight:400;color:#d8c2cb;text-shadow:0 0 14px rgba(220,170,190,.35),0 0 34px rgba(160,105,130,.25);animation:farewellPulse 3.4s ease-in-out infinite}
+.farewell-title{font-size:clamp(22px,4vw,30px);font-weight:900;color:#f2dce3;letter-spacing:.4px;margin:8px 0 12px;text-shadow:0 2px 12px rgba(0,0,0,.65)}
+.site-farewell p{max-width:580px;margin:0 auto;color:#cbb8c0;font-size:15px;line-height:1.7}
+.farewell-signature{margin-top:18px;color:#d9b8c5;font-size:13px;font-weight:800;letter-spacing:1.2px}
+body.site-disabled .countdown-panel{border-color:rgba(190,145,165,.35);background:linear-gradient(145deg,rgba(31,20,34,.96),rgba(12,13,27,.96));box-shadow:0 12px 36px rgba(0,0,0,.32),0 0 26px rgba(155,105,135,.09)}
+body.site-disabled .countdown-panel[aria-live]{min-height:310px;display:flex;flex-direction:column;justify-content:center}
+@keyframes farewellPulse{0%,100%{opacity:.72;transform:scale(.98)}50%{opacity:1;transform:scale(1.025)}}
+@media(prefers-reduced-motion:reduce){.farewell-infinity{animation:none}}
+</style>
 
 <script>
 /* Música do site público: inicia na primeira interação e oferece controle ao visitante. */
