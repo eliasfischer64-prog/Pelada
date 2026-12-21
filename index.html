@@ -331,7 +331,6 @@ button.secondary{background:linear-gradient(135deg,#142b20,#0a1b12)!important;co
 .queue-panel,.goalkeeper-panel,.remove-queue-panel{border-color:rgba(73,255,164,.25)!important}
 .player-panel{border-color:rgba(73,255,164,.38)!important;box-shadow:0 0 25px rgba(40,255,145,.08),inset 0 0 20px rgba(40,255,145,.035)!important}
 .foot{color:#91bba5}
-#site-maintenance-overlay{z-index:9999}
 @keyframes peladaScan{0%,65%{transform:translateX(-100%)}90%,100%{transform:translateX(100%)}}
 @media(max-width:760px){
  .site-shell{padding:14px 12px 38px}
@@ -780,6 +779,17 @@ window.supabaseReady.then(async () => {
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.error || 'Não foi possível consultar o status.');
       window.PELADA_SITE_ACTIVE = result.active === true;
+      const queueEnabled = window.PELADA_SITE_ACTIVE;
+      if ($('joinBtn')) $('joinBtn').disabled = !isOpen || !queueEnabled;
+      if (!queueEnabled && $('headlineStatus')) {
+        $('headlineStatus').textContent = 'ENTRADA NA FILA DESLIGADA';
+        $('headlineStatus').style.color = '#ffaaaa';
+      }
+      if (!queueEnabled && $('statusNotice')) {
+        $('statusNotice').style.display = 'block';
+        $('statusNotice').className = 'notice closed';
+        $('statusNotice').textContent = '🔒 ENTRADA NA FILA DESLIGADA PELO ADM. O site continua disponível para consulta.';
+      }
     } catch (error) {
       console.warn('Status de disponibilidade indisponível; mantendo o site e a fila carregáveis:', error);
     } finally {
