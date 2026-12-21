@@ -2239,7 +2239,7 @@ window.supabaseReady.then(async () => {
       </div>
       <section class="site-control-panel" aria-labelledby="site-control-title">
         <h3 id="site-control-title">⚙️ CONTROLE DO SITE PELADA</h3>
-        <p class="presence-admin-help">Controle geral de acesso público. Ao desligar, todos verão o aviso de desligamento e agradecimento. Os dados e a administração serão preservados.</p>
+        <p class="presence-admin-help">Controle geral de acesso público. Qualquer ADM autorizado pode desligar; somente Lins Fischer pode ligar novamente. Os dados e a administração serão preservados.</p>
         <div class="site-control-actions">
           <button type="button" id="secret-site-enable">🟢 LIGAR SITE</button>
           <button type="button" id="secret-site-disable" class="site-control-disable">🔴 DESLIGAR SITE</button>
@@ -2357,6 +2357,13 @@ window.supabaseReady.then(async () => {
     $('presence-admin-login').hidden=true;
     $('presence-admin-content').hidden=false;
     $('presence-admin-user').textContent='ADM: '+name;
+    const canReactivate=String(name||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').trim().toLowerCase().replace(/\\s+/g,' ')==='lins fischer';
+    const enableButton=$('secret-site-enable');
+    if(enableButton){
+      enableButton.disabled=!canReactivate;
+      enableButton.title=canReactivate?'Somente Lins Fischer pode reativar o site.':'A reativação é exclusiva do ADM Lins Fischer.';
+      enableButton.textContent=canReactivate?'🟢 LIGAR SITE':'🔒 LIGAR SITE — EXCLUSIVO LINS';
+    }
     refreshSecretSiteStatus();
   }
   function showLoggedOut(){
