@@ -217,6 +217,26 @@ body.page-hidden *{animation-play-state:paused!important;transition:none!importa
 #savedVisitorSelect,#entryCategory{display:none!important}
 .points-guide-panel{border-color:rgba(255,200,87,.38);background:linear-gradient(145deg,rgba(28,31,40,.96),rgba(8,18,32,.96))}.points-guide-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:14px 0}.points-guide-grid>div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px;border:1px solid rgba(255,200,87,.22);border-radius:11px;background:rgba(5,14,26,.72)}.points-guide-grid strong{font-size:13px;color:#e7edf7}.points-guide-grid b{white-space:nowrap;color:#ffd34a;font-size:16px}@media(max-width:560px){.points-guide-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.points-guide-grid>div{padding:10px}}
   .zap-admin-tools,#zapAdminTools,#admNameSelect,.admin-only,.adm-only{display:none!important}
+
+/* Tema mensal automático de feriado nacional brasileiro — preserva a lógica da fila. */
+body.holiday-theme{--holiday-accent:#e7c66a;--holiday-glow:rgba(231,198,106,.28)}
+body.holiday-theme .hero-head,body.holiday-theme .countdown-panel,body.holiday-theme .location-panel,
+body.holiday-theme .entry-grid .panel,body.holiday-theme .metric-strip .card,body.holiday-theme .queue-panel{
+ border-color:color-mix(in srgb,var(--holiday-accent) 72%,#ffffff 28%);
+ box-shadow:0 0 0 1px color-mix(in srgb,var(--holiday-accent) 20%,transparent),0 0 24px var(--holiday-glow),inset 0 0 18px color-mix(in srgb,var(--holiday-accent) 6%,transparent)
+}
+.holiday-banner{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:0 0 14px;padding:13px 16px;text-align:center;border:1px solid var(--holiday-accent,#e7c66a);border-radius:16px;background:linear-gradient(110deg,rgba(5,18,32,.94),rgba(22,35,48,.9),rgba(5,18,32,.94));box-shadow:0 0 22px var(--holiday-glow,rgba(231,198,106,.25));color:#fff}
+.holiday-banner .holiday-symbol{font-size:26px;filter:drop-shadow(0 0 9px var(--holiday-accent))}
+.holiday-banner strong{color:var(--holiday-accent);letter-spacing:.7px}
+.holiday-banner small{display:block;width:100%;color:#d7e5f5;font-size:11px;letter-spacing:1px;font-weight:800}
+body.holiday-theme .brand-kicker{color:var(--holiday-accent)}
+body.holiday-theme .location-label,body.holiday-theme .countdown-headline{color:var(--holiday-accent)}
+body.holiday-theme .countdown-grid>div{border-color:color-mix(in srgb,var(--holiday-accent) 45%,transparent)}
+body.holiday-theme .countdown-grid strong{color:var(--holiday-accent)}
+body.holiday-theme .countdown-panel{background:linear-gradient(145deg,rgba(8,24,43,.96),rgba(5,14,27,.94))}
+body.holiday-theme .schedule-holiday-label{color:var(--holiday-accent);font-weight:1000}
+@media(prefers-reduced-motion:no-preference){.holiday-banner .holiday-symbol{animation:holidayFloat 3s ease-in-out infinite}@keyframes holidayFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}}
+
 </style>
 
 
@@ -2582,6 +2602,50 @@ body.site-disabled .countdown-panel[aria-live]{min-height:310px;display:flex;fle
 
   // Tenta iniciar automaticamente ao carregar; navegadores podem bloquear áudio sem interação.
   play();
+})();
+</script>
+
+
+<script>
+/* Feriados nacionais fixos: o tema é selecionado pelo mês em horário de Brasília/Fortaleza. */
+(function(){
+ const holidays = {
+  0:{name:"Confraternização Universal",date:"1º de janeiro",symbol:"🎆",accent:"#70d6ff",message:"Novo ano, novos desafios e união dentro e fora de campo.",schedule:"CRONOGRAMA ESPECIAL • CONFRATERNIZAÇÃO UNIVERSAL"},
+  3:{name:"Tiradentes",date:"21 de abril",symbol:"🇧🇷",accent:"#e6c15a",message:"Uma homenagem à história e à liberdade do Brasil.",schedule:"CRONOGRAMA ESPECIAL • TIRADENTES"},
+  4:{name:"Dia do Trabalhador",date:"1º de maio",symbol:"🛠️",accent:"#f0a65a",message:"Reconhecimento a quem constrói o país todos os dias.",schedule:"CRONOGRAMA ESPECIAL • DIA DO TRABALHADOR"},
+  8:{name:"Independência do Brasil",date:"7 de setembro",symbol:"🇧🇷",accent:"#45d69a",message:"Orgulho, união e espírito esportivo em verde e amarelo.",schedule:"CRONOGRAMA ESPECIAL • INDEPENDÊNCIA DO BRASIL"},
+  9:{name:"Nossa Senhora Aparecida",date:"12 de outubro",symbol:"🙏",accent:"#72b9ff",message:"Um momento de fé, união e respeito.",schedule:"CRONOGRAMA ESPECIAL • NOSSA SENHORA APARECIDA"},
+  10:{name:"Finados e Proclamação da República",date:"2 e 15 de novembro",symbol:"🕊️🇧🇷",accent:"#c5a6ff",message:"Memória, cidadania e respeito à história nacional.",schedule:"CRONOGRAMA ESPECIAL • NOVEMBRO"},
+  11:{name:"Natal",date:"25 de dezembro",symbol:"🎄⚽",accent:"#f2c75c",message:"União, amizade e espírito de equipe para celebrar o Natal.",schedule:"CRONOGRAMA ESPECIAL • NATAL"}
+ };
+ const nowParts = new Intl.DateTimeFormat("en-US",{timeZone:"America/Fortaleza",month:"numeric",year:"numeric"}).formatToParts(new Date());
+ const month = Number(nowParts.find(p=>p.type==="month").value)-1;
+ const year = Number(nowParts.find(p=>p.type==="year").value);
+ const holiday = holidays[month];
+ const main = document.querySelector("main");
+ if(!main) return;
+ let banner = document.getElementById("monthlyHolidayTheme");
+ if(!banner){banner=document.createElement("section");banner.id="monthlyHolidayTheme";banner.className="holiday-banner";banner.setAttribute("role","status");const header=main.querySelector(".hero-head");if(header)header.insertAdjacentElement("afterend",banner);else main.prepend(banner);}
+ if(holiday){
+  document.body.classList.add("holiday-theme","holiday-theme-"+month);
+  document.body.style.setProperty("--holiday-accent",holiday.accent);
+  document.body.style.setProperty("--holiday-glow",holiday.accent+"44");
+  banner.innerHTML='<span class="holiday-symbol" aria-hidden="true">'+holiday.symbol+'</span><div><strong>TEMA DO MÊS: '+holiday.name.toUpperCase()+'</strong><small>'+holiday.date+' • '+year+' • QUADRA CJ ALVORADA</small></div>';
+  banner.style.setProperty("--holiday-accent",holiday.accent);
+  banner.style.setProperty("--holiday-glow",holiday.accent+"44");
+  const schedule=document.getElementById("scheduleMessage");
+  if(schedule){schedule.innerHTML='<span class="schedule-holiday-label">'+holiday.symbol+' '+holiday.schedule+'</span><br>'+schedule.textContent;}
+  const location=document.querySelector(".location-info .muted");
+  if(location) location.textContent=holiday.message;
+  document.querySelectorAll(".hero-head h1").forEach(el=>el.setAttribute("data-month-theme",holiday.name));
+ }else{
+  document.body.classList.add("holiday-theme","holiday-theme-no-national-holiday");
+  document.body.style.setProperty("--holiday-accent","#70c7ff");
+  document.body.style.setProperty("--holiday-glow","rgba(112,199,255,.2)");
+  banner.innerHTML='<span class="holiday-symbol" aria-hidden="true">⚽</span><div><strong>TEMA ESPORTIVO DO MÊS</strong><small>'+year+' • SEM FERIADO NACIONAL FIXO NESTE MÊS • QUADRA CJ ALVORADA</small></div>';
+  const location=document.querySelector(".location-info .muted");
+  if(location) location.textContent="Esporte, amizade e união durante todo o mês.";
+ }
 })();
 </script>
 
