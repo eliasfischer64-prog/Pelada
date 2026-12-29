@@ -2556,20 +2556,35 @@ body.site-disabled .countdown-panel[aria-live]{min-height:310px;display:flex;fle
 </style>
 
 <script>
-/* Música do site público: inicia na primeira interação e oferece controle ao visitante. */
+<script>
+/* Música temática: seleciona uma faixa licenciada conforme o feriado nacional do mês. */
 (() => {
-  const audio = new Audio('/sunsides-exciting-sports-competitions-199525.mp3');
-  audio.preload = 'auto';
+  const defaultTrack = '/sunsides-exciting-sports-competitions-199525.mp3';
+  const holidayTracks = {
+    0: { name: 'Auld Lang Syne — Ano-Novo', url: 'https://commons.wikimedia.org/wiki/Special:Redirect/file/Auld_Lang_Syne.mp3', credit: 'Auld Lang Syne — U.S. Navy Band; domínio público.' },
+    3: { name: 'Hino Nacional Brasileiro — Tiradentes', url: 'https://commons.wikimedia.org/wiki/Special:Redirect/file/Hino-Nacional-Brasil-instrumental-mec.ogg', credit: 'Hino Nacional Brasileiro — Ministério da Educação; domínio público.' },
+    4: { name: 'Internationale — Dia do Trabalhador', url: 'https://commons.wikimedia.org/wiki/Special:Redirect/file/Internationale.ogg', credit: 'Internationale — performance de Erik Damskier; CC BY-SA 3.0.' },
+    8: { name: 'Hino Nacional Brasileiro — Independência', url: 'https://commons.wikimedia.org/wiki/Special:Redirect/file/Hino-Nacional-Brasil-instrumental-mec.ogg', credit: 'Hino Nacional Brasileiro — Ministério da Educação; domínio público.' },
+    9: { name: 'Ave Maria — Nossa Senhora Aparecida', url: 'https://commons.wikimedia.org/wiki/Special:Redirect/file/Ave_Maria_(USNB).ogg', credit: 'Ave Maria — U.S. Navy Band Sea Chanters; domínio público.' },
+    10: { name: 'Hino Nacional Brasileiro — feriados de novembro', url: 'https://commons.wikimedia.org/wiki/Special:Redirect/file/Hino-Nacional-Brasil-instrumental-mec.ogg', credit: 'Hino Nacional Brasileiro — Ministério da Educação; domínio público.' },
+    11: { name: 'Jingle Bells — Natal', url: 'https://commons.wikimedia.org/wiki/Special:Redirect/file/JingleBells-Instrumental-.ogg', credit: 'Jingle Bells — gravação instrumental disponibilizada em domínio público.' }
+  };
+  const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Fortaleza', month: 'numeric' }).formatToParts(new Date());
+  const month = Number(parts.find(p => p.type === 'month')?.value || 1) - 1;
+  const selected = holidayTracks[month] || null;
+  const audio = new Audio(selected?.url || defaultTrack);
+  audio.preload = 'none';
   audio.loop = true;
-  audio.volume = 1.0;
+  audio.volume = 1;
 
   const control = document.createElement('button');
   control.type = 'button';
   control.id = 'public-music-toggle';
   control.textContent = '♫ Ativar música';
-  control.setAttribute('aria-label', 'Ativar música do site');
+  control.setAttribute('aria-label', 'Ativar música temática do site');
   control.style.cssText = 'position:fixed;left:14px;bottom:14px;z-index:9999;padding:11px 15px;border:1px solid rgba(255,210,70,.8);border-radius:999px;background:linear-gradient(135deg,#ffe45c,#e9a900);color:#201700;font:800 13px system-ui;box-shadow:0 5px 18px rgba(0,0,0,.38);cursor:pointer';
   document.body.appendChild(control);
+  control.title = (selected?.name || 'Trilha esportiva') + ' • Volume 100% • ' + (selected?.credit || 'Faixa do Site Pelada Online');
 
   const update = () => {
     const playing = !audio.paused;
@@ -2584,24 +2599,25 @@ body.site-disabled .countdown-panel[aria-live]{min-height:310px;display:flex;fle
       update();
     }
   };
+  audio.addEventListener('error', () => {
+    if (audio.src !== new URL(defaultTrack, location.href).href) {
+      audio.src = defaultTrack;
+      audio.load();
+      control.title = 'Trilha esportiva padrão • Volume 100%';
+      if (!audio.paused) play();
+    }
+  });
   control.addEventListener('click', async () => {
     if (audio.paused) await play();
-    else {
-      audio.pause();
-      update();
-    }
+    else { audio.pause(); update(); }
   });
   document.addEventListener('pointerdown', event => {
     if (event.target !== control && !control.contains(event.target) && audio.paused) play();
   }, { once: true, passive: true });
-  document.addEventListener('keydown', () => {
-    if (audio.paused) play();
-  }, { once: true });
+  document.addEventListener('keydown', () => { if (audio.paused) play(); }, { once: true });
   audio.addEventListener('play', update);
   audio.addEventListener('pause', update);
-
-  // Tenta iniciar automaticamente ao carregar; navegadores podem bloquear áudio sem interação.
-  play();
+  play(); // O navegador pode exigir uma interação antes de liberar o áudio.
 })();
 </script>
 
